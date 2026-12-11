@@ -5,7 +5,6 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>Acceso a datos de la tabla [HistorialCobro] (PdN6).</summary>
     public class Cobro : BaseDAL<BE.Cobro>, Interfaces.ICobroDAL
     {
         private const string SELECT_BASE =
@@ -45,11 +44,6 @@ namespace DAL
             return lista;
         }
 
-        // Inserta el intento de cobro con su resultado ya definido (los tres manejadores
-        // que persisten (Cobrado/Gracia/Suspendido) resuelven en el mismo paso en que
-        // detectan el caso, no hay un estado "Pendiente" intermedio que requiera un
-        // UPDATE posterior). FechaResolucion se completa acá directamente para evitar
-        // un segundo round-trip a la base solo para timestampear.
         public int Alta(BE.Cobro cobro)
         {
             SqlParameter[] p =
@@ -74,9 +68,6 @@ namespace DAL
                 : 0;
         }
 
-        // Igual que Alta, pero sobre una transacción ya abierta por el caller: usada por los
-        // manejadores de Cobro para que el UPDATE de Cliente y este INSERT sean atómicos
-        // (ver DAL.Cliente.EjecutarTransaccion/ModificarEnTx).
         public int AltaEnTx(SqlConnection conexion, SqlTransaction tx, BE.Cobro cobro)
         {
             using (var cmd = new SqlCommand(
@@ -116,7 +107,6 @@ namespace DAL
             }
         }
 
-        // Mismo catálogo que PN02 (una sola consulta, en DAL.Contratacion).
         public List<BE.MedioPago> ObtenerMediosPago() => new Contratacion().ObtenerMediosPago();
 
         private BE.Cobro Mapear(DataRow row)

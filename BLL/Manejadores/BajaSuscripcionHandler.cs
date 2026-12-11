@@ -2,16 +2,6 @@ using System;
 
 namespace BLL.Manejadores
 {
-    /// <summary>
-    /// Último eslabón de la cadena: siempre atiende lo que le llega (Decision.Baja, o
-    /// cualquier caso que ningún eslabón anterior haya resuelto), sin condición ni
-    /// delegación: igual que DirectorGeneral del ejemplo de cátedra, que aprueba
-    /// cualquier compra sin evaluar nada porque es el último de la cadena. Da de baja el
-    /// plan del cliente: lo que automáticamente bloquea nuevos pedidos, porque
-    /// BLL.Pedido.VerificarVigencia exige Cliente.TienePlan(): y señala si hay prendas en
-    /// uso para solicitar la devolución (el pedido de devolución en sí es manual: el
-    /// cliente es externo al sistema).
-    /// </summary>
     public sealed class BajaSuscripcionHandler : ManejadorRenovacion
     {
         private readonly DAL.Interfaces.IClienteDAL dalCliente;
@@ -19,8 +9,6 @@ namespace BLL.Manejadores
         private readonly DAL.Interfaces.IPrendaDAL dalPrenda;
         private readonly DAL.Interfaces.IPedidoDAL dalPedido;
 
-        // Antes tomaba DAL.Prenda (clase concreta) en vez de IPrendaDAL: por eso no se podía
-        // instanciar con un doble de prueba y quedaba sin ningún test.
         public BajaSuscripcionHandler(DAL.Interfaces.IClienteDAL dalCliente, DAL.Interfaces.IRenovacionDAL dalRenovacion,
                                        DAL.Interfaces.IPrendaDAL dalPrenda,
                                        DAL.Interfaces.IPedidoDAL dalPedido = null)
@@ -33,7 +21,6 @@ namespace BLL.Manejadores
 
         public override ResultadoRenovacion Procesar(ContextoRenovacion contexto)
         {
-            // Con un pedido en el circuito no se da de baja: dejaría un pedido en curso sin suscripción.
             if (dalPedido != null && dalPedido.TienePedidoActivo(contexto.Cliente.IdCliente))
                 throw new BE.AppException("err.bll.renovacion.pedido_activo",
                     "No se puede pausar ni dar de baja la suscripción: el cliente tiene un pedido en curso. " +
@@ -46,8 +33,6 @@ namespace BLL.Manejadores
             cliente.NombrePlan       = null;
             cliente.FechaVencimiento = null;
 
-            // UPDATE de Cliente + INSERT del historial en una única transacción (ver
-            // IntentarRenovarHandler para el porqué).
             var ahora = DateTime.Now;
             int idRenovacion = 0;
             dalCliente.EjecutarTransaccion((conexion, tx) =>

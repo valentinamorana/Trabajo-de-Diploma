@@ -29,7 +29,6 @@ namespace GUI
             this.pnlBotones.SuspendLayout();
             this.SuspendLayout();
 
-            // pnlHeader
             this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.pnlHeader.Controls.Add(this.lblSubtitulo);
             this.pnlHeader.Controls.Add(this.lblTitulo);
@@ -38,7 +37,6 @@ namespace GUI
             this.pnlHeader.Height = 64;
             this.pnlHeader.Padding = new System.Windows.Forms.Padding(16, 10, 16, 8);
 
-            // lblTitulo
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 11f, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.White;
@@ -47,7 +45,6 @@ namespace GUI
             this.lblTitulo.Tag = "frm.confirmaradmin";
             this.lblTitulo.Text = "Confirmar Administrador";
 
-            // lblSubtitulo
             this.lblSubtitulo.AutoSize = true;
             this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 8f);
             this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(220, 200, 210);
@@ -56,7 +53,6 @@ namespace GUI
             this.lblSubtitulo.Tag = "lbl.confirmaradmin.subtitulo";
             this.lblSubtitulo.Text = "Solo un Administrador puede continuar";
 
-            // pnlBody
             this.pnlBody.BackColor = System.Drawing.Color.FromArgb(252, 250, 252);
             this.pnlBody.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlBody.TabIndex = 0;
@@ -67,7 +63,6 @@ namespace GUI
             this.pnlBody.Controls.Add(this.txtUsuario);
             this.pnlBody.Controls.Add(this.lblUsuario);
 
-            // lblUsuario
             this.lblUsuario.AutoSize = true;
             this.lblUsuario.Font = new System.Drawing.Font("Segoe UI", 8.5f, System.Drawing.FontStyle.Bold);
             this.lblUsuario.ForeColor = System.Drawing.Color.FromArgb(80, 40, 60);
@@ -76,7 +71,6 @@ namespace GUI
             this.lblUsuario.Tag = "lbl.confirmaradmin.usuario";
             this.lblUsuario.Text = "Usuario";
 
-            // txtUsuario
             this.txtUsuario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtUsuario.Font = new System.Drawing.Font("Segoe UI", 9.5f);
             this.txtUsuario.Location = new System.Drawing.Point(20, 36);
@@ -84,7 +78,6 @@ namespace GUI
             this.txtUsuario.MaxLength = 100;
             this.txtUsuario.Size = new System.Drawing.Size(340, 26);
 
-            // lblClave
             this.lblClave.AutoSize = true;
             this.lblClave.Font = new System.Drawing.Font("Segoe UI", 8.5f, System.Drawing.FontStyle.Bold);
             this.lblClave.ForeColor = System.Drawing.Color.FromArgb(80, 40, 60);
@@ -93,7 +86,6 @@ namespace GUI
             this.lblClave.Tag = "lbl.confirmaradmin.clave";
             this.lblClave.Text = "Contraseña";
 
-            // txtClave
             this.txtClave.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtClave.Font = new System.Drawing.Font("Segoe UI", 9.5f);
             this.txtClave.Location = new System.Drawing.Point(20, 92);
@@ -102,7 +94,6 @@ namespace GUI
             this.txtClave.PasswordChar = '●';
             this.txtClave.Size = new System.Drawing.Size(340, 26);
 
-            // lblError
             this.lblError.AutoSize = false;
             this.lblError.Font = new System.Drawing.Font("Segoe UI", 8f);
             this.lblError.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(178)))), ((int)(((byte)(58)))), ((int)(((byte)(58)))));
@@ -111,7 +102,6 @@ namespace GUI
             this.lblError.Size = new System.Drawing.Size(340, 34);
             this.lblError.Text = string.Empty;
 
-            // pnlBotones
             this.pnlBotones.BackColor = System.Drawing.Color.FromArgb(245, 240, 248);
             this.pnlBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pnlBotones.TabIndex = 1;
@@ -120,7 +110,6 @@ namespace GUI
             this.pnlBotones.Controls.Add(this.btnCancelar);
             this.pnlBotones.Controls.Add(this.btnConfirmar);
 
-            // btnConfirmar
             this.btnConfirmar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnConfirmar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnConfirmar.FlatAppearance.BorderSize = 0;
@@ -133,7 +122,6 @@ namespace GUI
             this.btnConfirmar.Text = "Confirmar";
             this.btnConfirmar.Click += new System.EventHandler(this.btnConfirmar_Click);
 
-            // btnCancelar
             this.btnCancelar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(252)))), ((int)(((byte)(228)))), ((int)(((byte)(235)))));
             this.btnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancelar.FlatAppearance.BorderColor = Tema.RosaPrimario;
@@ -147,7 +135,6 @@ namespace GUI
             this.btnCancelar.Text = "Cancelar";
             this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
 
-            // ConfirmarAdminForm
             this.AcceptButton = this.btnConfirmar;
             this.CancelButton = this.btnCancelar;
             this.BackColor = System.Drawing.Color.FromArgb(252, 250, 252);

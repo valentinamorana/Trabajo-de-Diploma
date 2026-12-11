@@ -7,49 +7,25 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// T04 (Gestión de Perfiles de Usuario (Patrón Composite)) UX "árbol + panel de acciones
-    /// con modo Crear/Editar" (misma experiencia que la pantalla de Gestión de Roles de referencia):
-    ///
-    ///   • Izquierda: TreeView con TODA la estructura (Roles → sub-roles → Patentes ).
-    ///     Se selecciona el nodo sobre el que se quiere operar.
-    ///   • Centro: panel de acciones con un TOGGLE de modo:
-    ///       – Crear:  nombre + "Crear rol raíz" / "Crear sub-rol" (bajo el rol seleccionado).
-    ///       – Editar: renombrar / eliminar el rol, asignar un permiso o rol por ComboBox,
-    ///                 y quitar el ítem seleccionado de su rol padre.
-    ///   • Derecha: árbol de PERMISOS EFECTIVOS (recursivo) del nodo seleccionado; lo que ese
-    ///     rol concede tras resolver toda la jerarquía (visualización del Composite).
-    ///
-    /// La composición se persiste en [PermisoRelacion] de forma inmediata (cada acción guarda y
-    /// re-aplica la seguridad en vivo). La validación anti-ciclos vive en la BLL.
-    ///
-    /// Pestaña "Vista completa" (antes un formulario aparte, ExploradorCompositeForm): el mismo
-    /// árbol Composite en solo lectura, con los nombres traducidos y una leyenda Familia/Patente.
-    /// Se arma con las mismas raíces que la pestaña de gestión, así que cada cambio se ve al
-    /// instante. Está dentro de esta pantalla, gobernada por la misma patente (mnuUsuarios).
-    /// </summary>
     public partial class GestorPermisos : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
 
         private readonly BLL.Familia _familiaBLL = new BLL.Familia();
 
-        // ── Estado ───────────────────────────────────────────────────────────────
         private List<BE.Componente> _raices = new List<BE.Componente>();
         private readonly Dictionary<int, BE.Componente> _todos = new Dictionary<int, BE.Componente>();
         private BE.Componente _seleccionado;
 
-        // Envoltura para mostrar un componente en el ComboBox con su ícono.
         private class Item
         {
             public BE.Componente Comp;
             public override string ToString() => Etiqueta(Comp);
         }
 
-        // ── Paleta de marca ────────────────────────────────────────────────────────
-        private static readonly Color RosaOscuro   = Tema.RosaOscuro;    // #B03E60
-        private static readonly Color Peligro      = Tema.Error;    // #C83C3C
-        private static readonly Color PanelClaro   = Tema.PanelClaro;  // #F5F5FA
+        private static readonly Color RosaOscuro   = Tema.RosaOscuro;
+        private static readonly Color Peligro      = Tema.Error;
+        private static readonly Color PanelClaro   = Tema.PanelClaro;
         private static readonly Color Neutro       = Tema.PanelClaro;
 
         public GestorPermisos()
@@ -59,7 +35,6 @@ namespace GUI
             ActualizarControles();
         }
 
-        // ── Ciclo de vida ────────────────────────────────────────────────────────
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -69,19 +44,15 @@ namespace GUI
 
         public void UpdateLanguage(Idioma idioma) { Traducir(); _vistaDesactualizada = true; CargarVistaSiSeVe(); }
 
-        // Fuentes compartidas por todos los nodos (antes una Font nueva por nodo, que no se liberaba).
         private static readonly Font FuenteNodo        = new Font("Segoe UI", 9f);
         private static readonly Font FuenteNodoNegrita = new Font("Segoe UI", 9f, FontStyle.Bold);
 
-        // La pestaña "Vista completa" se arma recién cuando se muestra (y solo si cambió algo).
         private bool _vistaDesactualizada = true;
 
         private void CargarVistaSiSeVe()
         {
             if (_vistaDesactualizada && tabs.SelectedTab == tabVistaCompleta)
             {
-                // Se arma desde las raíces ya leídas: si falla, reintentar con los mismos datos daría el
-                // mismo error. Se vuelve a intentar cuando cambian los datos (CargarArbol / Actualizar).
                 CargarVistaCompleta();
                 _vistaDesactualizada = false;
             }
@@ -135,7 +106,6 @@ namespace GUI
                 pe.Graphics.FillRectangle(br, panelHeader.ClientRectangle);
         }
 
-        // ── Carga / refresco del árbol ─────────────────────────────────────────────
         private void CargarArbol()
         {
             int idPrev = _seleccionado?.Id ?? 0;
@@ -156,7 +126,6 @@ namespace GUI
                 _vistaDesactualizada = true;
                 CargarVistaSiSeVe();
 
-                // Reseleccionar el nodo previo (si sigue existiendo) o limpiar.
                 _seleccionado = idPrev != 0 && _todos.ContainsKey(idPrev) ? _todos[idPrev] : null;
                 if (_seleccionado != null) SeleccionarNodoPorId(tvEstructura.Nodes, idPrev);
                 ActualizarSeleccion();
@@ -167,7 +136,6 @@ namespace GUI
             }
         }
 
-        // Aplana el árbol a un diccionario id→componente (deduplicado) para la lista de asignables.
         private void Aplanar(BE.Componente nodo, HashSet<int> vis)
         {
             if (nodo.Id != 0 && !vis.Add(nodo.Id)) return;
@@ -189,7 +157,6 @@ namespace GUI
             return nodo;
         }
 
-        // Rol · Familia · Patente
         private static string Etiqueta(BE.Componente c)
             => (c is BE.Rol ? "(Rol) " : c is BE.Familia ? "(Familia) " : "") + (c?.Nombre ?? "");
 
@@ -201,20 +168,16 @@ namespace GUI
 
         private static bool EsRol(BE.Componente c) => c is BE.Rol;
 
-        // ── Refresco central: efectivos + combo + estado de controles ──────────────
         private void ActualizarSeleccion()
         {
             cmbAsignables.DataSource = null;
 
-            // ComboBox de asignables (solo aplica a un Rol): patentes + roles del sistema,
-            // excluyendo el propio nodo, su subárbol (evita ciclos obvios) y sus hijos directos.
             if (_seleccionado != null && EsRol(_seleccionado))
                 cmbAsignables.DataSource = CalcularAsignables((BE.Rol)_seleccionado);
 
             ActualizarControles();
         }
 
-        // Patentes + roles asignables a 'rol' (excluye sí mismo, su subárbol y sus hijos directos).
         private List<Item> CalcularAsignables(BE.Rol rol)
         {
             var idsHijos = new HashSet<int>();
@@ -236,7 +199,6 @@ namespace GUI
             return asignables;
         }
 
-        // Habilita/oculta los controles según el MODO (Crear/Editar) y la selección. (Estilo referencia.)
         private void ActualizarControles()
         {
             bool crear = rbCrear.Checked;
@@ -245,7 +207,6 @@ namespace GUI
 
             bool esRol = EsRol(_seleccionado);
 
-            // Detalle de la selección.
             lblDetalle.Text = _seleccionado == null
                 ? Tr("lbl.permisos.detalle.vacio", "Detalle: (sin selección)")
                 : Tr("lbl.permisos.detalle", "Detalle: ") + Etiqueta(_seleccionado);
@@ -254,8 +215,7 @@ namespace GUI
             {
                 txtNombreRol.Enabled = true;
                 btnCrearRaiz.Enabled = true;
-                // Sub-rol solo si hay un Rol seleccionado como padre.
-                btnCrearSub.Enabled  = esRol;
+                btnCrearSub.Enabled  = true;
             }
             else
             {
@@ -265,7 +225,6 @@ namespace GUI
                 txtNombreRol.Enabled    = esRol;
                 if (esRol) txtNombreRol.Text = _seleccionado.Nombre;
 
-                // Quitar: habilitado si el nodo seleccionado cuelga de un padre en el árbol.
                 btnQuitar.Enabled = tvEstructura.SelectedNode?.Parent != null;
             }
         }
@@ -292,15 +251,11 @@ namespace GUI
         private void BtnEliminarRol_Click(object sender, EventArgs e) => EliminarRolSel();
         private void BtnAsignar_Click(object sender, EventArgs e) => Asignar();
         private void BtnQuitar_Click(object sender, EventArgs e) => QuitarItem();
-        private void BtnActualizar_Click(object sender, EventArgs e) => CargarArbol();   // recarga las dos pestañas
+        private void BtnActualizar_Click(object sender, EventArgs e) => CargarArbol();
         private void BtnCerrar_Click(object sender, EventArgs e) => this.Close();
         private void BtnColapsar_Click(object sender, EventArgs e) => tvVistaCompleta.CollapseAll();
         private void BtnExpandir_Click(object sender, EventArgs e) => tvVistaCompleta.ExpandAll();
 
-        // ── Pestaña "Vista completa" (solo lectura) ─────────────────────────────────
-        // Árbol Composite completo bajo un nodo "WardrobeFlow": roles/familias (compuestos) y
-        // patentes (hojas), con los nombres traducidos al idioma activo. Usa las raíces que ya
-        // trajo CargarArbol (BLL.Familia.ObtenerArbol): no hace otra consulta. NO modifica permisos.
         private void CargarVistaCompleta()
         {
             tvVistaCompleta.BeginUpdate();
@@ -328,9 +283,6 @@ namespace GUI
             }
         }
 
-        // Familias → negrita rosa con prefijo "(Familia) "; patentes → verde. Las traducciones se
-        // pasan como parámetro para no armar el diccionario en cada nodo. La recursión se apoya en
-        // el polimorfismo del Composite (BE.Patente.Hijos es una lista vacía).
         private static TreeNode CrearNodoVista(BE.Componente componente, IDictionary<string, Traduccion> t)
         {
             bool esFamilia = componente is BE.Familia;
@@ -340,7 +292,6 @@ namespace GUI
 
             if (esFamilia)
             {
-                // Primero como grupo de permisos; si no, como rol.
                 if (t.ContainsKey(Clave("perm.grp.")))      nombre = t[Clave("perm.grp.")].Texto;
                 else if (t.ContainsKey(Clave("perm.rol."))) nombre = t[Clave("perm.rol.")].Texto;
             }
@@ -353,14 +304,11 @@ namespace GUI
                 NodeFont  = esFamilia ? FuenteNodoNegrita : FuenteNodo,
                 ForeColor = esFamilia ? Tema.RosaOscuro : Tema.Exito
             };
-            // Sin guarda de ciclos: el árbol en memoria no puede tenerlos (BE.Familia.AgregarHijo los
-            // rechaza al armarlo en DAL.ObtenerArbol).
             foreach (BE.Componente hijo in componente.Hijos)
                 nodo.Nodes.Add(CrearNodoVista(hijo, t));
             return nodo;
         }
 
-        // ── Acciones: modo CREAR ───────────────────────────────────────────────────
         private void CrearRolRaiz()
         {
             string nombre = txtNombreRol.Text.Trim();
@@ -390,23 +338,16 @@ namespace GUI
                 int nuevoId = _familiaBLL.CrearRol(nombre);
                 try
                 {
-                    _familiaBLL.AgregarComponente(padre.Id, nuevoId);   // valida ciclos en la BLL
+                    _familiaBLL.AgregarComponente(padre.Id, nuevoId);
                 }
                 catch (Exception exVincular)
                 {
-                    // CrearRol y AgregarComponente son dos llamadas BLL no transaccionales: si la
-                    // segunda falla (ciclo detectado, error de BD), el rol ya quedó persistido como
-                    // raíz huérfana sin vínculo al padre pedido. Se intenta deshacer la creación
-                    // antes de propagar el error, en vez de dejarlo a medias para que un admin lo
-                    // encuentre por casualidad más adelante.
                     try
                     {
                         _familiaBLL.EliminarComponente(nuevoId);
                     }
                     catch
                     {
-                        // Ni siquiera se pudo deshacer: avisar explícitamente en vez de un error
-                        // genérico, para que quede claro que hay que revisarlo a mano.
                         MostrarError(string.Format(
                             Tr("perm.err.subrol_huerfano",
                               "El sub-rol '{0}' se creó pero no se pudo vincular a '{1}' ({2}), y tampoco se pudo deshacer automáticamente. Revíselo manualmente en la lista de Roles."),
@@ -414,7 +355,7 @@ namespace GUI
                         CargarArbol();
                         return;
                     }
-                    throw; // re-lanza el error original (ej. ciclo) ya con el rol huérfano limpiado
+                    throw;
                 }
                 GUI.Menu.RefrescarSeguridadAbierta();
                 MostrarOk(string.Format(Tr("perm.ok.subcreado", "Sub-rol '{0}' creado dentro de '{1}'."), nombre, padre.Nombre));
@@ -424,7 +365,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ── Acciones: modo EDITAR ──────────────────────────────────────────────────
         private void EditarNombre()
         {
             if (!(_seleccionado is BE.Rol rol))
@@ -454,7 +394,7 @@ namespace GUI
             try
             {
                 string nombre = rol.Nombre;
-                _familiaBLL.EliminarRol(nombre);   // valida que no tenga usuarios asignados
+                _familiaBLL.EliminarRol(nombre);
                 _seleccionado = null;
                 GUI.Menu.RefrescarSeguridadAbierta();
                 MostrarOk(string.Format(Tr("perm.ok.eliminado", "Rol '{0}' eliminado."), nombre));
@@ -502,7 +442,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ── Helpers ────────────────────────────────────────────────────────────────
         private void SeleccionarNodoPorId(TreeNodeCollection nodos, int id)
         {
             foreach (TreeNode n in nodos)

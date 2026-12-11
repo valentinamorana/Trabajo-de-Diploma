@@ -39,7 +39,6 @@ namespace GUI
             this.grpDecision.SuspendLayout();
             this.SuspendLayout();
 
-            // ── lblTitulo ──────────────────────────────────────────────────────
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font     = new Font(this.Font, FontStyle.Bold);
             this.lblTitulo.Location = new Point(15, 12);
@@ -47,7 +46,6 @@ namespace GUI
             this.lblTitulo.Text = "Renovación de Suscripción";
             this.lblTitulo.TabIndex = 0;
 
-            // ── lblCliente / cmbCliente ──────────────────────────────────────
             this.lblCliente.AutoSize = true;
             this.lblCliente.Location = new Point(15, 50);
             this.lblCliente.Name     = "lblCliente";
@@ -61,14 +59,12 @@ namespace GUI
             this.cmbCliente.Width         = 320;
             this.cmbCliente.SelectedIndexChanged += new System.EventHandler(this.CmbCliente_SelectedIndexChanged);
 
-            // ── lblEstadoActual ───────────────────────────────────────────────
             this.lblEstadoActual.AutoSize  = true;
             this.lblEstadoActual.ForeColor = Color.DimGray;
             this.lblEstadoActual.Location  = new Point(15, 80);
             this.lblEstadoActual.Name      = "lblEstadoActual";
             this.lblEstadoActual.TabIndex  = 3;
 
-            // ── grpDecision ───────────────────────────────────────────────────
             this.grpDecision.Controls.Add(this.rbRenovar);
             this.grpDecision.Controls.Add(this.rbCambiarPlan);
             this.grpDecision.Controls.Add(this.rbBaja);
@@ -116,18 +112,13 @@ namespace GUI
             this.rbPausar.CheckedChanged += new System.EventHandler(this.RbPausar_CheckedChanged);
 
             this.dtpPausaHasta.Enabled  = false;
-            // Custom + dd/MM/yyyy explícito en vez de Short (depende del locale de la máquina):
-            // mismo motivo que AltaPromocionForm.dtpInicio/dtpFin.
             this.dtpPausaHasta.Format       = DateTimePickerFormat.Custom;
             this.dtpPausaHasta.CustomFormat = "dd/MM/yyyy";
             this.dtpPausaHasta.Location = new Point(250, 98);
-            // MinDate/MaxDate se fijan en el constructor del formulario: dependen de la fecha
-            // actual y de una regla de BLL, y el Designer de VS no puede evaluar eso.
             this.dtpPausaHasta.Name     = "dtpPausaHasta";
             this.dtpPausaHasta.TabIndex = 4;
             this.dtpPausaHasta.Width    = 150;
 
-            // ── lblPlanNuevo / cmbPlanNuevo ───────────────────────────────────
             this.lblPlanNuevo.AutoSize = true;
             this.lblPlanNuevo.Location = new Point(15, 255);
             this.lblPlanNuevo.Name     = "lblPlanNuevo";
@@ -141,7 +132,6 @@ namespace GUI
             this.cmbPlanNuevo.TabIndex      = 6;
             this.cmbPlanNuevo.Width         = 320;
 
-            // ── lblModalidad / cmbModalidad ───────────────────────────────────
             this.lblModalidad.AutoSize = true;
             this.lblModalidad.Location = new Point(15, 290);
             this.lblModalidad.Name     = "lblModalidad";
@@ -149,15 +139,11 @@ namespace GUI
             this.lblModalidad.TabIndex = 7;
 
             this.cmbModalidad.DropDownStyle = ComboBoxStyle.DropDownList;
-            // Enum.GetValues en vez de una lista hardcodeada (antes la única de las 3 pantallas
-            // que no lo hacía así: NuevaContratacionForm ya usaba este criterio): un valor nuevo
-            // en BE.Builders.ModalidadCobro se refleja acá sin tener que acordarse de tocar esta lista.
             this.cmbModalidad.Location     = new Point(120, 287);
             this.cmbModalidad.Name         = "cmbModalidad";
             this.cmbModalidad.TabIndex     = 8;
             this.cmbModalidad.Width        = 200;
 
-            // ── btnProcesar / btnReanudar ────────────────────────────────────
             this.btnProcesar.Height   = 32;
             this.btnProcesar.Location = new Point(15, 330);
             this.btnProcesar.Name     = "btnProcesar";
@@ -176,7 +162,6 @@ namespace GUI
             this.btnReanudar.UseVisualStyleBackColor = true;
             this.btnReanudar.Click += new System.EventHandler(this.BtnReanudar_Click);
 
-            // ── lblResultado ───────────────────────────────────────────────────
             this.lblResultado.AutoSize  = false;
             this.lblResultado.ForeColor = Color.DarkGreen;
             this.lblResultado.Location  = new Point(15, 370);
@@ -184,7 +169,6 @@ namespace GUI
             this.lblResultado.Size      = new Size(430, 60);
             this.lblResultado.TabIndex  = 11;
 
-            // ── RenovacionSuscripcionForm ──────────────────────────────────────
             this.ClientSize      = new Size(480, 455);
             this.Controls.Add(this.lblTitulo);
             this.Controls.Add(this.lblCliente);

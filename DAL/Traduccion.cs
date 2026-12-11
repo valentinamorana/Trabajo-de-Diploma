@@ -7,8 +7,6 @@ namespace DAL
 {
     public class Traduccion : BaseDAL
     {
-        // Devuelve todas las traducciones de un idioma como diccionario clave→texto.
-        // Usado por BLL para cargar el cache en memoria antes de notificar observers.
         public Dictionary<string, string> ObtenerDiccionario(string codigoIdioma)
         {
             var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -27,10 +25,6 @@ namespace DAL
             return dict;
         }
 
-        // Devuelve filas completas para mostrar en el FormIdiomas (DataGridView).
-        // LEFT JOIN desde Control: aparecen TODAS las claves del sistema; las que aún no tienen
-        // traducción en este idioma vienen con Texto vacío. Así un idioma recién creado muestra
-        // toda la grilla (ID/Clave/Formulario) lista para que un traductor complete los textos a mano.
         public List<BE.FilaTraduccion> ObtenerPorIdioma(int idIdioma)
         {
             var lista = new List<BE.FilaTraduccion>();
@@ -56,9 +50,6 @@ namespace DAL
             return lista;
         }
 
-        // Guarda (UPSERT) el texto de una traducción. Si la fila no existía aún para ese
-        // idioma (caso típico de un idioma nuevo que se está traduciendo por primera vez),
-        // la inserta; si existía, la actualiza.
         public void GuardarTraduccion(int idControl, int idIdioma, string texto)
         {
             var p = new SqlParameter[]
@@ -74,7 +65,6 @@ namespace DAL
                 "    INSERT INTO Traduccion (IdControl, IdIdioma, Texto) VALUES (@IdControl, @IdIdioma, @Texto)", p);
         }
 
-        // Obtiene o crea un Control por su clave y devuelve su ID.
         public int ObtenerOCrearControl(string clave, string formulario)
         {
             var p = new SqlParameter[] { new SqlParameter("@Clave", clave) };
@@ -99,7 +89,6 @@ namespace DAL
             return Convert.ToInt32(dtNew.Rows[0]["IdControl"]);
         }
 
-        // Inserta una traducción si no existe (idempotente).
         public void InsertarSiNoExiste(int idControl, int idIdioma, string texto)
         {
             var p = new SqlParameter[]

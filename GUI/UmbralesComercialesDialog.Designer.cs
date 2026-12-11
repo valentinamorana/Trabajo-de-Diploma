@@ -35,7 +35,6 @@ namespace GUI
             this.pnlBotones.SuspendLayout();
             this.SuspendLayout();
 
-            // ── lblTitulo / lblInfo ────────────────────────────────────────────
             this.lblTitulo.Dock = DockStyle.Top;
             this.lblTitulo.Font = Tema.FuenteTitulo;
             this.lblTitulo.ForeColor = Tema.RosaOscuro;
@@ -50,7 +49,6 @@ namespace GUI
             this.lblInfo.Name = "lblInfo";
             this.lblInfo.Padding = new Padding(8, 0, 8, 0);
 
-            // ── dgvUmbrales: solo la columna Valor es editable ────────────────
             this.dgvUmbrales.AllowUserToAddRows = false;
             this.dgvUmbrales.AllowUserToDeleteRows = false;
             this.dgvUmbrales.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -76,7 +74,6 @@ namespace GUI
             this.colExplicacion.ReadOnly = true;
             this.colExplicacion.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
 
-            // ── Botones ────────────────────────────────────────────────────────
             this.pnlBotones.Dock = DockStyle.Bottom;
             this.pnlBotones.Height = 44;
             this.pnlBotones.Name = "pnlBotones";
@@ -107,7 +104,6 @@ namespace GUI
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Padding = new Padding(8, 3, 8, 0);
 
-            // ── UmbralesComercialesDialog ──────────────────────────────────────
             this.AcceptButton = this.btnGuardar;
             this.BackColor = Tema.Papel;
             this.CancelButton = this.btnCancelar;

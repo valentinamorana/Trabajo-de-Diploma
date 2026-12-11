@@ -6,15 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN02, carril Vendedor del diagrama de actividad:
-    ///   Identificar cliente → ¿Registrado? (No: Registrar cliente) → Presentar planes →
-    ///   ¿Elige plan y modalidad? (No: Asentar desistimiento) → Registrar contratación →
-    ///   ¿Contratación válida? (No: Informar motivo; Sí: «Orden de cobro» para Caja).
-    /// Solo muestra datos y llama a BLL.Contratacion: las reglas (validez, cupo, importe) viven ahí.
-    ///
-    /// Accesible desde Menú → Suscriptores → Nueva contratación (permiso mnuClientes).
-    /// </summary>
     public partial class NuevaContratacionForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -34,18 +25,14 @@ namespace GUI
         public NuevaContratacionForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(dgvPlanes);
         }
 
-        // Abre el asistente con el cliente ya identificado (por ejemplo, recién registrado en Clientes).
         private readonly string _identificacionInicial;
         public NuevaContratacionForm(string identificacion) : this()
         {
             _identificacionInicial = identificacion;
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -67,6 +54,8 @@ namespace GUI
             MostrarPlanes();
             if (_cliente != null) lblFicha.Text = Ficha(_cliente);
             ActualizarImporte();
+            Estilos.EstiloFormulario.AlinearFilas((lblModalidad, cmbModalidad));
+            lblImporte.Left = System.Math.Max(lblImporte.Left, cmbModalidad.Right + 16);
         }
 
         private void NuevaContratacionForm_Load(object sender, EventArgs e)
@@ -81,8 +70,6 @@ namespace GUI
                 BuscarCliente();
             }
         }
-
-        // ── "Identificar cliente" → ¿Registrado? ─────────────────────────────
 
         private void TxtIdentificacion_KeyDown(object sender, KeyEventArgs e)
         {
@@ -103,7 +90,6 @@ namespace GUI
 
             if (_coincidencias.Count == 0)
             {
-                // ¿Registrado? No → Registrar cliente.
                 MostrarError(Tr("msg.contr.noregistrado",
                     "El cliente no está registrado. Regístrelo para continuar con la contratación."));
                 btnRegistrarCliente.Visible = true;
@@ -123,12 +109,11 @@ namespace GUI
             if (i >= 0 && i < _coincidencias.Count) SeleccionarCliente(_coincidencias[i]);
         }
 
-        // "Registrar cliente" (ABM de Clientes): el alta solo registra los datos personales.
         private void BtnRegistrarCliente_Click(object sender, EventArgs e)
         {
             using (var form = new ClienteForm())
             {
-                form.Guardar = c => clienteBLL.Alta(this.Text, c);   // si falla, el formulario sigue abierto
+                form.Guardar = c => clienteBLL.Alta(this.Text, c);
                 if (form.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
@@ -153,8 +138,6 @@ namespace GUI
             Tr("lbl.contr.ficha", "Cliente: {0}; DNI {1}\nPlan actual: {2}; Vence: {3}; Prendas en uso: {4}"),
             c.NombreCompleto, c.DNI, c.NombrePlan ?? "-",
             c.FechaVencimiento?.ToString("d") ?? "-", c.StockUtilizado);
-
-        // ── "Presentar planes" («Planes disponibles») ────────────────────────
 
         private void MostrarPlanes()
         {
@@ -213,7 +196,6 @@ namespace GUI
 
         private void CmbModalidad_SelectedIndexChanged(object sender, EventArgs e) => ActualizarImporte();
 
-        // ¿Contratación válida? Lo decide la BLL; acá solo se informa el motivo ("Informar motivo").
         private void Validar()
         {
             _contratacionValida = false;
@@ -232,7 +214,6 @@ namespace GUI
             ActualizarImporte();
         }
 
-        // Importe que el Vendedor le informa al cliente (lo calcula la BLL con la misma regla del cobro).
         private void ActualizarImporte()
         {
             lblImporte.Text = string.Empty;
@@ -247,7 +228,6 @@ namespace GUI
                     ? string.Format(Tr("lbl.contr.importedesc", "Importe a abonar en Caja: {0:C2}\n(incluye un descuento de {1:C2}: {2})"),
                                     liq.Total, liq.Descuento, liq.NombrePromocion ?? Tr("lbl.contratacion.creditoreferido", "crédito por referido"))
                     : string.Format(Tr("lbl.contr.importe", "Importe a abonar en Caja: {0:C2}"), liq.Total);
-                // Upgrade: el plan nuevo rige desde hoy y se descuentan los días no usados del actual.
                 if (liq.CreditoCambioPlan > 0)
                     lblImporte.Text += "\n" + string.Format(Tr("lbl.contr.upgrade",
                         "Plan superior: rige desde hoy (crédito de {0:C2} por los días no usados)."), liq.CreditoCambioPlan);
@@ -260,8 +240,6 @@ namespace GUI
             }
             catch (Exception ex) { System.Diagnostics.Trace.TraceError("[NuevaContratacionForm] Importe: " + ex.Message); }
         }
-
-        // ── "Registrar contratación" → «Orden de cobro» ──────────────────────
 
         private void BtnConfirmar_Click(object sender, EventArgs e)
         {
@@ -289,8 +267,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); Validar(); }
         }
 
-        // ── ¿Elige plan y modalidad? No → "Asentar desistimiento" ─────────────
-
         private void BtnDesistir_Click(object sender, EventArgs e)
         {
             if (_cliente == null) return;
@@ -315,9 +291,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // PN02: Resultado de la venta, con el documento que el cliente se lleva: «Orden de cobro» (la
-        // presenta en Caja) o «Aviso de desistimiento». No es una pregunta después de la acción: el
-        // botón está ahí por si hace falta imprimirlo.
         public void MostrarResultado(IWin32Window propietario)
         {
             string mensaje = FueDesistimiento

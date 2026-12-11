@@ -4,22 +4,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Mantenimiento excesivo» → revisar o dar de baja y reponer.
-    ///
-    /// Usa las prendas que el Análisis de Tiempos de Mantenimiento (PdN11) marca con demasiados
-    /// mantenimientos o con mantenimientos demasiado largos (sin las que ya están de baja).
-    ///   días fuera de servicio = Σ cantidad de mantenimientos × duración promedio
-    ///   valor de un día        = ticket promedio / prendas promedio por plan / 30
-    ///   costo de seguir igual  = días fuera de servicio × valor de un día
-    ///   opción "dar de baja y reponer": costo de seguir igual − Σ precio de reposición
-    ///       → al aceptarla, las prendas pasan a Baja (BLL.Prenda.CambiarEstado).
-    ///   opción "mandarlas a revisión": sin costo ni ahorro directo (0)
-    ///       → al aceptarla, las prendas disponibles pasan a En limpieza y se abre su mantenimiento
-    ///         (la transición manual de PN04, BLL.Prenda.CambiarEstado), para revisarlas con el proveedor.
-    /// Gana la de mayor impacto: si reponer cuesta más de lo que se pierde, el motor propone revisar.
-    /// Las dos exigen la patente de edición de stock; una prenda en uso no se toca (la GUI lo avisa).
-    /// </summary>
     public class ReglaMantenimiento : ReglaBase
     {
         public const string Codigo = "Mantenimiento";

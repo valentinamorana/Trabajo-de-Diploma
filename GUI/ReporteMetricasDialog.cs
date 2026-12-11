@@ -4,14 +4,8 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN03: «Reporte de métricas» de Sugerir promoción: el texto del reporte, la lista de
-    /// oportunidades para elegir una y los botones Usar esta idea, Imprimir reporte y Cerrar.
-    /// Hecho con el Diseñador; SugerirPromocionForm carga el contenido y arma la impresión.
-    /// </summary>
     public partial class ReporteMetricasDialog : Form
     {
-        /// <summary>Se levanta con «Imprimir reporte».</summary>
         public event EventHandler Imprimir;
 
         public ReporteMetricasDialog()
@@ -19,7 +13,6 @@ namespace GUI
             InitializeComponent();
         }
 
-        /// <param name="formato">Texto de cada oportunidad en la lista.</param>
         public void Configurar(string titulo, string texto, IEnumerable<BE.CandidataSugerencia> oportunidades, bool hayOportunidad,
                                Func<BE.CandidataSugerencia, string> formato, string usar, string imprimir, string cerrar)
         {

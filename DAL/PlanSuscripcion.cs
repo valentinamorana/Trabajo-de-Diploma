@@ -5,13 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: PlanSuscripcion.
-    /// Opera sobre la tabla [PlanSuscripcion] de WardrobeFlowDB.
-    /// </summary>
     public class PlanSuscripcion : BaseDAL<BE.PlanSuscripcion>, Interfaces.IPlanSuscripcionDAL
     {
-        // Devuelve todos los planes activos.
         public List<BE.PlanSuscripcion> ObtenerActivos()
         {
             var lista = new List<BE.PlanSuscripcion>();
@@ -32,7 +27,6 @@ namespace DAL
             return lista;
         }
 
-        // Devuelve todos los planes (activos e inactivos): para administración.
         public override List<BE.PlanSuscripcion> ObtenerTodos()
         {
             var lista = new List<BE.PlanSuscripcion>();
@@ -53,7 +47,6 @@ namespace DAL
             return lista;
         }
 
-        // Obtiene un plan por su ID. Devuelve null si no existe.
         public override BE.PlanSuscripcion ObtenerPorId(int idPlan)
         {
             SqlParameter[] p = { new SqlParameter("@IdPlan", idPlan) };
@@ -73,7 +66,6 @@ namespace DAL
             }
         }
 
-        // Inserta un nuevo plan.
         public void Alta(BE.PlanSuscripcion plan)
         {
             SqlParameter[] p =
@@ -89,7 +81,6 @@ namespace DAL
                 p);
         }
 
-        // Actualiza datos de un plan existente.
         public void Modificar(BE.PlanSuscripcion plan)
         {
             SqlParameter[] p =
@@ -106,7 +97,6 @@ namespace DAL
                 p);
         }
 
-        // Desactiva un plan (baja lógica).
         public void Desactivar(int idPlan)
         {
             SqlParameter[] p = { new SqlParameter("@IdPlan", idPlan) };
@@ -114,7 +104,6 @@ namespace DAL
                 "UPDATE PlanSuscripcion SET Estado=0 WHERE IdPlan=@IdPlan", p);
         }
 
-        // Reactiva un plan previamente desactivado.
         public void Activar(int idPlan)
         {
             SqlParameter[] p = { new SqlParameter("@IdPlan", idPlan) };

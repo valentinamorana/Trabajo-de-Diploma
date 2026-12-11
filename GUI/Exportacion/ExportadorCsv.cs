@@ -6,15 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI.Exportacion
 {
-    /// <summary>
-    /// Patrón FACTORY METHOD: rol "ConcreteProduct" (nuevo, extiende el patrón sin tocar
-    /// los productos existentes).
-    ///
-    /// Exporta un reporte a un archivo CSV. La LÓGICA de serialización vive en
-    /// <see cref="Servicios.Exportacion.SerializadorCsv"/> (capa de Servicios); aquí solo
-    /// hay presentación: el diálogo "Guardar como" y la escritura del archivo.
-    /// Se escribe con BOM UTF-8 para que Excel abra bien los acentos.
-    /// </summary>
     public class ExportadorCsv : Exportador
     {
         public ExportadorCsv(string origen)
@@ -52,12 +43,10 @@ namespace GUI.Exportacion
 
                 try
                 {
-                    // UTF-8 con BOM → Excel reconoce la codificación y muestra acentos/cirílico correctos.
                     File.WriteAllText(dlg.FileName, contenido, new UTF8Encoding(true));
                 }
                 catch (IOException)
                 {
-                    // Caso más común: el archivo está abierto en Excel/otro programa.
                     MessageBox.Show(
                         T("err.exportar.archivoenuso", "No se pudo guardar el archivo: puede estar abierto en otro programa (por ejemplo, Excel). Ciérrelo e intente de nuevo."),
                         T("err.exportar.titulo", "Error al exportar"),

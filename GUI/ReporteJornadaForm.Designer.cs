@@ -56,62 +56,37 @@ namespace GUI
             this.panelControles.SuspendLayout();
             this.panelStatus.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // menuExportar
-            // 
             this.menuExportar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuGuardarTxt,
             this.mnuImprimir,
             this.mnuGuardarCsv});
             this.menuExportar.Name = "menuExportar";
             this.menuExportar.Size = new System.Drawing.Size(222, 70);
-            // 
-            // mnuGuardarTxt
-            // 
             this.mnuGuardarTxt.Name = "mnuGuardarTxt";
             this.mnuGuardarTxt.Size = new System.Drawing.Size(221, 22);
             this.mnuGuardarTxt.Text = "Guardar como .TXT";
             this.mnuGuardarTxt.Click += new System.EventHandler(this.MnuGuardarTxt_Click);
-            // 
-            // mnuImprimir
-            // 
             this.mnuImprimir.Name = "mnuImprimir";
             this.mnuImprimir.Size = new System.Drawing.Size(221, 22);
             this.mnuImprimir.Text = "Imprimir / Exportar PDF";
             this.mnuImprimir.Click += new System.EventHandler(this.MnuImprimir_Click);
-            // 
-            // mnuGuardarCsv
-            // 
             this.mnuGuardarCsv.Name = "mnuGuardarCsv";
             this.mnuGuardarCsv.Size = new System.Drawing.Size(221, 22);
             this.mnuGuardarCsv.Text = "Guardar eventos como .CSV";
             this.mnuGuardarCsv.Click += new System.EventHandler(this.MnuGuardarCsv_Click);
-            // 
-            // menuExportarComp
-            // 
             this.menuExportarComp.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuGuardarComp,
             this.mnuImprimirComp});
             this.menuExportarComp.Name = "menuExportarComp";
             this.menuExportarComp.Size = new System.Drawing.Size(251, 48);
-            // 
-            // mnuGuardarComp
-            // 
             this.mnuGuardarComp.Name = "mnuGuardarComp";
             this.mnuGuardarComp.Size = new System.Drawing.Size(250, 22);
             this.mnuGuardarComp.Text = "Guardar comparación como .TXT";
             this.mnuGuardarComp.Click += new System.EventHandler(this.MnuGuardarComp_Click);
-            // 
-            // mnuImprimirComp
-            // 
             this.mnuImprimirComp.Name = "mnuImprimirComp";
             this.mnuImprimirComp.Size = new System.Drawing.Size(250, 22);
             this.mnuImprimirComp.Text = "Imprimir / Exportar PDF";
             this.mnuImprimirComp.Click += new System.EventHandler(this.MnuImprimir_Click);
-            // 
-            // panelKpiBanner
-            // 
-            // Anclados a izquierda y derecha: se estiran con el área de la pantalla (completa o dividida).
             this.panelKpiBanner.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.panelKpiBanner.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(236)))), ((int)(((byte)(244)))));
@@ -129,9 +104,6 @@ namespace GUI
             this.panelKpiBanner.TabIndex = 9;
             this.panelKpiBanner.Paint += new System.Windows.Forms.PaintEventHandler(this.PanelKpiBanner_Paint);
             this.panelKpiBanner.Resize += new System.EventHandler(this.PanelKpiBanner_Resize);
-            // 
-            // kpiPrendasVal
-            // 
             this.kpiPrendasVal.BackColor = System.Drawing.Color.Transparent;
             this.kpiPrendasVal.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.kpiPrendasVal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
@@ -141,9 +113,6 @@ namespace GUI
             this.kpiPrendasVal.TabIndex = 0;
             this.kpiPrendasVal.Text = "-";
             this.kpiPrendasVal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiClientesVal
-            // 
             this.kpiClientesVal.BackColor = System.Drawing.Color.Transparent;
             this.kpiClientesVal.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.kpiClientesVal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
@@ -153,9 +122,6 @@ namespace GUI
             this.kpiClientesVal.TabIndex = 1;
             this.kpiClientesVal.Text = "-";
             this.kpiClientesVal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiEventosVal
-            // 
             this.kpiEventosVal.BackColor = System.Drawing.Color.Transparent;
             this.kpiEventosVal.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.kpiEventosVal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
@@ -165,9 +131,6 @@ namespace GUI
             this.kpiEventosVal.TabIndex = 2;
             this.kpiEventosVal.Text = "-";
             this.kpiEventosVal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiBackupVal
-            // 
             this.kpiBackupVal.BackColor = System.Drawing.Color.Transparent;
             this.kpiBackupVal.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
             this.kpiBackupVal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
@@ -177,9 +140,6 @@ namespace GUI
             this.kpiBackupVal.TabIndex = 3;
             this.kpiBackupVal.Text = "-";
             this.kpiBackupVal.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiPrendasLbl
-            // 
             this.kpiPrendasLbl.BackColor = System.Drawing.Color.Transparent;
             this.kpiPrendasLbl.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.kpiPrendasLbl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -189,9 +149,6 @@ namespace GUI
             this.kpiPrendasLbl.TabIndex = 4;
             this.kpiPrendasLbl.Text = "Prendas disponibles";
             this.kpiPrendasLbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiClientesLbl
-            // 
             this.kpiClientesLbl.BackColor = System.Drawing.Color.Transparent;
             this.kpiClientesLbl.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.kpiClientesLbl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -201,9 +158,6 @@ namespace GUI
             this.kpiClientesLbl.TabIndex = 5;
             this.kpiClientesLbl.Text = "Clientes registrados";
             this.kpiClientesLbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiEventosLbl
-            // 
             this.kpiEventosLbl.BackColor = System.Drawing.Color.Transparent;
             this.kpiEventosLbl.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.kpiEventosLbl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -213,9 +167,6 @@ namespace GUI
             this.kpiEventosLbl.TabIndex = 6;
             this.kpiEventosLbl.Text = "Eventos del día";
             this.kpiEventosLbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // kpiBackupLbl
-            // 
             this.kpiBackupLbl.BackColor = System.Drawing.Color.Transparent;
             this.kpiBackupLbl.Font = new System.Drawing.Font("Segoe UI", 7.5F);
             this.kpiBackupLbl.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -225,9 +176,6 @@ namespace GUI
             this.kpiBackupLbl.TabIndex = 7;
             this.kpiBackupLbl.Text = "días sin backup";
             this.kpiBackupLbl.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnTendencia
-            // 
             this.btnTendencia.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(150)))), ((int)(((byte)(70)))), ((int)(((byte)(105)))));
             this.btnTendencia.FlatAppearance.BorderSize = 0;
             this.btnTendencia.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -240,9 +188,6 @@ namespace GUI
             this.btnTendencia.Text = "Tendencia (rango)";
             this.btnTendencia.UseVisualStyleBackColor = false;
             this.btnTendencia.Click += new System.EventHandler(this.BtnTendencia_Click);
-            // 
-            // panelTop
-            // 
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.panelTop.Controls.Add(this.lblTitulo);
             this.panelTop.Controls.Add(this.lblSubtitulo);
@@ -252,9 +197,6 @@ namespace GUI
             this.panelTop.Size = new System.Drawing.Size(960, 56);
             this.panelTop.TabIndex = 0;
             this.panelTop.Paint += new System.Windows.Forms.PaintEventHandler(this.PanelTop_Paint);
-            // 
-            // lblTitulo
-            // 
             this.lblTitulo.BackColor = System.Drawing.Color.Transparent;
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.White;
@@ -263,9 +205,6 @@ namespace GUI
             this.lblTitulo.Size = new System.Drawing.Size(700, 26);
             this.lblTitulo.TabIndex = 0;
             this.lblTitulo.Text = "Reporte de Jornada";
-            // 
-            // lblSubtitulo
-            // 
             this.lblSubtitulo.BackColor = System.Drawing.Color.Transparent;
             this.lblSubtitulo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic);
             this.lblSubtitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(200)))), ((int)(((byte)(218)))));
@@ -274,9 +213,6 @@ namespace GUI
             this.lblSubtitulo.Size = new System.Drawing.Size(900, 16);
             this.lblSubtitulo.TabIndex = 1;
             this.lblSubtitulo.Text = "Eventos de negocio por jornada con exportación a TXT";
-            // 
-            // panelControles
-            // 
             this.panelControles.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.panelControles.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
@@ -294,9 +230,6 @@ namespace GUI
             this.panelControles.Name = "panelControles";
             this.panelControles.Size = new System.Drawing.Size(940, 90);
             this.panelControles.TabIndex = 1;
-            // 
-            // lblJornada
-            // 
             this.lblJornada.AutoSize = true;
             this.lblJornada.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblJornada.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(20)))), ((int)(((byte)(42)))));
@@ -305,9 +238,6 @@ namespace GUI
             this.lblJornada.Size = new System.Drawing.Size(53, 15);
             this.lblJornada.TabIndex = 0;
             this.lblJornada.Text = "Jornada:";
-            // 
-            // dtpJornada
-            // 
             this.dtpJornada.CustomFormat = "dd\'/\'MM\'/\'yyyy";
             this.dtpJornada.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.dtpJornada.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
@@ -316,9 +246,6 @@ namespace GUI
             this.dtpJornada.Size = new System.Drawing.Size(120, 23);
             this.dtpJornada.TabIndex = 1;
             this.dtpJornada.ValueChanged += new System.EventHandler(this.dtpJornada_ValueChanged);
-            // 
-            // btnGenerar
-            // 
             this.btnGenerar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnGenerar.FlatAppearance.BorderSize = 0;
             this.btnGenerar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -331,9 +258,6 @@ namespace GUI
             this.btnGenerar.Text = "Generar";
             this.btnGenerar.UseVisualStyleBackColor = false;
             this.btnGenerar.Click += new System.EventHandler(this.btnGenerar_Click);
-            // 
-            // btnExportar
-            // 
             this.btnExportar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
             this.btnExportar.FlatAppearance.BorderSize = 0;
             this.btnExportar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -346,9 +270,6 @@ namespace GUI
             this.btnExportar.Text = "Exportar reporte...";
             this.btnExportar.UseVisualStyleBackColor = false;
             this.btnExportar.Click += new System.EventHandler(this.btnExportar_Click);
-            // 
-            // lblComparar
-            // 
             this.lblComparar.AutoSize = true;
             this.lblComparar.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblComparar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(20)))), ((int)(((byte)(42)))));
@@ -357,9 +278,6 @@ namespace GUI
             this.lblComparar.Size = new System.Drawing.Size(87, 15);
             this.lblComparar.TabIndex = 4;
             this.lblComparar.Text = "Comparar con:";
-            // 
-            // dtpJornada2
-            // 
             this.dtpJornada2.CustomFormat = "dd\'/\'MM\'/\'yyyy";
             this.dtpJornada2.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.dtpJornada2.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
@@ -367,9 +285,6 @@ namespace GUI
             this.dtpJornada2.Name = "dtpJornada2";
             this.dtpJornada2.Size = new System.Drawing.Size(120, 23);
             this.dtpJornada2.TabIndex = 5;
-            // 
-            // btnComparar
-            // 
             this.btnComparar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(170)))), ((int)(((byte)(85)))), ((int)(((byte)(120)))));
             this.btnComparar.FlatAppearance.BorderSize = 0;
             this.btnComparar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -382,9 +297,6 @@ namespace GUI
             this.btnComparar.Text = "Comparar Jornadas";
             this.btnComparar.UseVisualStyleBackColor = false;
             this.btnComparar.Click += new System.EventHandler(this.btnComparar_Click);
-            // 
-            // btnExportarComp
-            // 
             this.btnExportarComp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
             this.btnExportarComp.FlatAppearance.BorderSize = 0;
             this.btnExportarComp.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -397,9 +309,6 @@ namespace GUI
             this.btnExportarComp.Text = "Exportar comparación...";
             this.btnExportarComp.UseVisualStyleBackColor = false;
             this.btnExportarComp.Click += new System.EventHandler(this.btnExportarComp_Click);
-            // 
-            // btnLimpiar
-            // 
             this.btnLimpiar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(215)))), ((int)(((byte)(185)))), ((int)(((byte)(200)))));
             this.btnLimpiar.FlatAppearance.BorderSize = 0;
             this.btnLimpiar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -412,9 +321,6 @@ namespace GUI
             this.btnLimpiar.Text = "Volver al reporte";
             this.btnLimpiar.UseVisualStyleBackColor = false;
             this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
-            // 
-            // rtbReporte
-            // 
             this.rtbReporte.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
@@ -429,9 +335,6 @@ namespace GUI
             this.rtbReporte.Size = new System.Drawing.Size(940, 330);
             this.rtbReporte.TabIndex = 0;
             this.rtbReporte.Text = "";
-            // 
-            // panelStatus
-            // 
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(220)))), ((int)(((byte)(228)))));
             this.panelStatus.Controls.Add(this.lblStatus);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -439,9 +342,6 @@ namespace GUI
             this.panelStatus.Name = "panelStatus";
             this.panelStatus.Size = new System.Drawing.Size(960, 28);
             this.panelStatus.TabIndex = 2;
-            // 
-            // lblStatus
-            // 
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(45)))), ((int)(((byte)(68)))));
@@ -450,9 +350,6 @@ namespace GUI
             this.lblStatus.Size = new System.Drawing.Size(35, 15);
             this.lblStatus.TabIndex = 0;
             this.lblStatus.Text = "Listo.";
-            // 
-            // ReporteJornadaForm
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(240)))), ((int)(((byte)(246)))));
@@ -476,7 +373,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             this.panelStatus.PerformLayout();
             this.ResumeLayout(false);
-
         }
 
         #endregion

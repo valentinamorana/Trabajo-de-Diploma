@@ -5,11 +5,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN03, carril Administración: "Crear promoción" (desde una
-    /// sugerencia de Gerencia o manual) y "Reformular" una promoción rechazada por Contabilidad.
-    /// La actividad "Validar" y el paso a EnRevisionContable son de BLL.Promocion.
-    /// </summary>
     public partial class AltaPromocionForm : FormBase, IIdiomaObserver
     {
         protected override System.Windows.Forms.Label MensajeLabel => lblMensaje;
@@ -18,22 +13,17 @@ namespace GUI
         private readonly BLL.Interfaces.IPlanSuscripcionService planBLL = new BLL.PlanSuscripcion();
 
         private readonly BE.SugerenciaPromocion _sugerenciaOrigen;
-        // PN03: si viene una promoción Rechazada por Contabilidad, el formulario la reformula.
         private readonly BE.Promocion _reformular;
         private List<BE.PlanSuscripcion> _planes = new List<BE.PlanSuscripcion>();
 
         public int IdPromocionCreada { get; private set; }
 
-        /// <param name="sugerenciaOrigen">Si viene de una sugerencia de Gerencia, precarga el plan
-        /// y lo bloquea (no se puede cambiar el plan de la sugerencia). Null para alta manual.</param>
         public AltaPromocionForm(BE.SugerenciaPromocion sugerenciaOrigen = null, BE.Promocion promocionAReformular = null)
         {
             InitializeComponent();
             _sugerenciaOrigen = sugerenciaOrigen;
             _reformular = promocionAReformular;
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -70,8 +60,6 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // Selecciona el plan en el combo. Si el plan ya no está activo (reformular una promoción
-        // vieja), se agrega para no cambiarlo por otro.
         private void SeleccionarPlan(int idPlan, string nombrePlan)
         {
             if (!_planes.Exists(p => p.IdPlan == idPlan))
@@ -94,7 +82,6 @@ namespace GUI
                 cmbPlan.DisplayMember = nameof(BE.PlanSuscripcion.Nombre);
                 cmbPlan.ValueMember = nameof(BE.PlanSuscripcion.IdPlan);
                 cmbTipoDescuento.DataSource = Enum.GetValues(typeof(BE.TipoDescuento));
-                // Se muestra traducido ("Monto fijo"); el ítem sigue siendo el enum.
                 cmbTipoDescuento.FormattingEnabled = true;
                 cmbTipoDescuento.Format -= FormatearTipo;
                 cmbTipoDescuento.Format += FormatearTipo;
@@ -106,7 +93,7 @@ namespace GUI
                     lblSugerencia.Text = Tr("promo.reformular", "Reformulando la promoción #{0}. Observación de Contabilidad: {1}",
                         new object[] { _reformular.IdPromocion, _reformular.Observacion ?? "-" });
                     SeleccionarPlan(_reformular.IdPlan, _reformular.NombrePlan);
-                    cmbPlan.Enabled = false;   // reformular no cambia el plan
+                    cmbPlan.Enabled = false;
                     txtNombre.Text = _reformular.Nombre;
                     txtDescripcion.Text = _reformular.Descripcion;
                     cmbTipoDescuento.SelectedItem = _reformular.TipoDescuento;
@@ -120,7 +107,6 @@ namespace GUI
                 {
                     lblSugerencia.Text = Tr("promo.sugerenciaorigen", "A partir de la sugerencia #{0}: {1}",
                         new object[] { _sugerenciaOrigen.IdSugerencia, _sugerenciaOrigen.Motivo });
-                    // El plan de la sugerencia no se cambia (la BLL lo toma de la sugerencia).
                     if (_sugerenciaOrigen.AplicaAPlan())
                         SeleccionarPlan(_sugerenciaOrigen.IdPlan.Value, _sugerenciaOrigen.NombrePlan);
                     cmbPlan.Enabled = false;
@@ -143,8 +129,6 @@ namespace GUI
         {
             var tipo = (BE.TipoDescuento)cmbTipoDescuento.SelectedItem;
 
-            // Sin validaciones acá: la actividad "Validar" es BLL.Promocion.ValidarPromocion
-            // (plan, valor y fechas); si falla, se muestra su mensaje traducido.
             try
             {
                 if (_reformular != null)
@@ -183,7 +167,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // 0 si no hay plan elegido: la BLL ("Validar") informa que el plan es obligatorio.
         private int PlanElegido() => cmbPlan.SelectedValue is int id ? id : 0;
 
         private void BtnCancelar_Click(object sender, EventArgs e)

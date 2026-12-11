@@ -22,7 +22,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvHistorial)).BeginInit();
             this.SuspendLayout();
 
-            // lblTitulo
             this.lblTitulo.Dock      = System.Windows.Forms.DockStyle.Top;
             this.lblTitulo.Font      = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(178, 62, 96);
@@ -32,7 +31,6 @@ namespace GUI
             this.lblTitulo.TabIndex  = 0;
             this.lblTitulo.Text      = "Historial de Mantenimiento";
 
-            // dgvHistorial
             this.dgvHistorial.Anchor           = System.Windows.Forms.AnchorStyles.Top
                                                | System.Windows.Forms.AnchorStyles.Bottom
                                                | System.Windows.Forms.AnchorStyles.Left
@@ -53,7 +51,6 @@ namespace GUI
             this.dgvHistorial.Name             = "dgvHistorial";
             this.dgvHistorial.TabIndex         = 1;
 
-            // lblSinRegistros
             this.lblSinRegistros.Anchor    = System.Windows.Forms.AnchorStyles.Top
                                            | System.Windows.Forms.AnchorStyles.Left
                                            | System.Windows.Forms.AnchorStyles.Right;
@@ -67,7 +64,6 @@ namespace GUI
             this.lblSinRegistros.TabIndex  = 2;
             this.lblSinRegistros.Visible   = false;
 
-            // btnCerrar
             this.btnCerrar.Anchor      = System.Windows.Forms.AnchorStyles.Bottom
                                        | System.Windows.Forms.AnchorStyles.Right;
             this.btnCerrar.Location    = new System.Drawing.Point(652, 380);
@@ -78,7 +74,6 @@ namespace GUI
             this.btnCerrar.Text        = "Cerrar";
             this.btnCerrar.Click      += new System.EventHandler(this.BtnCerrar_Click);
 
-            // MantenimientoHistorialForm
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode       = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize          = new System.Drawing.Size(784, 424);

@@ -5,13 +5,8 @@ using System.Diagnostics;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Bitácora.
-    /// Opera sobre la tabla [Bitacora] de WardrobeFlowDB.
-    /// </summary>
     public class Bitacora : BaseDAL
     {
-        // Inserta un registro de auditoría. Id es identity: lo genera la BD.
         public void Registrar(BE.Bitacora registro)
         {
             SqlParameter[] parametros = new SqlParameter[]
@@ -38,7 +33,6 @@ namespace DAL
             }
         }
 
-        // Obtiene todos los registros ordenados por fecha descendente.
         public DataTable ObtenerTodos()
         {
             try
@@ -55,7 +49,6 @@ namespace DAL
             }
         }
 
-        // Devuelve los registros de los últimos días calculando la fecha de corte como DateTime.
         public DataTable ObtenerUltimosNDias(int dias)
         {
             SqlParameter[] parametros = new SqlParameter[]
@@ -77,7 +70,6 @@ namespace DAL
             }
         }
 
-        // Búsqueda combinada por rango de fechas, usuario, actividad y criticidad.
         public DataTable BuscarPorFiltros(DateTime? desde, DateTime? hasta, int idUsuario, string actividad, int criticidad)
         {
             string consulta = "SELECT Id, fecha, usuario, modulo, actividad, detalle, criticidad, ip " +
@@ -101,12 +93,9 @@ namespace DAL
             }
             if (!string.IsNullOrWhiteSpace(actividad))
             {
-                // Los comodines de LIKE (% _ [) que tipea el usuario se buscan literalmente.
                 consulta += " AND actividad LIKE @actividad ESCAPE '\\'";
                 parametros.Add(new SqlParameter("@actividad", "%" + EscaparLike(actividad) + "%"));
             }
-            // criticidad == -1 significa "Todas" (sin filtro de criticidad)
-            // criticidad >= 0 filtra por valor exacto del enum (incluye None=0)
             if (criticidad >= 0)
             {
                 consulta += " AND criticidad = @criticidad";
@@ -126,7 +115,6 @@ namespace DAL
             }
         }
 
-        // Escapa los comodines de LIKE para buscar el texto tal cual (escape: barra invertida).
         public static string EscaparLike(string texto)
         {
             if (string.IsNullOrEmpty(texto)) return texto;

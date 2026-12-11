@@ -13,15 +13,8 @@ namespace BLL
         private readonly Interfaces.IPrendaService   _bllPrenda;
         private readonly Interfaces.IClienteService  _bllCliente;
 
-
         public ReporteJornada() : this(new Bitacora(), new Prenda(), new Cliente()) { }
 
-        // Antes los tres colaboradores eran tipos concretos hardcodeados (new Bitacora(),
-        // new Prenda(), new Cliente()) sin ningún parámetro de constructor: el mismo
-        // problema estructural que AnalisisAbandono/Cliente/Renovacion, pero sin siquiera
-        // una interfaz para Bitacora (se agregó IBitacoraService acá mismo). Sin esto,
-        // Generar/GenerarTendencia/GenerarComparacion/ContarXxx quedaban 0% testeables
-        // sin una base de datos real (ver Tests §9, "Reportes" nunca revisado).
         public ReporteJornada(Interfaces.IBitacoraService bllBitacora,
                                Interfaces.IPrendaService bllPrenda,
                                Interfaces.IClienteService bllCliente)
@@ -30,8 +23,6 @@ namespace BLL
             _bllPrenda = bllPrenda ?? throw new ArgumentNullException(nameof(bllPrenda));
             _bllCliente = bllCliente ?? throw new ArgumentNullException(nameof(bllCliente));
         }
-
-        // ── KPI helpers ───────────────────────────────────────────────────────
 
         public int ContarPrendasDisponibles()
         {
@@ -60,14 +51,11 @@ namespace BLL
         {
             try
             {
-                // Considera .bak legacy y cifrados (.wfbak): ver BLL.Backup.ObtenerUltimoBackup.
                 FileInfo ultimo = Backup.ObtenerUltimoBackup();
                 return ultimo == null ? -1 : (int)(DateTime.Now - ultimo.LastWriteTime).TotalDays;
             }
             catch { return -1; }
         }
-
-        // ── Reporte de un día ─────────────────────────────────────────────────
 
         public string Generar(DateTime fecha, IDictionary<string, string> lbl = null)
         {
@@ -129,18 +117,11 @@ namespace BLL
             return sb.ToString();
         }
 
-        // ── Eventos crudos de una jornada (para exportar a CSV tabular) ───────
-        // Devuelve el DataTable de eventos de negocio del día. La GUI lo usa para
-        // exportar a CSV; toda la consulta vive acá (la GUI no arma SQL ni filtra).
         public DataTable ObtenerEventosDelDia(DateTime fecha)
         {
             return _bllBitacora.BuscarPorFiltrosNegocio(fecha.Date, fecha.Date, null, null, null);
         }
 
-        // ── Tendencia de actividad en un rango de fechas ──────────────────────
-        // Agrega los eventos de negocio por día entre 'desde' y 'hasta' (inclusive) y
-        // arma un resumen: total, promedio diario, día pico y día valle, con el detalle
-        // por jornada. Toda la lógica de agregación vive en BLL (la GUI solo lo muestra).
         public string GenerarTendencia(DateTime desde, DateTime hasta, IDictionary<string, string> lbl = null)
         {
             string L(string k, string fb) => (lbl != null && lbl.ContainsKey(k)) ? lbl[k] : fb;
@@ -150,7 +131,6 @@ namespace BLL
                 DateTime tmp = desde; desde = hasta; hasta = tmp;
             }
 
-            // Recolección de datos: una consulta por día del rango.
             var conteos = new List<KeyValuePair<DateTime, int>>();
             for (DateTime d = desde.Date; d <= hasta.Date; d = d.AddDays(1))
             {
@@ -160,7 +140,6 @@ namespace BLL
                 conteos.Add(new KeyValuePair<DateTime, int>(d, c));
             }
 
-            // Agregación PURA (sin BD → testeable de forma determinista).
             EstadisticaTendencia est = CalcularTendencia(conteos);
 
             var sb = new StringBuilder();
@@ -198,11 +177,6 @@ namespace BLL
             return sb.ToString();
         }
 
-        /// <summary>
-        /// NÚCLEO PURO de la tendencia: dada la serie de (día → cantidad de eventos),
-        /// calcula total, promedio diario y los días pico/valle. Sin acceso a datos →
-        /// 100% testeable de forma determinista.
-        /// </summary>
         public static EstadisticaTendencia CalcularTendencia(IList<KeyValuePair<DateTime, int>> conteos)
         {
             var est = new EstadisticaTendencia();
@@ -227,8 +201,6 @@ namespace BLL
             est.MinEventos     = minC == int.MaxValue ? 0 : minC;
             return est;
         }
-
-        // ── Comparación de dos jornadas ───────────────────────────────────────
 
         public string GenerarComparacion(DateTime fecha1, DateTime fecha2, IDictionary<string, string> lbl = null)
         {
@@ -303,7 +275,6 @@ namespace BLL
         }
     }
 
-    /// <summary>Estadística agregada de una tendencia de actividad (resultado puro).</summary>
     public class EstadisticaTendencia
     {
         public int      DiasAnalizados { get; set; }

@@ -7,17 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI.Exportacion
 {
-    /// <summary>
-    /// PN01: arma los objetos de información del diagrama de actividad de Armar pedido como
-    /// documentos PDF generados directamente (ExportadorPdf, sin impresora virtual):
-    ///   • Planilla de control de existencias + detalle de selección   (Vendedor → Depósito)
-    ///   • Informe de disponibilidad (prendas faltantes y alternativas) (Depósito → Vendedor)
-    ///   • Constancia de prendas separadas                             (Depósito)
-    ///   • Confirmación y constancia del pedido                        (Vendedor → Cliente)
-    ///   • Aviso de desistimiento                                       (Vendedor)
-    /// Solo arma el contenido; la exportación la hace el Exportador que fabrica
-    /// <see cref="GeneradorDocumentoPedido"/>.
-    /// </summary>
     public static class DocumentosPedido
     {
         private static string Tr(string clave, string fallback)
@@ -40,7 +29,6 @@ namespace GUI.Exportacion
             sb.AppendLine();
         }
 
-        // Detalle de la selección agrupado como lo pide el diagrama (modelo, color, talle, cantidad).
         private static void DetalleAgrupado(StringBuilder sb, IEnumerable<BE.Prenda> prendas)
         {
             sb.AppendLine(Tr("doc.ped.detalle", "Detalle de la selección (prenda, talle, color, cantidad):"));
@@ -49,7 +37,6 @@ namespace GUI.Exportacion
             sb.AppendLine();
         }
 
-        // "Detalle de selección dentro del cupo": plan, límite, prendas en uso y seleccionadas.
         private static void LineaCupo(StringBuilder sb, BE.Cliente cliente, int seleccionadas)
         {
             if (cliente == null) return;
@@ -185,7 +172,6 @@ namespace GUI.Exportacion
             };
         }
 
-        // "Aviso de suscripción no vigente" / "Aviso de pedido activo": el cliente no puede seguir.
         public static ReporteExportable AvisoImposibilidad(BE.Cliente cliente, bool porPedidoActivo, string motivo)
         {
             var sb = new StringBuilder();
@@ -205,7 +191,6 @@ namespace GUI.Exportacion
             };
         }
 
-        // "Detalle de restricciones de cupo": límite del plan, en uso, seleccionadas y exceso.
         public static ReporteExportable RestriccionesCupo(BE.Cliente cliente, List<BE.Prenda> seleccion)
         {
             var sb = new StringBuilder();
@@ -225,7 +210,6 @@ namespace GUI.Exportacion
             };
         }
 
-        // "Detalle de prendas confirmadas" (Depósito, antes de separarlas).
         public static ReporteExportable DetallePrendasConfirmadas(BE.Pedido pedido)
         {
             var sb = new StringBuilder();
@@ -246,10 +230,8 @@ namespace GUI.Exportacion
             };
         }
 
-        // Muestra la vista previa del documento (desde ahí se imprime o se guarda como PDF).
         public static void Imprimir(ReporteExportable reporte, IWin32Window propietario)
         {
-            // Creator → Factory Method → Product (Exportador concreto a PDF)
             GeneradorReporte generador = new GeneradorDocumentoPedido(reporte.Titulo);
             generador.Exportar("pdf", reporte, propietario);
         }

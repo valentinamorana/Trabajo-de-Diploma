@@ -2,15 +2,6 @@ using System;
 
 namespace BLL.Manejadores
 {
-    /// <summary>
-    /// Eslabón que atiende Decision.Pausar: pausa la suscripción hasta la fecha indicada
-    /// y corre FechaVencimiento por los días de pausa (NUULY: no se cobra mientras está pausada),
-    /// al reanudar (ver BLL.Cliente.ReanudarPausa) el cliente retoma el tiempo que ya había pagado. Mientras
-    /// está pausada, BLL.Pedido.ObtenerClienteValidado bloquea nuevos pedidos (ver
-    /// BE.Cliente.EstaPausada). Debe insertarse ANTES de BajaSuscripcionHandler en la
-    /// cadena (ver BLL.Renovacion): mismo motivo que el resto de los eslabones no
-    /// terminales (ver advertencia en DecisionRenovacion).
-    /// </summary>
     public sealed class PausarSuscripcionHandler : ManejadorRenovacion
     {
         private readonly DAL.Interfaces.IClienteDAL dalCliente;
@@ -18,7 +9,6 @@ namespace BLL.Manejadores
         private readonly DAL.Interfaces.IPrendaDAL dalPrenda;
         private readonly DAL.Interfaces.IPedidoDAL dalPedido;
 
-        // NUULY 4.8: la pausa tiene un máximo de 3 meses.
         public const int MaxMesesPausa = 3;
 
         public PausarSuscripcionHandler(DAL.Interfaces.IClienteDAL dalCliente, DAL.Interfaces.IRenovacionDAL dalRenovacion,
@@ -44,8 +34,6 @@ namespace BLL.Manejadores
                 throw new BE.AppException("err.bll.renovacion.pausa_fecha_pasada",
                     "La fecha de reanudación no puede ser anterior a hoy.");
 
-            // Sin re-pausar: si ya está pausada hay que reanudar primero; si no, se podría
-            // encadenar pausas día a día y superar el tope de 3 meses.
             if (contexto.Cliente.EstaPausada)
                 throw new BE.AppException("err.bll.renovacion.ya_pausada",
                     "La suscripción ya está pausada. Reanúdela antes de pedir una nueva pausa.");
@@ -55,13 +43,10 @@ namespace BLL.Manejadores
                     "La pausa no puede superar los {0} meses (hasta el {1:d}).",
                     new object[] { MaxMesesPausa, DateTime.Today.AddMonths(MaxMesesPausa) });
 
-            // NUULY 4.8: no se puede pausar con prendas pendientes de devolución.
             if (dalPrenda != null && dalPrenda.ObtenerPorCliente(contexto.Cliente.IdCliente).Count > 0)
                 throw new BE.AppException("err.bll.renovacion.pausa_con_prendas",
                     "No se puede pausar: el cliente tiene prendas en uso pendientes de devolución.");
 
-            // Tampoco con un pedido en el circuito (en control, separado, formalizado o despachado):
-            // la pausa congelaría una suscripción que todavía tiene un pedido en curso.
             if (dalPedido != null && dalPedido.TienePedidoActivo(contexto.Cliente.IdCliente))
                 throw new BE.AppException("err.bll.renovacion.pedido_activo",
                     "No se puede pausar ni dar de baja la suscripción: el cliente tiene un pedido en curso. " +
@@ -70,16 +55,10 @@ namespace BLL.Manejadores
             var cliente = contexto.Cliente;
             cliente.FechaPausaHasta = contexto.FechaPausaHasta;
 
-            // NUULY 4.8: mientras dura la pausa no se cobra, así que el tiempo ya pagado no se consume:
-            // el vencimiento se corre tantos días como dure la pausa (solo si todavía quedaba tiempo
-            // pagado; una suscripción ya vencida no tiene nada que preservar). Al reanudar antes de
-            // tiempo, BLL.Cliente.ReanudarPausa devuelve los días no usados.
             int diasPausa = (contexto.FechaPausaHasta.Value.Date - DateTime.Today).Days;
             if (cliente.FechaVencimiento.HasValue && cliente.FechaVencimiento.Value.Date > DateTime.Today)
                 cliente.FechaVencimiento = cliente.FechaVencimiento.Value.AddDays(diasPausa);
 
-            // UPDATE de Cliente + INSERT del historial en una única transacción (ver
-            // IntentarRenovarHandler para el porqué).
             var ahora = DateTime.Now;
             int idRenovacion = 0;
             dalCliente.EjecutarTransaccion((conexion, tx) =>

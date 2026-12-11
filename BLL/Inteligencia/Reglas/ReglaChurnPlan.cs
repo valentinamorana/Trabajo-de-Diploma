@@ -4,24 +4,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Bajas altas en un plan» → promoción de retención.
-    ///
-    /// Se dispara si el % de bajas del plan llega al umbral ChurnAltoPct, o si subió SubidaChurnPp puntos
-    /// contra el período anterior (con al menos una baja). No se dispara si el plan ya tiene una promoción
-    /// vigente (un solo descuento por ciclo, PoliticaDescuento): esa la evalúa ReglaRendimientoPromocion.
-    ///
-    /// Cálculo de la propuesta:
-    ///   gravedad   = % de bajas / umbral (mínimo 1)
-    ///   descuento  = DescuentoBasePct × gravedad, redondeado a 5, entre 5 y DescuentoMaximoPct
-    ///   duración   = 60 días si la gravedad es 2 o más; si no, 30
-    ///   retención  = mejora promedio de las promociones ya medidas del plan; sin historia, TasaRetencionDefecto
-    ///   objetivo   = clientes en riesgo del plan (o las bajas del período, si el análisis no marcó ninguno)
-    ///   impacto    = beneficio neto del simulador (SimuladorPromocion) con esos supuestos
-    /// Opciones que compiten (gana la de mayor impacto): la propuesta, una promoción más suave (−5 % de
-    /// descuento, se supone el 75 % de la retención) y una campaña de contacto sin descuento (un tercio de
-    /// la retención, sin costo; exporta los contactos y después se mide cuántos renovaron).
-    /// </summary>
     public class ReglaChurnPlan : ReglaBase
     {
         public const string Codigo = "ChurnPlan";
@@ -81,9 +63,6 @@ namespace BLL.Inteligencia.Reglas
 
                 decimal retencionContacto = Math.Round(retencion * FactorRetencionContacto, 2);
                 decimal impactoContacto = Math.Round(objetivo * retencionContacto / 100m * plan.Precio * horizonte, 2);
-                // La campaña de contacto también se ejecuta: exporta los contactos del plan (primero los que
-                // vencen o ya vencieron; si no hay, todos los clientes activos del plan). Sin contactos no
-                // hay a quién llamar: la opción no se ofrece (toda opción hace algo al aceptarla).
                 var contactos = ContactosDelPlan(ctx, plan);
                 var contacto = contactos.Count == 0 ? null : Opcion(
                     T("rec.churn.opcion.contacto", "Sin descuento: campaña de contacto personal a los {0} cliente(s) en riesgo (se supone un tercio de la retención)", objetivo),

@@ -4,11 +4,6 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// Confirmación Sí/No con los colores de la aplicación (reemplaza a MessageBox.YesNo). Hecha con
-    /// el Diseñador; <see cref="FormBase.MostrarConfirmacionSiNo"/> le pasa el texto, los botones
-    /// traducidos y ajusta el alto al texto.
-    /// </summary>
     public partial class ConfirmacionDialog : Form
     {
         public ConfirmacionDialog()
@@ -16,7 +11,6 @@ namespace GUI
             InitializeComponent();
         }
 
-        /// <param name="porDefectoNo">Para acciones destructivas: Enter elige «No».</param>
         public void Configurar(string texto, string titulo, string textoSi, string textoNo, bool porDefectoNo)
         {
             Text          = titulo;
@@ -24,8 +18,6 @@ namespace GUI
             btnSi.Text    = textoSi;
             btnNo.Text    = textoNo;
 
-            // El alto se adapta al texto: varias confirmaciones (cobro, cancelación) traen un detalle
-            // de 5-6 líneas que no entraba en un cuadro fijo. El ancho del texto es el del Diseñador.
             int anchoTexto = lblTexto.Width;
             Size medida = TextRenderer.MeasureText(texto ?? string.Empty, lblTexto.Font,
                 new Size(anchoTexto, int.MaxValue), TextFormatFlags.WordBreak);

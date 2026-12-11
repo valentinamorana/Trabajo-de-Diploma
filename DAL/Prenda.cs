@@ -6,19 +6,8 @@ using System.Linq;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Prenda.
-    /// Opera sobre la tabla [Prenda] de WardrobeFlowDB.
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="BaseDAL{T}"/>:
-    ///   - acceso  → Singleton de BD (heredado, no se redeclara)
-    ///   - ObtenerTodos() y ObtenerPorId() → implementados con SQL de Prenda
-    /// </summary>
     public class Prenda : BaseDAL<BE.Prenda>, Interfaces.IPrendaDAL
     {
-
-        // Devuelve todas las prendas con nombre del cliente si están en uso. 
         public override List<BE.Prenda> ObtenerTodos()
         {
             var lista = new List<BE.Prenda>();
@@ -46,9 +35,6 @@ namespace DAL
             return lista;
         }
 
-        // Devuelve solo las prendas con estado Disponible. El filtrado adicional por
-        // reservas de Lista de Espera (mejora opcional) vive en BLL.Prenda: acá se ignora
-        // el parámetro para no acoplar esta query, ya probada, a una tabla nueva y opcional.
         public List<BE.Prenda> ObtenerDisponibles(int? idClienteSolicitante = null)
         {
             var lista = new List<BE.Prenda>();
@@ -76,7 +62,6 @@ namespace DAL
             return lista;
         }
 
-        // Obtiene una prenda por ID.
         public override BE.Prenda ObtenerPorId(int idPrenda)
         {
             SqlParameter[] p = { new SqlParameter("@IdPrenda", idPrenda) };
@@ -103,8 +88,6 @@ namespace DAL
             }
         }
 
-        // PN01, CU01-CS-Verificar Disponibilidad: relee un lote de prendas por ID en una sola
-        // consulta (batch), en vez de una consulta por prenda: ver BLL.Prenda.VerificarDisponibilidad.
         public List<BE.Prenda> ObtenerPorIds(List<int> ids)
         {
             if (ids == null || ids.Count == 0) return new List<BE.Prenda>();
@@ -137,7 +120,6 @@ namespace DAL
             return lista;
         }
 
-        // Devuelve las prendas actualmente asignadas a un cliente.
         public List<BE.Prenda> ObtenerPorCliente(int idCliente)
         {
             SqlParameter[] p =
@@ -170,8 +152,6 @@ namespace DAL
             return lista;
         }
 
-        // Catálogo de categorías ACTIVAS (tabla Categoria, 3FN): lo que se ofrece al cargar una prenda.
-        // Prenda.Categoria referencia Categoria.Nombre (FK por clave natural).
         public List<string> ObtenerCategorias()
         {
             var lista = new List<string>();
@@ -189,8 +169,6 @@ namespace DAL
             return lista;
         }
 
-        // PdN12: Stock Disponible agrupado por Talle+Categoría. Usada por
-        // BLL.AnalisisEscasez para detectar combinaciones por debajo del umbral mínimo.
         public List<BE.StockPorTalleCategoria> ObtenerConteoDisponiblesPorTalleCategoria()
         {
             var lista = new List<BE.StockPorTalleCategoria>();
@@ -221,7 +199,6 @@ namespace DAL
             return lista;
         }
 
-        // Inserta una nueva prenda. Devuelve el ID generado.
         public int Alta(BE.Prenda prenda)
         {
             SqlParameter[] p =
@@ -247,7 +224,6 @@ namespace DAL
                 : 0;
         }
 
-        // Actualiza datos descriptivos de una prenda.
         public void Modificar(BE.Prenda prenda)
         {
             SqlParameter[] p =
@@ -267,16 +243,6 @@ namespace DAL
                 p);
         }
 
-        // Cambia el estado de una prenda (disponible, en uso, limpieza, baja).
-        // UPDATE condicionado por Estado=@EstadoAnterior (anti-TOCTOU, mismo patrón que
-        // DAL.Pedido: ver la nota de clase de esa clase): si 0 filas afectadas, el estado
-        // cambió entre la lectura y este UPDATE (ej. otra sesión ya devolvió o dio de baja la
-        // misma prenda) y se aborta en vez de pisarlo.
-        // IdUltimoCliente solo se pisa cuando se pasa un idClienteActual concreto (asignación);
-        // en las demás transiciones (limpieza, baja) se conserva el último dueño conocido.
-        // El mantenimiento se abre o se cierra en la MISMA transacción que el cambio de estado: antes
-        // eran dos escrituras sueltas y, si fallaba la segunda, una prenda reingresada quedaba con el
-        // mantenimiento de la devolución abierto (y se la podía volver a inspeccionar y cobrar).
         public void CambiarEstado(int idPrenda, BE.EstadoPrenda estadoAnterior, BE.EstadoPrenda nuevoEstado, int? idClienteActual = null,
                                   Interfaces.MovimientoMantenimiento mantenimiento = Interfaces.MovimientoMantenimiento.Ninguno,
                                   string actor = null)
@@ -301,8 +267,6 @@ namespace DAL
                         "El estado de la prenda cambió desde que se consultó. Actualice la pantalla e intente de nuevo.");
 
                 if (mantenimiento == Interfaces.MovimientoMantenimiento.Ninguno) return;
-                // Abrir: mantenimiento MANUAL (Origen = 0, DEFAULT de la columna); los de una devolución
-                // los abre DAL.Pedido.RegistrarDevolucion con Origen = 1.
                 string sql = mantenimiento == Interfaces.MovimientoMantenimiento.Abrir
                     ? "INSERT INTO MantenimientoPrenda (IdPrenda, FechaEntrada, Actor) VALUES (@IdPrenda, GETDATE(), @Actor)"
                     : "UPDATE MantenimientoPrenda SET FechaSalida = GETDATE() WHERE IdPrenda = @IdPrenda AND FechaSalida IS NULL";

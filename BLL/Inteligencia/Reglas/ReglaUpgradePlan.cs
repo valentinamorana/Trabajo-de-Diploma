@@ -4,16 +4,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Oportunidad de upgrade» → ofrecer el plan superior a quienes usan todo su cupo.
-    ///
-    /// Por plan: clientes con tantas prendas en uso como el límite del plan, si existe un plan activo con
-    /// más prendas y más caro (el más barato de esos). Con al menos un cliente:
-    ///   impacto       = clientes × ConversionUpgradePct / 100 × diferencia de precio × horizonte
-    ///   alternativa   = primer mes al precio actual: conversión × 1,5 pero la diferencia se cobra
-    ///                   un mes menos (horizonte − 1)
-    /// Botón: lista de contactos (CSV) para la campaña.
-    /// </summary>
     public class ReglaUpgradePlan : ReglaBase
     {
         public const string Codigo = "UpgradePlan";

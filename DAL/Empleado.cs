@@ -5,41 +5,24 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Empleado.
-    /// Opera sobre la tabla [Empleado] de WardrobeFlowDB.
-    /// Incluye JOIN opcional con [Usuario] para mostrar el username asociado.
-    /// </summary>
     public class Empleado : BaseDAL<BE.Empleado>, Interfaces.IEmpleadoDAL
     {
-        // T07: Definición del Dígito Verificador de esta tabla (fuente única).
         public const  string   DV_Tabla    = "Empleado";
         public const  string   DV_Pk       = "IdEmpleado";
-        // Formato 2: también IdUsuario; el vínculo empleado↔usuario decide quién figura como
-        // vendedor o cajero de cada operación (separación de funciones).
         public static readonly string[] DV_Columnas = { "Nombre", "Apellido", "DNI", "Email", "Puesto", "Legajo", "IdUsuario" };
 
-        // Recalcula el DVH de la fila y el DVV de la tabla (desde los DVH almacenados) en una
-        // transacción propia. Ya NO traga el error: quien llama se entera de que el DV quedó viejo.
-        // Las escrituras de este DAL no lo usan: recalculan dentro de su propia transacción.
         public void ActualizarDV(int idEmpleado)
             => new DigitoVerificador().ActualizarFila(DV_Tabla, DV_Pk, DV_Columnas, idEmpleado);
 
-        // T07: Para escrituras de Empleado hechas por OTRO DAL dentro de su transacción (por ejemplo
-        // DAL.Usuario.EliminarFisico, que desvincula los empleados del usuario): recalcula el DVH de
-        // las filas y el DVV antes del commit. El caller tiene que haber tomado el bloqueo del DV con
-        // BloquearDVEnTx ANTES de escribir Empleado (si no, puede trabarse con otro recálculo).
         internal static void BloquearDVEnTx(SqlConnection cn, SqlTransaction tx)
             => DigitoVerificador.Bloquear(cn, tx, DV_Tabla);
 
         internal static void ActualizarDVEnTx(SqlConnection cn, SqlTransaction tx, IEnumerable<int> idsEmpleado)
             => DigitoVerificador.ActualizarFilasYDVVEnTx(cn, tx, DV_Tabla, DV_Pk, DV_Columnas, idsEmpleado);
 
-        // Escritura + DV de las filas que devuelve, en una sola transacción (DigitoVerificador.EscribirConDV).
         private static List<int> EscribirConDV(Func<SqlConnection, SqlTransaction, List<int>> escritura)
             => new DigitoVerificador().EscribirConDV(DV_Tabla, DV_Pk, DV_Columnas, escritura, ids => ids);
 
-        // Devuelve todos los empleados con su username (si tienen usuario).
         public override List<BE.Empleado> ObtenerTodos()
         {
             var lista = new List<BE.Empleado>();
@@ -64,7 +47,6 @@ namespace DAL
             return lista;
         }
 
-        // Obtiene un empleado por ID.
         public override BE.Empleado ObtenerPorId(int idEmpleado)
         {
             SqlParameter[] p = { new SqlParameter("@IdEmpleado", idEmpleado) };
@@ -88,10 +70,6 @@ namespace DAL
             }
         }
 
-        // Crea el Empleado de un usuario nuevo del sistema: sin él, el usuario no puede figurar como
-        // vendedor, cajero o depósito de ninguna operación (BLL.BLLHelper.ResolverEmpleadoActivo).
-        // Idempotente: si el usuario ya tiene un Empleado vinculado, devuelve ese. El legajo se arma
-        // con el Id del usuario (U-0007) y el DNI queda vacío hasta que se cargue el legajo completo.
         public int CrearParaUsuario(int idUsuario, string nombre, string apellido, string email, string puesto)
         {
             SqlParameter[] p =
@@ -115,12 +93,6 @@ namespace DAL
             })[0];
         }
 
-        // Sincroniza Nombre, Apellido y Email del Empleado vinculado al usuario con los datos
-        // administrativos del Usuario (BLL.Usuario.Modificar). Campo por campo: un dato vacío o
-        // null del usuario NO pisa el del empleado (COALESCE con el valor actual). El DNI, el
-        // puesto y el legajo no se tocan. Recalcula el DV como CrearParaUsuario.
-        // Devuelve el IdEmpleado actualizado, o 0 si el usuario no tiene Empleado vinculado
-        // (o no hay ningún dato para sincronizar).
         public int SincronizarDatosPersonales(int idUsuario, string nombre, string apellido, string email)
         {
             if (string.IsNullOrWhiteSpace(nombre) && string.IsNullOrWhiteSpace(apellido)
@@ -150,7 +122,6 @@ namespace DAL
             return ids.Count > 0 ? ids[0] : 0;
         }
 
-        // Obtiene el empleado vinculado a un usuario del sistema.
         public BE.Empleado ObtenerPorUsuario(int idUsuario)
         {
             SqlParameter[] p = { new SqlParameter("@IdUsuario", idUsuario) };

@@ -162,5 +162,62 @@ namespace Tests
                 dal.EliminarFisico(id);
             }
         }
+
+        // CU17-SIS, cambio voluntario, caso feliz: la clave queda cambiada con DVH y espejo al día,
+        // hay una versión «Cambio de contraseña propia» sin la clave y un evento de bitácora Media.
+        [TestMethod]
+        public void CambioVoluntario_CasoFeliz_DvhVersionYBitacora()
+        {
+            ExigirBase();
+            var dal = new DAL.Usuario();
+            string nombre = NombreTemporal();
+            dal.Alta(nombre, Seguridad.Encriptador.Hash("Actual1!"), "Vendedor");
+            var usuario = dal.ObtenerPorUsername(nombre);
+            int id = usuario.Id;
+            string cadena = System.Configuration.ConfigurationManager.ConnectionStrings["WardrobeFlowDB"].ConnectionString;
+            int antes = ConfiguracionTests.Bitacora.Registros.Count;
+            try
+            {
+                Seguridad.SessionManager.Login(usuario);
+                new BLL.Usuario().CambiarClavePropia("Prueba CU17", "Actual1!", "Nueva2@clave");
+
+                var guardado = dal.ObtenerPorId(id);
+                Assert.IsTrue(Seguridad.Encriptador.VerificarContrasena("Nueva2@clave", guardado.Contraseña), "Quedó la clave nueva.");
+                Assert.IsFalse(Seguridad.Encriptador.VerificarContrasena("Actual1!", guardado.Contraseña));
+                AssertDvYEspejoAlDia(id, "CambiarClavePropia voluntario");
+
+                using (var cn = new SqlConnection(cadena))
+                {
+                    cn.Open();
+                    using (var cmd = new SqlCommand(
+                        "SELECT COUNT(*) FROM HistorialUsuario WHERE IdUsuario = @id AND Detalle = @d AND ClaveSnap = ''", cn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", id);
+                        cmd.Parameters.AddWithValue("@d", BLL.Usuario.DetalleCambioClavePropia);
+                        Assert.AreEqual(1, (int)cmd.ExecuteScalar(), "Una versión, sin la clave.");
+                    }
+                }
+                // La bitácora de las pruebas es el doble en memoria (ConfiguracionTests).
+                var nuevos = ConfiguracionTests.Bitacora.Registros.Skip(antes).ToList();
+                Assert.AreEqual(1, nuevos.Count(r => r.Actividad == BE.ActividadesBitacora.CambioContrasenaPropia
+                                                   && r.Criticidad == BE.Criticidad.Media),
+                    "Un evento de bitácora «Cambio de contraseña propia», criticidad Media.");
+            }
+            finally
+            {
+                Seguridad.SessionManager.Logout();
+                using (var cn = new SqlConnection(cadena))
+                {
+                    cn.Open();
+                    using (var cmd = new SqlCommand(
+                        "DELETE FROM HistorialUsuario WHERE IdUsuario = @id; DELETE FROM Bitacora WHERE usuario = @id;", cn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", id);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                dal.EliminarFisico(id);
+            }
+        }
     }
 }

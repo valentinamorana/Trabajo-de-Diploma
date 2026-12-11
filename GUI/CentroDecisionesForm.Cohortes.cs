@@ -6,15 +6,6 @@ using BLLI = BLL.Inteligencia;
 
 namespace GUI
 {
-    /// <summary>
-    /// Centro de decisiones comerciales: pestaña «1b. Cohortes» (retención por mes de alta). La pestaña
-    /// es un control propio (<see cref="PanelCohortes"/>) ubicado con el Diseñador; el cálculo es de
-    /// BLL.Inteligencia.AnalisisCohortes y corre junto con el análisis, en segundo plano.
-    ///
-    /// Movimiento: «Actuar sobre la peor cohorte» lleva a la pestaña Recomendaciones y selecciona la
-    /// recomendación de bajas del plan que más explica esa cohorte ("ChurnPlan:&lt;IdPlan&gt;"); si el motor
-    /// no la propuso, explica por qué y ofrece abrir el Simulador con ese plan.
-    /// </summary>
     public partial class CentroDecisionesForm
     {
         private readonly BLLI.AnalisisCohortes cohortesBLL = new BLLI.AnalisisCohortes();
@@ -22,7 +13,6 @@ namespace GUI
 
         private void InicializarCohortes()
         {
-            // La pestaña y el panel están en el Diseñador, justo después de «1. Analizar» (es parte del análisis).
             panelCohortes.ActuarSobrePeorCohorte += PanelCohortes_ActuarSobrePeorCohorte;
         }
 
@@ -32,7 +22,6 @@ namespace GUI
             panelCohortes.Traducir();
         }
 
-        /// <summary>Se llama en segundo plano junto con el análisis: si falla, la pestaña muestra el aviso y el resto sigue.</summary>
         private BE.MatrizCohortes LeerCohortes(DateTime hasta, int? idPlan)
         {
             try { return cohortesBLL.Analizar(hasta, idPlan); }
@@ -52,7 +41,6 @@ namespace GUI
         private void AgregarCohortesAlInforme(InformeEjecutivo.Datos datos)
         {
             datos.Cohortes = _cohortes;
-            // Sin meses completos no hay curva: el informe lleva la tabla y el motivo, sin imagen.
             if (_cohortes != null && !_cohortes.SinDatos && !_cohortes.SinMesesCompletos)
                 datos.GraficoCohortes = panelCohortes.GraficoPng();
         }
@@ -61,12 +49,11 @@ namespace GUI
         {
             if (peor == null || _panel == null) return;
 
-            // 1) La recomendación de bajas del plan, si el motor la propuso (aunque esté oculta).
             var rec = BLLI.AnalisisCohortes.RecomendacionDeLaPeor(peor, _recs);
             if (rec != null)
             {
                 tabs.SelectedTab = tabRecomendaciones;
-                if (!_recsVisibles.Contains(rec)) chkMostrarOcultas.Checked = true;   // pospuesta o descartada: vuelve a armar la lista
+                if (!_recsVisibles.Contains(rec)) chkMostrarOcultas.Checked = true;
                 SeleccionarFuente(dgvRecomendaciones, _recsVisibles.IndexOf(rec));
                 MostrarDetalle(RecomendacionSeleccionada());
                 MostrarOk(Tr("cdc.cohorte.msg.recomendacion",
@@ -75,7 +62,6 @@ namespace GUI
                 return;
             }
 
-            // 2) No hay recomendación: por qué, y el Simulador precargado con ese plan.
             string motivo = TextosComerciales.R(BLLI.AnalisisCohortes.ExplicarSinRecomendacion(peor, _panel.Contexto, _reglasConError));
             var escenario = peor.IdPlan.HasValue ? BLLI.InteligenciaComercial.EscenarioBase(_panel, peor.IdPlan.Value) : null;
             var item = escenario == null ? null
@@ -92,9 +78,9 @@ namespace GUI
                     Tr("cdc.cohorte.btn.actuar", "Actuar sobre el grupo con menor permanencia")))
                 return;
             if (ReferenceEquals(cmbSimPlan.SelectedItem, item))
-                CmbSimPlan_SelectedIndexChanged(cmbSimPlan, EventArgs.Empty);   // vuelve al escenario base del plan
+                CmbSimPlan_SelectedIndexChanged(cmbSimPlan, EventArgs.Empty);
             else
-                cmbSimPlan.SelectedItem = item;                                // carga el escenario base del plan
+                cmbSimPlan.SelectedItem = item;
             tabs.SelectedTab = tabSimulador;
             MostrarOk(Tr("cdc.cohorte.msg.simulador",
                 "Simulador cargado con el plan {0} (menor permanencia: los suscriptos en {1:yyyy-MM}): ajuste los supuestos para evaluar la retención.",

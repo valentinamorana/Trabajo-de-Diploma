@@ -16,10 +16,6 @@ namespace GUI.Inteligencia
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
@@ -43,9 +39,6 @@ namespace GUI.Inteligencia
             this.split.Panel1.SuspendLayout();
             this.split.Panel2.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // lblExplicacion
-            // 
             this.lblExplicacion.AutoSize = true;
             this.lblExplicacion.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblExplicacion.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -56,9 +49,6 @@ namespace GUI.Inteligencia
             this.lblExplicacion.Size = new System.Drawing.Size(600, 19);
             this.lblExplicacion.TabIndex = 0;
             this.lblExplicacion.Text = "Cómo leerlo: cada fila agrupa a los clientes por el mes en que se suscribieron y cada columna muestra qué % de ellos sigue activo k meses después del alta.";
-            // 
-            // pnlResumen
-            // 
             this.pnlResumen.Controls.Add(this.lblResumen);
             this.pnlResumen.Controls.Add(this.btnActuar);
             this.pnlResumen.Dock = System.Windows.Forms.DockStyle.Top;
@@ -67,9 +57,6 @@ namespace GUI.Inteligencia
             this.pnlResumen.Padding = new System.Windows.Forms.Padding(2, 4, 2, 4);
             this.pnlResumen.Size = new System.Drawing.Size(792, 54);
             this.pnlResumen.TabIndex = 1;
-            // 
-            // lblResumen
-            // 
             this.lblResumen.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblResumen.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblResumen.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(30)))), ((int)(((byte)(55)))));
@@ -79,9 +66,6 @@ namespace GUI.Inteligencia
             this.lblResumen.TabIndex = 0;
             this.lblResumen.Text = "Menor permanencia: -";
             this.lblResumen.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // btnActuar
-            // 
             this.btnActuar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnActuar.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnActuar.Enabled = false;
@@ -95,9 +79,6 @@ namespace GUI.Inteligencia
             this.btnActuar.Text = "Actuar sobre el grupo con menor permanencia";
             this.btnActuar.UseVisualStyleBackColor = false;
             this.btnActuar.Click += new System.EventHandler(this.BtnActuar_Click);
-            // 
-            // flpLeyenda
-            // 
             this.flpLeyenda.AutoSize = true;
             this.flpLeyenda.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
             this.flpLeyenda.Dock = System.Windows.Forms.DockStyle.Top;
@@ -105,9 +86,6 @@ namespace GUI.Inteligencia
             this.flpLeyenda.Name = "flpLeyenda";
             this.flpLeyenda.Size = new System.Drawing.Size(792, 0);
             this.flpLeyenda.TabIndex = 2;
-            // 
-            // split
-            // 
             this.split.Panel1.Controls.Add(this.dgv);
             this.split.Panel2.Controls.Add(this.chart);
             this.split.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -118,9 +96,6 @@ namespace GUI.Inteligencia
             this.split.SplitterDistance = 230;
             this.split.TabIndex = 3;
             this.split.SizeChanged += new System.EventHandler(this.Split_SizeChanged);
-            // 
-            // dgv
-            // 
             this.dgv.AllowUserToAddRows = false;
             this.dgv.AllowUserToDeleteRows = false;
             this.dgv.AllowUserToResizeRows = false;
@@ -140,9 +115,6 @@ namespace GUI.Inteligencia
             this.dgv.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.Dgv_CellFormatting);
             this.dgv.CellToolTipTextNeeded += new System.Windows.Forms.DataGridViewCellToolTipTextNeededEventHandler(this.Dgv_CellToolTipTextNeeded);
             this.dgv.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.Dgv_DataBindingComplete);
-            // 
-            // chart
-            // 
             chartArea1.Name = "principal";
             this.chart.ChartAreas.Add(chartArea1);
             legend1.Name = "leyenda";
@@ -153,12 +125,6 @@ namespace GUI.Inteligencia
             this.chart.Size = new System.Drawing.Size(792, 185);
             this.chart.TabIndex = 0;
             this.chart.Text = "Retención promedio";
-            // 
-            // tip
-            // 
-            // 
-            // PanelCohortes
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));

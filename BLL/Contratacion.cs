@@ -4,27 +4,6 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio para PN02: Comercialización de la suscripción.
-    ///
-    /// Cada método público corresponde a una actividad del diagrama de actividad de PN02
-    /// (adaptado a WardrobeFlow; carriles Cliente, Vendedor y Caja):
-    ///
-    ///   Vendedor  Identificar cliente → ¿Registrado? ............... IdentificarCliente
-    ///             Presentar planes («Planes disponibles») ............ PresentarPlanes
-    ///             ¿Elige plan y modalidad? No → Asentar desistimiento . AsentarDesistimiento
-    ///             Registrar contratación → ¿Contratación válida? ..... ValidarContratacion / RegistrarContratacion
-    ///   Caja      Consultar cola ..................................... ObtenerPendientesDePago
-    ///             Calcular importe («Liquidación») ................... CalcularImporte
-    ///             ¿Se concreta el pago? Sí → Confirmar cobro →
-    ///               Emitir comprobante → Activar suscripción →
-    ///               ¿Referido? Sí → Acreditar crédito ................ ConfirmarCobro
-    ///             ¿Se concreta el pago? No → Registrar intento →
-    ///               ¿Alcanzó el máximo de 3 intentos? Sí → Cancelar .. RegistrarIntentoFallido
-    ///
-    /// Caja es un rol propio, separado de Vendedor (separación de funciones): Vendedor registra
-    /// la contratación y Caja cobra; recién con el cobro la suscripción queda vigente.
-    /// </summary>
     public class Contratacion : Interfaces.IContratacionService
     {
         private const string ModuloContratacion = "Contratación";
@@ -33,19 +12,14 @@ namespace BLL
         private readonly DAL.Interfaces.IClienteDAL         dalCliente;
         private readonly DAL.Interfaces.IEmpleadoDAL        dalEmpleado;
         private readonly DAL.Interfaces.IPlanSuscripcionDAL dalPlan;
-        // PN03: promociones vigentes que se aplican al importe del cobro. Opcional (null = sin promociones).
         private DAL.Interfaces.IPromocionDAL dalPromocion;
-        // PN04: cargos por daño o pérdida pendientes que se suman al cobro. Opcional (null = sin cargos).
         internal DAL.Interfaces.ICargoPrendaDAL DalCargos { get; set; }
         private readonly Servicios.IRegistroBitacora        bitacora    = Servicios.FabricaBitacora.CrearSistema();
         private readonly Servicios.IRegistroBitacoraNegocio bitacoraNeg = Servicios.FabricaBitacora.CrearNegocio();
 
-        // BLL.Cliente es quien activa la suscripción (Builder) y acredita el referido: composición
-        // lazy, mismo criterio que BLL.Pedido.prendaBLL / BLL.Prenda.listaEsperaBLL.
         private Interfaces.IClienteService _clienteBLLLazy;
         private Interfaces.IClienteService clienteBLL => _clienteBLLLazy ?? (_clienteBLLLazy = new Cliente());
 
-        // DI: el constructor por defecto usa los DAL reales; los otros permiten inyectar dobles.
         public Contratacion() : this(new DAL.Contratacion(), new DAL.Cliente(), new DAL.Empleado(), new DAL.PlanSuscripcion())
         {
             dalPromocion = new DAL.Promocion();
@@ -77,30 +51,18 @@ namespace BLL
             this.dalPromocion = dalPromocion;
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Carril Vendedor
-        // ══════════════════════════════════════════════════════════════════════
-
-        // "Identificar cliente" → ¿Registrado? Busca por DNI exacto o por nombre/apellido parcial.
-        // Lista vacía = No registrado (el Vendedor lo registra en el ABM de Clientes).
         public List<BE.Cliente> IdentificarCliente(string identificacion)
         {
             PermisosAccion.Exigir(BE.Patentes.ClientesEditar, BE.Patentes.Clientes);
             return clienteBLL.BuscarPorIdentificacion(identificacion);
         }
 
-        // "Presentar planes" («Planes disponibles»: nombre, precio mensual y límite de prendas).
         public List<BE.PlanSuscripcion> PresentarPlanes()
         {
             PermisosAccion.Exigir(BE.Patentes.ClientesEditar, BE.Patentes.Clientes);
             return dalPlan.ObtenerActivos();
         }
 
-        // "¿Elige plan y modalidad? No → Asentar desistimiento" («Aviso de desistimiento»). El
-        // cliente ya fue identificado; el plan y la modalidad son los que estaba considerando,
-        // si llegó a elegirlos. No genera contratación. Devuelve el ID del desistimiento.
-        // DesistimientoContratacion.Motivo y ContratacionIntentoPago.Motivo son NVARCHAR(200)
-        // (BD/00_Instalacion_Completa.sql): un texto más largo haría fallar la escritura.
         public const int LargoMaximoMotivo = 200;
 
         private static void ValidarLargoMotivo(string motivo)
@@ -144,11 +106,6 @@ namespace BLL
             return id;
         }
 
-        // "¿Contratación válida?": el cliente existe y está activo, el plan está activo, el plan
-        // alcanza para las prendas que el cliente ya tiene en uso y no hay otra contratación
-        // pendiente. Si no, lanza el motivo ("Informar motivo"), que queda en la bitácora.
-        // Es una consulta: la pantalla la usa para informar el motivo mientras el Vendedor elige el
-        // plan, así que no escribe en la bitácora (el intento fallido se registra en RegistrarContratacion).
         public BE.PlanSuscripcion ValidarContratacion(int idCliente, int idPlan)
         {
             PermisosAccion.Exigir(BE.Patentes.ClientesEditar, BE.Patentes.Clientes);
@@ -165,8 +122,6 @@ namespace BLL
 
                 ValidarCupo(cliente, plan);
 
-                // Un cliente no puede tener dos contrataciones pendientes de pago a la vez (además
-                // lo garantiza el índice único UX_Contratacion_UnaPendientePorCliente).
                 if (dalContratacion.ObtenerPendientesDePago().Exists(c => c.IdCliente == idCliente))
                     throw new BE.AppException("err.bll.contratacion.pendiente_existente",
                         "Este cliente ya tiene una contratación pendiente de pago. " +
@@ -175,8 +130,6 @@ namespace BLL
             }
         }
 
-        // "Registrar contratación" → ¿Contratación válida? Sí: «Orden de cobro» (la contratación
-        // queda Pendiente de pago en la cola de Caja). La suscripción NO queda vigente todavía.
         public int RegistrarContratacion(string modulo, int idCliente, int idPlan, BE.Builders.ModalidadCobro modalidad)
         {
             PermisosAccion.Exigir(BE.Patentes.ClientesEditar, BE.Patentes.Clientes);
@@ -184,7 +137,6 @@ namespace BLL
             try { plan = ValidarContratacion(idCliente, idPlan); }
             catch (BE.AppException ex)
             {
-                // ¿Contratación válida? No → "Informar motivo": queda asentado el intento.
                 try
                 {
                     bitacora.Registrar(modulo,
@@ -204,7 +156,6 @@ namespace BLL
                 Modalidad  = modalidad,
                 Estado     = BE.EstadoContratacion.PendientePago,
                 FechaAlta  = DateTime.Now,
-                // Precio pactado en la «Orden de cobro»: Caja cobra este aunque el plan cambie.
                 PrecioMensual = plan.Precio
             };
             int idNuevo = dalContratacion.Alta(contratacion);
@@ -218,11 +169,6 @@ namespace BLL
             return idNuevo;
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Carril Caja
-        // ══════════════════════════════════════════════════════════════════════
-
-        // "Consultar cola": contrataciones pendientes de pago, de la más antigua a la más nueva.
         public List<BE.Contratacion> ObtenerPendientesDePago()
         {
             PermisosAccion.Exigir(BE.Patentes.CajaEditar, BE.Patentes.Caja);
@@ -233,9 +179,6 @@ namespace BLL
             return pendientes;
         }
 
-        // Guarda de la separación de funciones para la pantalla: ¿el usuario en sesión puede resolver
-        // (cobrar, registrar un intento fallido o anular) esta contratación? No, si la registró él.
-        // Excepción: el Administrador puede hacer las dos cosas (decisión de la alumna).
         private static bool PuedeCobrar(BE.Contratacion contratacion, int? idEmpleado)
         {
             if (contratacion == null || !Seguridad.SessionManager.IsLoggedIn) return false;
@@ -249,18 +192,14 @@ namespace BLL
             return dalEmpleado.ObtenerPorUsuario(Seguridad.SessionManager.GetInstance().Usuario.Id)?.IdEmpleado;
         }
 
-        // Misma guarda en la BLL (la pantalla puede estar desactualizada): quien registró la
-        // contratación no la resuelve en Caja, salvo el Administrador.
         private static void ExigirQueNoLaRegistro(BE.Contratacion actual, int idCaja, string clave, string mensaje)
         {
             if (!actual.PuedeResolverla(idCaja) && !(Sesion.Usuario?.EsAdministrador ?? false))
                 throw new BE.AppException(clave, mensaje);
         }
 
-        // Cantidad de contrataciones en la cola de Caja (panel de alertas, común a todos los roles).
         public int ContarPendientesDePago() => dalContratacion.ObtenerPendientesDePago().Count;
 
-        // Contrataciones ya resueltas (Pagadas o Canceladas), para volver a imprimir sus constancias.
         public List<BE.Contratacion> ObtenerResueltas()
         {
             PermisosAccion.Exigir(BE.Patentes.CajaEditar, BE.Patentes.Caja);
@@ -269,11 +208,8 @@ namespace BLL
 
         public BE.Contratacion ObtenerPorId(int idContratacion) => dalContratacion.ObtenerPorId(idContratacion);
 
-        // Medios que se ofrecen en Caja: los activos (un medio histórico solo aparece en cobros viejos).
         public List<BE.MedioPago> ObtenerMediosPago() => dalContratacion.ObtenerMediosPago().Where(m => m.Activo).ToList();
 
-        // "Ofrecer planes de cuotas": con tarjeta de crédito, los planes activos que no superan los
-        // meses que cubre la modalidad (Mensual: 1; Trimestral: hasta 3; Anual: hasta 12).
         public List<BE.PlanCuotas> ObtenerPlanesCuotas(BE.Builders.ModalidadCobro modalidad)
             => Politicas.PoliticaCuotas.Disponibles(dalContratacion.ObtenerPlanesCuotas(), modalidad);
 
@@ -285,10 +221,6 @@ namespace BLL
 
         public BE.DesistimientoContratacion ObtenerDesistimiento(int idDesistimiento) => dalContratacion.ObtenerDesistimiento(idDesistimiento);
 
-        // "Calcular importe" («Liquidación»): precio mensual × meses de la modalidad menos UN solo
-        // descuento (la promoción vigente del plan o el crédito por referidos, el mayor). Si se indica
-        // el medio de pago y es tarjeta de crédito, "Calcular recargo y valor de cuota" con el plan de
-        // cuotas elegido («Detalle de financiación»).
         public BE.LiquidacionContratacion CalcularImporte(BE.Contratacion contratacion, int? idMedioPago = null, int? idPlanCuotas = null)
         {
             var plan = dalPlan.ObtenerPorId(contratacion.IdPlan);
@@ -309,8 +241,6 @@ namespace BLL
             return liq;
         }
 
-        // Importe que el Vendedor informa al presentar el plan elegido (antes de registrar la
-        // contratación): misma regla que el cobro, para que el cliente sepa cuánto va a abonar.
         public BE.LiquidacionContratacion EstimarImporte(int idCliente, int idPlan, BE.Builders.ModalidadCobro modalidad)
         {
             var plan = dalPlan.ObtenerPorId(idPlan);
@@ -321,7 +251,6 @@ namespace BLL
             });
         }
 
-        // Igual que CalcularImporte pero para toda la cola de Caja: las promociones se leen UNA vez.
         public Dictionary<int, BE.LiquidacionContratacion> CalcularImportes(List<BE.Contratacion> contrataciones)
         {
             var resultado = new Dictionary<int, BE.LiquidacionContratacion>();
@@ -343,14 +272,11 @@ namespace BLL
             return resultado;
         }
 
-        // "¿Se concreta el pago? Sí" → "Confirmar cobro" → "Emitir comprobante" («Comprobante») →
-        // "Activar suscripción" («Constancia de suscripción») → "¿Referido? Sí → Acreditar crédito".
         public BE.LiquidacionContratacion ConfirmarCobro(string modulo, BE.Contratacion contratacion, int idMedioPago,
                                                          decimal? importeConfirmado = null, int? idPlanCuotas = null)
         {
             PermisosAccion.Exigir(BE.Patentes.CajaEditar, BE.Patentes.Caja);
 
-            // Revalida contra el estado fresco de la BD (doble clic / dos sesiones de Caja).
             var actual = dalContratacion.ObtenerPorId(contratacion.IdContratacion);
             if (actual == null)
                 throw new BE.AppException("err.bll.contratacion.inexistente", "La contratación ya no existe.");
@@ -360,11 +286,8 @@ namespace BLL
                     actual.Estado);
 
             var medio = ValidarMedioPago(idMedioPago, requerido: true);
-            // ¿Paga con tarjeta de crédito en cuotas? El plan de cuotas se valida ANTES de tocar nada.
             var planCuotas = ResolverCuotas(medio, idPlanCuotas, actual.Modalidad);
 
-            // El plan fue dado de baja entre que el Vendedor registró la contratación y que Caja la
-            // cobra: se rechaza ANTES de tocar nada y la contratación sigue Pendiente de pago.
             var plan = dalPlan.ObtenerPorId(actual.IdPlan);
             if (plan == null || !plan.Estado)
                 throw new BE.AppException("err.bll.contratacion.plan_baja",
@@ -377,32 +300,22 @@ namespace BLL
             ValidarCupo(cliente, plan);
 
             int idCaja = BLLHelper.ResolverEmpleadoActivo(dalEmpleado);
-            // Separación de funciones POR PERSONA: quien vendió la contratación no puede cobrarla.
-            // Excepción: el Administrador puede hacer las dos cosas (decisión de la alumna).
             ExigirQueNoLaRegistro(actual, idCaja, "err.bll.contratacion.cobra_el_vendedor",
                 "Quien registró la contratación no puede cobrarla: el cobro lo confirma otra persona de Caja.");
             var descuento = ResolverDescuento(actual, plan, cliente, ObtenerPromocionesVigentes());
-            // PN04: los cargos por daño o pérdida pendientes se cobran junto con el período (igual que
-            // el cobro de N01); se liquidan en la misma transacción del cobro.
             var cargos = CargosPendientes(cliente.IdCliente);
             decimal totalCargos = cargos.Sum(x => x.Monto);
             decimal totalACobrar = descuento.Total + totalCargos;
-            // Caja confirmó el importe de la «Liquidación» que vio: si cambió (venció una promoción,
-            // se consumió el crédito, apareció un cargo), no se cobra un monto distinto del confirmado.
             if (importeConfirmado.HasValue && totalACobrar != importeConfirmado.Value)
                 throw new BE.AppException("err.bll.contratacion.importe_cambiado",
                     "El importe a cobrar cambió desde la liquidación ({0:C2} → {1:C2}). Vuelva a calcular el importe y confirme de nuevo.",
                     importeConfirmado.Value, totalACobrar);
 
-            // "Calcular recargo y valor de cuota" («Detalle de financiación»): el recargo se suma al total
-            // confirmado; con un medio que no financia, financiacion queda en 1 pago sin recargo.
             var financiacion = Politicas.PoliticaCuotas.Financiar(totalACobrar, planCuotas);
             var idsCargo = cargos.Select(x => x.IdCargo).ToList();
 
-            // "Emitir comprobante".
             string numeroComprobante = EmitirComprobante(actual.IdContratacion);
 
-            // "Confirmar cobro": claim atómico (el UPDATE exige que siga PendientePago).
             if (!dalContratacion.ConfirmarCobro(actual.IdContratacion, idCaja, medio.IdMedioPago, numeroComprobante,
                     totalACobrar, descuento.Descuento, descuento.Promocion?.IdPromocion,
                     planCuotas?.IdPlanCuotas, planCuotas != null ? financiacion.Recargo : (decimal?)null,
@@ -410,23 +323,15 @@ namespace BLL
                 throw new BE.AppException("err.bll.contratacion.cobrar_concurrente",
                     "Otra sesión de Caja ya resolvió esta contratación. Actualice la cola de Caja.");
 
-            // "¿Referido?": el beneficio se acredita una sola vez, al activar la suscripción del referido.
             BE.Cliente referente = null;
             if (cliente.IdClienteReferente.HasValue && !cliente.BeneficioReferidoOtorgado)
                 referente = dalCliente.ObtenerPorId(cliente.IdClienteReferente.Value);
 
-            // "Activar suscripción" (+ "Acreditar crédito" si corresponde). Si falla, se compensa
-            // devolviendo la contratación a Pendiente de pago (nunca queda Pagada sin suscripción).
-            // Riesgo residual aceptado: el claim y la activación no comparten una transacción (son
-            // tablas de dos DAL distintos); si el proceso cae justo entre ambos pasos, se corrige con
-            // el alta administrativa del plan.
             BE.Builders.Suscripcion suscripcion;
             try
             {
-                // El crédito consumido se descuenta en la BD (ConsumirCreditoEnTx); acá se refleja en el objeto.
                 if (descuento.UsaCreditoReferido)
                     cliente.DescuentoProximoCobro = Math.Max(0, cliente.DescuentoProximoCobro - descuento.Descuento);
-                // Upgrade: el período del plan nuevo arranca hoy (aunque el crédito sea 0 porque el total ya era 0).
                 suscripcion = clienteBLL.ActivarSuscripcionDesdeContratacion(modulo, cliente, actual.IdPlan, actual.Modalidad,
                     descuento.UsaCreditoReferido ? descuento.Descuento : 0m, iniciarHoy: descuento.EsUpgrade);
             }
@@ -443,8 +348,6 @@ namespace BLL
                 try { dalContratacion.RegistrarVigencia(actual.IdContratacion, desde.Value, hasta.Value, referente?.IdCliente); }
                 catch (Exception ex)
                 {
-                    // La suscripción ya quedó activa: no se revierte el cobro, pero queda constancia para
-                    // corregir la Constancia de suscripción (que saldría sin período).
                     try
                     {
                         bitacora.Registrar(modulo,
@@ -495,9 +398,6 @@ namespace BLL
             return resultado;
         }
 
-        // "¿Se concreta el pago? No" → "Registrar intento" («Intento») → "¿Alcanzó el máximo de 3
-        // intentos?" No: vuelve a Calcular importe (sigue en la cola); Sí: "Cancelar contratación"
-        // («Constancia de cancelación»). Todo en una transacción del DAL.
         public BE.ResultadoIntentoPago RegistrarIntentoFallido(string modulo, BE.Contratacion contratacion,
                                                                int? idMedioPago, string motivo)
         {
@@ -544,9 +444,6 @@ namespace BLL
             return resultado;
         }
 
-        // "Anular contratación": el cliente se arrepintió antes de pagar o hubo un error de carga. Caja
-        // la cancela con motivo, sin registrar intentos de pago que no existieron. Queda Cancelada
-        // («Constancia de cancelación» con el motivo) y el cliente puede volver a contratar.
         public void Anular(string modulo, BE.Contratacion contratacion, string motivo)
         {
             PermisosAccion.Exigir(BE.Patentes.CajaEditar, BE.Patentes.Caja);
@@ -578,9 +475,6 @@ namespace BLL
                 idCliente: actual.IdCliente);
         }
 
-        // ── Auxiliares ─────────────────────────────────────────────────────────
-
-        // "Emitir comprobante": número simple y legible (prefijo + ID de contratación + fecha).
         private static string EmitirComprobante(int idContratacion)
             => $"CMP-{idContratacion:D6}-{DateTime.Now:yyyyMMdd}";
 
@@ -598,10 +492,6 @@ namespace BLL
                     "El medio de pago indicado no existe.");
         }
 
-        // "¿Paga con tarjeta de crédito en cuotas?": devuelve el plan de cuotas a aplicar, o null si el
-        // medio no financia (se cobra en un solo pago). Con tarjeta de crédito y sin plan elegido, un
-        // solo pago (el plan de 1 cuota). Reglas: solo los medios que permiten cuotas; el plan tiene
-        // que existir y estar activo; no más cuotas que los meses que cubre la modalidad.
         private BE.PlanCuotas ResolverCuotas(BE.MedioPago medio, int? idPlanCuotas, BE.Builders.ModalidadCobro modalidad)
         {
             var planes = dalContratacion.ObtenerPlanesCuotas() ?? new List<BE.PlanCuotas>();
@@ -634,15 +524,11 @@ namespace BLL
         {
             try
             {
-                // false: la contratación ya no estaba Pagada y no se reabrió nada; queda un cobro sin
-                // suscripción que no se pudo deshacer, igual que si la compensación hubiera fallado.
                 if (!dalContratacion.ReabrirPago(actual.IdContratacion, idsCargo))
                     throw new InvalidOperationException("La contratación ya no estaba Pagada.");
             }
             catch (Exception ex)
             {
-                // Peor caso: el cobro quedó registrado y no se pudo reabrir. Se deja constancia de
-                // alta criticidad y se avisa a Caja con un error propio.
                 System.Diagnostics.Trace.TraceError(
                     $"[BLL.Contratacion] No se pudo reabrir la contratación #{actual.IdContratacion}: {ex.Message}");
                 try
@@ -652,7 +538,7 @@ namespace BLL
                         $"y no se pudo reabrir el cobro; Cliente: {actual.NombreCliente}. Requiere alta administrativa del plan.",
                         BE.Criticidad.Alta);
                 }
-                catch { /* la bitácora no puede impedir el aviso a Caja */ }
+                catch { }
                 throw new BE.AppException("err.bll.contratacion.cobro_sin_activar",
                     "El cobro de la contratación #{0} quedó registrado pero la suscripción NO se activó. " +
                     "Avise al Administrador para completar el alta del plan.",
@@ -660,7 +546,6 @@ namespace BLL
             }
         }
 
-        // El plan elegido debe tener capacidad para las prendas que el cliente ya tiene en uso.
         private static void ValidarCupo(BE.Cliente cliente, BE.PlanSuscripcion plan)
         {
             if (cliente != null && plan != null && cliente.StockUtilizado > plan.LimitePrendas)
@@ -669,30 +554,23 @@ namespace BLL
                     plan.Nombre, cliente.StockUtilizado, plan.LimitePrendas);
         }
 
-        // Precio mensual del plan × meses de la modalidad (NUULY cobra por mes) menos un único
-        // descuento: promoción vigente del plan o crédito por referido.
         private BE.ResultadoDescuento ResolverDescuento(BE.Contratacion c, BE.PlanSuscripcion plan,
                                                         BE.Cliente cliente, List<BE.Promocion> promos)
         {
             int meses = BE.Builders.ModalidadCobroExtensiones.Meses(c.Modalidad);
-            // Precio pactado al registrar la contratación; si no lo tiene (datos previos), el del plan.
             decimal precio = c.PrecioMensual ?? (plan != null ? plan.Precio : c.MontoPlan);
             decimal bruto = precio * meses;
             var r = Politicas.PoliticaDescuento.Resolver(bruto, c.IdPlan, promos, cliente?.DescuentoProximoCobro ?? 0m, meses);
 
-            // Upgrade: pasa a un plan más caro con el período vigente → el plan nuevo rige desde hoy y
-            // los días no usados del plan actual se descuentan del cobro (BLL.Politicas.PoliticaCambioPlan).
             var planActual = cliente?.IdPlan != null && cliente.IdPlan.Value != c.IdPlan
                 ? dalPlan.ObtenerPorId(cliente.IdPlan.Value) : null;
             r.EsUpgrade         = Politicas.PoliticaCambioPlan.EsUpgrade(cliente, planActual, c.IdPlan, precio, DateTime.Today);
-            // Plan igual o más barato con el período vigente: rige al vencer (nodo a11), no hoy.
             if (Politicas.PoliticaCambioPlan.EsCambioProgramado(cliente, planActual, c.IdPlan, precio, DateTime.Today))
                 r.CambioProgramadoDesde = Politicas.PoliticaCambioPlan.VencimientoPagado(cliente, DateTime.Today);
             r.CreditoCambioPlan = Politicas.PoliticaCambioPlan.Credito(cliente, planActual, c.IdPlan, precio, DateTime.Today, r.Total);
             return r;
         }
 
-        // PN04: cargos por daño o pérdida pendientes del cliente (vacío si no hay DAL de cargos).
         private List<BE.CargoPrenda> CargosPendientes(int idCliente) =>
             DalCargos?.ObtenerPendientesPorCliente(idCliente) ?? new List<BE.CargoPrenda>();
 
@@ -702,7 +580,6 @@ namespace BLL
             liq.CantidadCargos = cargos.Count;
         }
 
-        // Best-effort: sin DAL de promociones, o si la tabla aún no existe, se cobra sin promociones.
         private List<BE.Promocion> ObtenerPromocionesVigentes()
         {
             if (dalPromocion == null) return new List<BE.Promocion>();

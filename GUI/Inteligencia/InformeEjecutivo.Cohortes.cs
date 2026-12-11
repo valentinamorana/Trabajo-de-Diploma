@@ -7,13 +7,10 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>Informe ejecutivo: sección «Retención por cohorte» (tabla de los primeros meses, la peor cohorte y la curva).</summary>
     internal static partial class InformeEjecutivo
     {
-        /// <summary>Meses desde el alta que muestra la tabla del informe (Mes 0 a Mes 5).</summary>
         public const int MesesCohorteEnInforme = 6;
 
-        /// <summary>Secciones de cohortes del informe (vacío si no se analizó o no hay altas).</summary>
         public static List<SeccionReporte> SeccionesCohortes(BE.MatrizCohortes m, byte[] grafico)
         {
             var secciones = new List<SeccionReporte>();

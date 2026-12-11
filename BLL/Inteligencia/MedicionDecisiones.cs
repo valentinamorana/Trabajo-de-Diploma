@@ -3,15 +3,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>
-    /// PN03 «Medir resultado»: Totales del historial de decisiones (pantalla e Informe ejecutivo). Puro:
-    ///   aceptadas  = las que admiten un resultado (aceptadas o ejecutadas) y su impacto estimado
-    ///   con real   = las que tienen un resultado real registrado a mano (estimado → real)
-    ///   medidas    = las que tienen un resultado FINAL medido por el sistema (estimado → medido); puede ser
-    ///                negativo si la campaña quedó debajo de la rutina
-    ///   en medición = campañas con la ventana abierta: se cuentan aparte y NO entran en ninguna suma
-    ///                (todavía no tienen importe; ver MedicionCampanias)
-    /// </summary>
     public static class MedicionDecisiones
     {
         public static BE.ResumenMediciones Resumir(IEnumerable<BE.DecisionComercial> lista, IDictionary<int, BE.MedicionDecision> medidos)

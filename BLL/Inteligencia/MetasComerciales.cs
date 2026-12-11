@@ -4,46 +4,16 @@ using System.Linq;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>Datos crudos con los que se miden las metas (los arma InteligenciaComercial.SeguirMetas).</summary>
     public sealed class DatosMetas
     {
         public DateTime Hoy { get; set; }
         public List<BE.ClienteComercial> Clientes { get; set; } = new List<BE.ClienteComercial>();
-        /// <summary>Renovaciones resueltas desde el inicio del primer mes que se mide hasta hoy.</summary>
         public List<BE.MovimientoSuscripcion> Movimientos { get; set; } = new List<BE.MovimientoSuscripcion>();
-        /// <summary>Altas desde el inicio del primer mes que se mide hasta hoy.</summary>
         public List<BE.AltaSuscripcion> Altas { get; set; } = new List<BE.AltaSuscripcion>();
-        /// <summary>Precio mensual de cada plan.</summary>
         public Dictionary<int, decimal> Precios { get; set; } = new Dictionary<int, decimal>();
-        /// <summary>Ocupación del stock hoy (foto: prendas en uso / activas × 100); null si no se pudo leer.</summary>
         public decimal? OcupacionHoy { get; set; }
     }
 
-    /// <summary>
-    /// PN03 «Metas comerciales»: Gerencia fija un objetivo mensual por indicador (MRR a alcanzar, % de bajas
-    /// máximo, ocupación del stock…; ver CatalogoIndicadores) y el sistema lo sigue: valor real, avance,
-    /// proyección al cierre del mes y semáforo. Cuando una meta del mes en curso está en riesgo, las
-    /// recomendaciones que la mueven suben de prioridad (ElevarPrioridad): el análisis se convierte en acción.
-    ///
-    /// Reglas (puras, probadas en Tests/MetasComercialesTests):
-    ///   · Una meta por indicador y mes (guardar dos veces la misma modifica la existente); el objetivo dentro
-    ///     del rango del indicador; solo se crea, modifica o elimina para el mes en curso o los futuros (hasta
-    ///     <see cref="MesesFuturosEditables"/> meses): un mes cerrado es historia.
-    ///   · Valor real: con las mismas fórmulas que los KPI de "Analizar" (CalculoKpi), medido al cierre del mes
-    ///     (o a hoy en el mes en curso). La ocupación es una foto del día: solo se mide en el mes en curso.
-    ///   · Avance: mayor es mejor = real / objetivo × 100; menor es mejor = real / máximo permitido × 100
-    ///     (debajo de 100 % se cumple).
-    ///   · Proyección al cierre (mes en curso, indicadores con historia, desde el día <see cref="DiasMinimosProyeccion"/>):
-    ///     valor de hoy + pendiente × días que faltan, con la pendiente de la regresión lineal por mínimos
-    ///     cuadrados (ProyeccionSerie, la misma de la tendencia) sobre el valor de cada día transcurrido del mes.
-    ///   · Semáforo: mes futuro → Pendiente; sin dato → Sin datos; mes cerrado → Cumplida o No cumplida;
-    ///     mes en curso → estimado = proyección (o el valor actual si no hay proyección):
-    ///       - un máximo acumulativo (% de bajas) ya superado → No cumplida (en lo que queda del mes no mejora);
-    ///       - el actual y el estimado cumplen (y no es acumulativo) → Cumplida;
-    ///       - el estimado cumple → En camino; si no → En riesgo.
-    /// Escribir exige la patente de Gerencia (mnuSugerenciaPromocion), la misma que los umbrales del motor;
-    /// cada cambio queda en la bitácora del sistema y en la de negocio (evento DecisionComercial).
-    /// </summary>
     public class MetasComerciales
     {
         public const int DiasMinimosProyeccion = 7;
@@ -66,9 +36,6 @@ namespace BLL.Inteligencia
         private static void Exigir() =>
             PermisosAccion.Exigir(BE.Patentes.SugerenciaPromocion, BE.Patentes.SugerenciaPromocion);
 
-        // ── Consultas ─────────────────────────────────────────────────────────────
-
-        /// <summary>Metas de los meses entre <paramref name="desdeMes"/> y <paramref name="hastaMes"/> (inclusivos).</summary>
         public List<BE.MetaComercial> Obtener(DateTime desdeMes, DateTime hastaMes)
         {
             Exigir();
@@ -76,19 +43,12 @@ namespace BLL.Inteligencia
                    ?? new List<BE.MetaComercial>();
         }
 
-        /// <summary>¿Se puede crear, modificar o eliminar una meta de ese mes? (mes en curso o futuro cercano).</summary>
         public static bool EsMesEditable(DateTime mes, DateTime hoy)
         {
             DateTime m = BE.MetaComercial.InicioDeMes(mes), actual = BE.MetaComercial.InicioDeMes(hoy);
             return m >= actual && m <= actual.AddMonths(MesesFuturosEditables);
         }
 
-        // ── Escritura ─────────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Valida una meta (pura): indicador conocido, mes editable y objetivo dentro del rango (con dos
-        /// decimales como máximo). Lanza AppException traducible.
-        /// </summary>
         public static void Validar(BE.IndicadorMeta indicador, DateTime mes, decimal valor, DateTime hoy)
         {
             if (!CatalogoIndicadores.Existe(indicador))
@@ -107,10 +67,6 @@ namespace BLL.Inteligencia
                 throw new BE.AppException("err.bll.meta.decimales", "El objetivo admite como máximo dos decimales.");
         }
 
-        /// <summary>
-        /// Fija el objetivo del indicador para el mes: si ya hay una meta de ese indicador en ese mes, la
-        /// modifica (una sola meta por indicador y mes); si no, la crea.
-        /// </summary>
         public BE.MetaComercial Guardar(string modulo, BE.IndicadorMeta indicador, DateTime mes, decimal valor)
         {
             Exigir();
@@ -138,7 +94,6 @@ namespace BLL.Inteligencia
             return meta;
         }
 
-        /// <summary>Elimina una meta del mes en curso o de un mes futuro.</summary>
         public void Eliminar(string modulo, BE.MetaComercial meta)
         {
             Exigir();
@@ -158,14 +113,9 @@ namespace BLL.Inteligencia
             bitacoraNeg.Registrar(BE.TipoEventoNegocio.DecisionComercial, texto);
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Seguimiento (puro)
-        // ══════════════════════════════════════════════════════════════════════
-
         public static bool Cumple(BE.SentidoMeta sentido, decimal valor, decimal objetivo) =>
             sentido == BE.SentidoMeta.MayorEsMejor ? valor >= objetivo : valor <= objetivo;
 
-        /// <summary>Avance (%): mayor es mejor = real / objetivo; menor es mejor = real / máximo permitido.</summary>
         public static decimal? Avance(BE.SentidoMeta sentido, decimal? actual, decimal objetivo)
         {
             if (!actual.HasValue) return null;
@@ -173,7 +123,6 @@ namespace BLL.Inteligencia
             return Math.Round(actual.Value * 100m / objetivo, 1);
         }
 
-        /// <summary>Semáforo de la meta (ver el resumen de la clase).</summary>
         public static BE.EstadoMeta Semaforo(BE.IndicadorMeta indicador, DateTime mes, DateTime hoy, decimal objetivo,
                                              decimal? actual, decimal? proyeccion)
         {
@@ -192,12 +141,6 @@ namespace BLL.Inteligencia
             return Cumple(def.Sentido, estimado, objetivo) ? BE.EstadoMeta.EnCamino : BE.EstadoMeta.EnRiesgo;
         }
 
-        /// <summary>
-        /// Proyección al cierre, ANCLADA en el valor de hoy: estimado = valor de hoy + pendiente × días que faltan,
-        /// con la pendiente de la regresión lineal (ProyeccionSerie) sobre el valor de cada día transcurrido. El
-        /// último día del mes el estimado es el valor real; un salto reciente no se diluye en el promedio de la
-        /// recta. null con menos de DiasMinimosProyeccion días. Nunca negativa; un porcentaje no pasa de 100.
-        /// </summary>
         public static decimal? Proyectar(IList<decimal> serieDiaria, int diasDelMes, bool esPorcentaje)
         {
             if (serieDiaria == null || serieDiaria.Count < DiasMinimosProyeccion || diasDelMes < 1) return null;
@@ -208,13 +151,6 @@ namespace BLL.Inteligencia
             return Math.Round(valor, 2);
         }
 
-        /// <summary>
-        /// Valor del indicador del mes <paramref name="mes"/> al cierre del día <paramref name="dia"/> (dentro
-        /// del mes, no posterior a hoy), con las fórmulas de los KPI de "Analizar":
-        ///   MRR = MRR de hoy − MRR de las altas posteriores a ese día + MRR de las bajas posteriores;
-        ///   % de bajas = bajas del mes hasta ese día / clientes al inicio del mes × 100 (por plan, como la regla);
-        ///   ocupación = la de hoy (solo si el día es hoy). null si no se puede medir.
-        /// </summary>
         public static decimal? ValorAl(BE.IndicadorMeta indicador, DateTime mes, DateTime dia, DatosMetas d)
         {
             if (d == null) return null;
@@ -259,7 +195,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        /// <summary>Valor al cierre de cada día del mes hasta hoy (o hasta el fin del mes), sin los días sin dato.</summary>
         public static List<decimal> SerieDiaria(BE.IndicadorMeta indicador, DateTime mes, DatosMetas d)
         {
             var serie = new List<decimal>();
@@ -273,7 +208,6 @@ namespace BLL.Inteligencia
             return serie;
         }
 
-        /// <summary>Valor real del mes: al cierre si ya terminó, a hoy si es el mes en curso; null si es futuro.</summary>
         public static decimal? ValorDelMes(BE.IndicadorMeta indicador, DateTime mes, DatosMetas d)
         {
             DateTime inicio = BE.MetaComercial.InicioDeMes(mes), fin = inicio.AddMonths(1).AddDays(-1);
@@ -281,7 +215,6 @@ namespace BLL.Inteligencia
             return ValorAl(indicador, inicio, fin < d.Hoy.Date ? fin : d.Hoy.Date, d);
         }
 
-        /// <summary>Seguimiento completo de una meta: real, proyección, avance, semáforo, explicación y serie.</summary>
         public static BE.SeguimientoMeta Seguir(BE.MetaComercial meta, IEnumerable<BE.MetaComercial> todas, DatosMetas d)
         {
             if (meta == null) throw new ArgumentNullException(nameof(meta));
@@ -310,7 +243,6 @@ namespace BLL.Inteligencia
                 Explicacion = Explicar(def, estado, enCurso, actual, proyeccion, meta.ValorObjetivo)
             };
 
-            // Serie real contra meta de los últimos meses (hasta el de la meta o el actual, el que sea anterior).
             var lista = (todas ?? Enumerable.Empty<BE.MetaComercial>()).Where(x => x.Indicador == meta.Indicador).ToList();
             DateTime ultimo = mes < mesActual ? mes : mesActual;
             for (int i = MesesHistoria - 1; i >= 0; i--)
@@ -374,16 +306,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Movimiento: las metas en riesgo suben la prioridad de lo que las mueve
-        // ══════════════════════════════════════════════════════════════════════
-
-        /// <summary>
-        /// Por cada meta del mes en curso que requiere acción (en riesgo o ya perdida), las recomendaciones
-        /// de las reglas que mueven ese indicador (CatalogoIndicadores.Reglas) y que ganan plata (impacto
-        /// &gt; 0) suben un nivel de prioridad (Baja → Media → Alta) y explican por qué. Una recomendación sube
-        /// una sola vez aunque mueva varias metas en riesgo. Devuelve la lista reordenada como el motor.
-        /// </summary>
         public static List<BE.Recomendacion> ElevarPrioridad(IEnumerable<BE.Recomendacion> recomendaciones,
                                                              IEnumerable<BE.SeguimientoMeta> metas)
         {

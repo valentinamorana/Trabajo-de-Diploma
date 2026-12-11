@@ -73,31 +73,19 @@ namespace GUI
             this.mnuExportarCsv = new System.Windows.Forms.ToolStripMenuItem();
             this.menuExportar.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // menuExportar: formatos de exportación (PDF / CSV) que se despliegan junto a cada botón Exportar.
-            // 
             this.menuExportar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuExportarPdf,
             this.mnuExportarCsv});
             this.menuExportar.Name = "menuExportar";
             this.menuExportar.Size = new System.Drawing.Size(160, 48);
-            // 
-            // mnuExportarPdf
-            // 
             this.mnuExportarPdf.Name = "mnuExportarPdf";
             this.mnuExportarPdf.Size = new System.Drawing.Size(159, 22);
             this.mnuExportarPdf.Text = "Exportar a PDF";
             this.mnuExportarPdf.Click += new System.EventHandler(this.MnuExportarPdf_Click);
-            // 
-            // mnuExportarCsv
-            // 
             this.mnuExportarCsv.Name = "mnuExportarCsv";
             this.mnuExportarCsv.Size = new System.Drawing.Size(159, 22);
             this.mnuExportarCsv.Text = "Exportar a CSV";
             this.mnuExportarCsv.Click += new System.EventHandler(this.MnuExportarCsv_Click);
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.panelTop.Controls.Add(this.lblBitTitulo);
             this.panelTop.Controls.Add(this.lblBitSubtitulo);
@@ -106,9 +94,6 @@ namespace GUI
             this.panelTop.Name = "panelTop";
             this.panelTop.Size = new System.Drawing.Size(1020, 56);
             this.panelTop.TabIndex = 1;
-            //
-            // lblBitTitulo
-            //
             this.lblBitTitulo.BackColor = System.Drawing.Color.Transparent;
             this.lblBitTitulo.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblBitTitulo.ForeColor = System.Drawing.Color.White;
@@ -117,9 +102,6 @@ namespace GUI
             this.lblBitTitulo.Size = new System.Drawing.Size(700, 26);
             this.lblBitTitulo.TabIndex = 0;
             this.lblBitTitulo.Text = "Auditoría: Bitácoras";
-            //
-            // lblBitSubtitulo
-            //
             this.lblBitSubtitulo.BackColor = System.Drawing.Color.Transparent;
             this.lblBitSubtitulo.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic);
             this.lblBitSubtitulo.ForeColor = System.Drawing.Color.FromArgb(255, 200, 218);
@@ -128,9 +110,6 @@ namespace GUI
             this.lblBitSubtitulo.Size = new System.Drawing.Size(900, 16);
             this.lblBitSubtitulo.TabIndex = 1;
             this.lblBitSubtitulo.Text = "Registro de eventos del sistema y operaciones de negocio";
-            //
-            // tabControl
-            //
             this.tabControl.Controls.Add(this.tabPageSistema);
             this.tabControl.Controls.Add(this.tabPageNegocio);
             this.tabControl.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -139,9 +118,6 @@ namespace GUI
             this.tabControl.SelectedIndex = 0;
             this.tabControl.Size = new System.Drawing.Size(1020, 640);
             this.tabControl.TabIndex = 0;
-            // 
-            // tabPageSistema
-            // 
             this.tabPageSistema.Controls.Add(this.dgvSistema);
             this.tabPageSistema.Controls.Add(this.lblResultadosSistema);
             this.tabPageSistema.Controls.Add(this.panelFiltrosSistema);
@@ -150,9 +126,6 @@ namespace GUI
             this.tabPageSistema.Size = new System.Drawing.Size(1012, 614);
             this.tabPageSistema.TabIndex = 0;
             this.tabPageSistema.Text = "Bitácora del Sistema";
-            // 
-            // dgvSistema
-            // 
             this.dgvSistema.AllowUserToAddRows = false;
             this.dgvSistema.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -177,9 +150,6 @@ namespace GUI
             this.dgvSistema.Size = new System.Drawing.Size(1012, 480);
             this.dgvSistema.TabIndex = 1;
             this.dgvSistema.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.DgvSistema_DataBindingComplete);
-            // 
-            // lblResultadosSistema
-            // 
             this.lblResultadosSistema.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(220)))), ((int)(((byte)(228)))));
             this.lblResultadosSistema.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblResultadosSistema.Font = new System.Drawing.Font("Segoe UI", 8.5F);
@@ -189,9 +159,6 @@ namespace GUI
             this.lblResultadosSistema.Size = new System.Drawing.Size(1012, 44);
             this.lblResultadosSistema.TabIndex = 2;
             this.lblResultadosSistema.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // panelFiltrosSistema
-            // 
             this.panelFiltrosSistema.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
             this.panelFiltrosSistema.Controls.Add(this.lblUltimosSistema);
             this.panelFiltrosSistema.Controls.Add(this.nudDias);
@@ -212,18 +179,12 @@ namespace GUI
             this.panelFiltrosSistema.Padding = new System.Windows.Forms.Padding(8);
             this.panelFiltrosSistema.Size = new System.Drawing.Size(1012, 90);
             this.panelFiltrosSistema.TabIndex = 0;
-            // 
-            // lblUltimosSistema
-            // 
             this.lblUltimosSistema.Location = new System.Drawing.Point(10, 14);
             this.lblUltimosSistema.Name = "lblUltimosSistema";
             this.lblUltimosSistema.Size = new System.Drawing.Size(55, 23);
             this.lblUltimosSistema.TabIndex = 0;
             this.lblUltimosSistema.Tag = "lbl.ultimos";
             this.lblUltimosSistema.Text = "Últimos";
-            // 
-            // nudDias
-            // 
             this.nudDias.Location = new System.Drawing.Point(68, 10);
             this.nudDias.Maximum = new decimal(new int[] {
             365,
@@ -238,18 +199,12 @@ namespace GUI
             0,
             0,
             0});
-            // 
-            // lblDiasSistema
-            // 
             this.lblDiasSistema.Location = new System.Drawing.Point(128, 14);
             this.lblDiasSistema.Name = "lblDiasSistema";
             this.lblDiasSistema.Size = new System.Drawing.Size(110, 23);
             this.lblDiasSistema.TabIndex = 2;
             this.lblDiasSistema.Tag = "lbl.dias";
             this.lblDiasSistema.Text = "días  (0 = todos)";
-            // 
-            // btnUltimosDias
-            // 
             this.btnUltimosDias.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnUltimosDias.FlatAppearance.BorderSize = 0;
             this.btnUltimosDias.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -262,53 +217,35 @@ namespace GUI
             this.btnUltimosDias.Text = "Ver";
             this.btnUltimosDias.UseVisualStyleBackColor = false;
             this.btnUltimosDias.Click += new System.EventHandler(this.BtnUltimosDias_Click);
-            // 
-            // lblUsuarioId
-            // 
             this.lblUsuarioId.Location = new System.Drawing.Point(312, 14);
             this.lblUsuarioId.Name = "lblUsuarioId";
             this.lblUsuarioId.Size = new System.Drawing.Size(75, 23);
             this.lblUsuarioId.TabIndex = 4;
             this.lblUsuarioId.Tag = "lbl.usuarioid";
             this.lblUsuarioId.Text = "Usuario ID:";
-            // 
-            // txtUsuario
-            // 
             this.txtUsuario.Location = new System.Drawing.Point(390, 10);
             this.txtUsuario.Name = "txtUsuario";
             this.txtUsuario.MaxLength = 10;
             this.txtUsuario.Size = new System.Drawing.Size(55, 20);
             this.txtUsuario.TabIndex = 5;
             this.txtUsuario.Text = "0";
-            // 
-            // lblActividadSistema
-            // 
             this.lblActividadSistema.Location = new System.Drawing.Point(10, 54);
             this.lblActividadSistema.Name = "lblActividadSistema";
             this.lblActividadSistema.Size = new System.Drawing.Size(70, 23);
             this.lblActividadSistema.TabIndex = 6;
             this.lblActividadSistema.Tag = "lbl.actividad";
             this.lblActividadSistema.Text = "Actividad:";
-            // 
-            // txtActividad
-            // 
             this.txtActividad.Location = new System.Drawing.Point(82, 50);
             this.txtActividad.Name = "txtActividad";
             this.txtActividad.MaxLength = 100;
             this.txtActividad.Size = new System.Drawing.Size(200, 20);
             this.txtActividad.TabIndex = 7;
-            // 
-            // lblCriticidadSistema
-            // 
             this.lblCriticidadSistema.Location = new System.Drawing.Point(296, 54);
             this.lblCriticidadSistema.Name = "lblCriticidadSistema";
             this.lblCriticidadSistema.Size = new System.Drawing.Size(70, 23);
             this.lblCriticidadSistema.TabIndex = 8;
             this.lblCriticidadSistema.Tag = "lbl.criticidad";
             this.lblCriticidadSistema.Text = "Criticidad:";
-            // 
-            // cmbCriticidad
-            // 
             this.cmbCriticidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbCriticidad.Items.AddRange(new object[] {
             "Todas",
@@ -323,9 +260,6 @@ namespace GUI
             this.cmbCriticidad.Name = "cmbCriticidad";
             this.cmbCriticidad.Size = new System.Drawing.Size(170, 21);
             this.cmbCriticidad.TabIndex = 9;
-            // 
-            // btnBuscar
-            // 
             this.btnBuscar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnBuscar.FlatAppearance.BorderSize = 0;
             this.btnBuscar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -338,9 +272,6 @@ namespace GUI
             this.btnBuscar.Text = "Buscar";
             this.btnBuscar.UseVisualStyleBackColor = false;
             this.btnBuscar.Click += new System.EventHandler(this.BtnBuscarSistema_Click);
-            // 
-            // btnLimpiar
-            // 
             this.btnLimpiar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLimpiar.Location = new System.Drawing.Point(636, 48);
             this.btnLimpiar.Name = "btnLimpiar";
@@ -349,10 +280,6 @@ namespace GUI
             this.btnLimpiar.Tag = "btn.limpiarfiltro";
             this.btnLimpiar.Text = "Limpiar";
             this.btnLimpiar.Click += new System.EventHandler(this.BtnLimpiar_Click);
-            // 
-            // btnExportSistema
-            // 
-            // Anclado arriba a la derecha: acompaña el borde derecho al ensanchar o dividir la pantalla.
             this.btnExportSistema.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportSistema.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnExportSistema.FlatAppearance.BorderSize = 0;
@@ -366,9 +293,6 @@ namespace GUI
             this.btnExportSistema.Text = "Exportar PDF";
             this.btnExportSistema.UseVisualStyleBackColor = false;
             this.btnExportSistema.Click += new System.EventHandler(this.BtnExportSistema_Click);
-            // 
-            // tabPageNegocio
-            // 
             this.tabPageNegocio.Controls.Add(this.dgvNegocio);
             this.tabPageNegocio.Controls.Add(this.lblResultadosNegocio);
             this.tabPageNegocio.Controls.Add(this.panelFiltrosNegocio);
@@ -377,9 +301,6 @@ namespace GUI
             this.tabPageNegocio.Size = new System.Drawing.Size(1012, 614);
             this.tabPageNegocio.TabIndex = 1;
             this.tabPageNegocio.Text = "Bitácora de Negocio";
-            // 
-            // dgvNegocio
-            // 
             this.dgvNegocio.AllowUserToAddRows = false;
             this.dgvNegocio.AllowUserToDeleteRows = false;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -403,9 +324,6 @@ namespace GUI
             this.dgvNegocio.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvNegocio.Size = new System.Drawing.Size(1012, 500);
             this.dgvNegocio.TabIndex = 1;
-            // 
-            // lblResultadosNegocio
-            // 
             this.lblResultadosNegocio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(220)))), ((int)(((byte)(228)))));
             this.lblResultadosNegocio.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblResultadosNegocio.Font = new System.Drawing.Font("Segoe UI", 8.5F);
@@ -415,9 +333,6 @@ namespace GUI
             this.lblResultadosNegocio.Size = new System.Drawing.Size(1012, 44);
             this.lblResultadosNegocio.TabIndex = 2;
             this.lblResultadosNegocio.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // panelFiltrosNegocio
-            // 
             this.panelFiltrosNegocio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
             this.panelFiltrosNegocio.Controls.Add(this.lblUltimosNegocio);
             this.panelFiltrosNegocio.Controls.Add(this.nudNegDias);
@@ -438,18 +353,12 @@ namespace GUI
             this.panelFiltrosNegocio.Padding = new System.Windows.Forms.Padding(8);
             this.panelFiltrosNegocio.Size = new System.Drawing.Size(1012, 90);
             this.panelFiltrosNegocio.TabIndex = 0;
-            // 
-            // lblUltimosNegocio
-            // 
             this.lblUltimosNegocio.Location = new System.Drawing.Point(8, 14);
             this.lblUltimosNegocio.Name = "lblUltimosNegocio";
             this.lblUltimosNegocio.Size = new System.Drawing.Size(55, 23);
             this.lblUltimosNegocio.TabIndex = 0;
             this.lblUltimosNegocio.Tag = "lbl.ultimos";
             this.lblUltimosNegocio.Text = "Últimos";
-            // 
-            // nudNegDias
-            // 
             this.nudNegDias.Location = new System.Drawing.Point(66, 10);
             this.nudNegDias.Maximum = new decimal(new int[] {
             365,
@@ -464,18 +373,12 @@ namespace GUI
             0,
             0,
             0});
-            // 
-            // lblDiasNegocio
-            // 
             this.lblDiasNegocio.Location = new System.Drawing.Point(126, 14);
             this.lblDiasNegocio.Name = "lblDiasNegocio";
             this.lblDiasNegocio.Size = new System.Drawing.Size(110, 23);
             this.lblDiasNegocio.TabIndex = 2;
             this.lblDiasNegocio.Tag = "lbl.dias";
             this.lblDiasNegocio.Text = "días  (0 = todos)";
-            // 
-            // btnNegUltimosDias
-            // 
             this.btnNegUltimosDias.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnNegUltimosDias.FlatAppearance.BorderSize = 0;
             this.btnNegUltimosDias.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -488,18 +391,12 @@ namespace GUI
             this.btnNegUltimosDias.Text = "Ver";
             this.btnNegUltimosDias.UseVisualStyleBackColor = false;
             this.btnNegUltimosDias.Click += new System.EventHandler(this.BtnNegUltimosDias_Click);
-            // 
-            // lblTipoEvento
-            // 
             this.lblTipoEvento.Location = new System.Drawing.Point(304, 14);
             this.lblTipoEvento.Name = "lblTipoEvento";
             this.lblTipoEvento.Size = new System.Drawing.Size(40, 23);
             this.lblTipoEvento.TabIndex = 4;
             this.lblTipoEvento.Tag = "lbl.tipoevento";
             this.lblTipoEvento.Text = "Tipo:";
-            // 
-            // cmbTipoEvento
-            // 
             this.cmbTipoEvento.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbTipoEvento.Items.AddRange(new object[] {
             "Todos",
@@ -517,45 +414,30 @@ namespace GUI
             this.cmbTipoEvento.Name = "cmbTipoEvento";
             this.cmbTipoEvento.Size = new System.Drawing.Size(160, 21);
             this.cmbTipoEvento.TabIndex = 5;
-            // 
-            // lblIdPedido
-            // 
             this.lblIdPedido.Location = new System.Drawing.Point(518, 14);
             this.lblIdPedido.Name = "lblIdPedido";
             this.lblIdPedido.Size = new System.Drawing.Size(70, 23);
             this.lblIdPedido.TabIndex = 6;
             this.lblIdPedido.Tag = "lbl.idpedido";
             this.lblIdPedido.Text = "ID Pedido:";
-            // 
-            // txtNegPedido
-            // 
             this.txtNegPedido.Location = new System.Drawing.Point(590, 10);
             this.txtNegPedido.Name = "txtNegPedido";
             this.txtNegPedido.MaxLength = 10;
             this.txtNegPedido.Size = new System.Drawing.Size(60, 20);
             this.txtNegPedido.TabIndex = 7;
             this.txtNegPedido.Text = "0";
-            // 
-            // lblIdCliente
-            // 
             this.lblIdCliente.Location = new System.Drawing.Point(660, 14);
             this.lblIdCliente.Name = "lblIdCliente";
             this.lblIdCliente.Size = new System.Drawing.Size(70, 23);
             this.lblIdCliente.TabIndex = 8;
             this.lblIdCliente.Tag = "lbl.idcliente";
             this.lblIdCliente.Text = "ID Cliente:";
-            // 
-            // txtNegCliente
-            // 
             this.txtNegCliente.Location = new System.Drawing.Point(732, 10);
             this.txtNegCliente.Name = "txtNegCliente";
             this.txtNegCliente.MaxLength = 10;
             this.txtNegCliente.Size = new System.Drawing.Size(60, 20);
             this.txtNegCliente.TabIndex = 9;
             this.txtNegCliente.Text = "0";
-            // 
-            // btnNegBuscar
-            // 
             this.btnNegBuscar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnNegBuscar.FlatAppearance.BorderSize = 0;
             this.btnNegBuscar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -568,9 +450,6 @@ namespace GUI
             this.btnNegBuscar.Text = "Buscar";
             this.btnNegBuscar.UseVisualStyleBackColor = false;
             this.btnNegBuscar.Click += new System.EventHandler(this.BtnBuscarNegocio_Click);
-            // 
-            // btnNegLimpiar
-            // 
             this.btnNegLimpiar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNegLimpiar.Location = new System.Drawing.Point(96, 50);
             this.btnNegLimpiar.Name = "btnNegLimpiar";
@@ -579,9 +458,6 @@ namespace GUI
             this.btnNegLimpiar.Tag = "btn.limpiarfiltro";
             this.btnNegLimpiar.Text = "Limpiar";
             this.btnNegLimpiar.Click += new System.EventHandler(this.BtnNegLimpiar_Click);
-            // 
-            // btnExportNegocio
-            // 
             this.btnExportNegocio.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportNegocio.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnExportNegocio.FlatAppearance.BorderSize = 0;
@@ -595,19 +471,14 @@ namespace GUI
             this.btnExportNegocio.Text = "Exportar PDF";
             this.btnExportNegocio.UseVisualStyleBackColor = false;
             this.btnExportNegocio.Click += new System.EventHandler(this.BtnExportNegocio_Click);
-            // 
-            // Bitacora
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(250, 240, 246);
             this.ClientSize = new System.Drawing.Size(1020, 696);
             this.Controls.Add(this.tabControl);
             this.Controls.Add(this.panelTop);
-            // Ancho mínimo: el botón Exportar (anclado a la derecha) no se encima con el último filtro
-            // (Id cliente termina en x=792 y el botón mide 130). Más angosta, la pantalla se desplaza.
             this.MinimumSize = new System.Drawing.Size(976, 580);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);   // escala tipográfica de Tema (antes: Microsoft Sans Serif por defecto)
+            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.Name = "Bitacora";
             this.Tag = "frm.bitacora";
             this.Text = "Auditoría: Bitácoras del Sistema";
@@ -626,7 +497,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.nudNegDias)).EndInit();
             this.menuExportar.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         #endregion

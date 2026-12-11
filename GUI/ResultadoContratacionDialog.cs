@@ -3,13 +3,8 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN02: Resultado de la venta (NuevaContratacionForm) con el botón para imprimir el documento que
-    /// el cliente se lleva: «Orden de cobro» o «Aviso de desistimiento». Hecho con el Diseñador.
-    /// </summary>
     public partial class ResultadoContratacionDialog : Form
     {
-        /// <summary>Se levanta al presionar el botón de imprimir; el formulario que lo abre arma el documento.</summary>
         public event EventHandler Imprimir;
 
         public ResultadoContratacionDialog()

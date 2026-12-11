@@ -16,12 +16,6 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        // Nota: las tarjetas KPI (flowCards), el panel de Actividad Reciente y el botón de
-        // configuración de la tarjeta de backup se arman en runtime según los PERMISOS del
-        // usuario (ver ConstruirElementosCondicionales() en DashboardForm.cs): no son
-        // representables como controles fijos del Diseñador porque su EXISTENCIA (no solo su
-        // visibilidad) depende de datos de sesión. El resto del formulario (header, footer,
-        // panel de tareas, mini-stats, sesión) es estático y vive acá.
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
@@ -50,9 +44,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvTareas)).BeginInit();
             this.panelSbar.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // panelHeader
-            // 
             this.panelHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.panelHeader.Controls.Add(this.lblTitulo);
             this.panelHeader.Controls.Add(this.lblSub);
@@ -64,9 +55,6 @@ namespace GUI
             this.panelHeader.TabIndex = 0;
             this.panelHeader.Paint += new System.Windows.Forms.PaintEventHandler(this.PanelHeader_Paint);
             this.panelHeader.Resize += new System.EventHandler(this.PanelHeader_Resize);
-            // 
-            // lblTitulo
-            // 
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.BackColor = System.Drawing.Color.Transparent;
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
@@ -76,9 +64,6 @@ namespace GUI
             this.lblTitulo.Size = new System.Drawing.Size(161, 25);
             this.lblTitulo.TabIndex = 0;
             this.lblTitulo.Text = "Panel de Control";
-            // 
-            // lblSub
-            // 
             this.lblSub.AutoSize = true;
             this.lblSub.BackColor = System.Drawing.Color.Transparent;
             this.lblSub.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic);
@@ -88,9 +73,6 @@ namespace GUI
             this.lblSub.Size = new System.Drawing.Size(76, 13);
             this.lblSub.TabIndex = 1;
             this.lblSub.Text = "WardrobeFlow";
-            // 
-            // btnRefrescar
-            // 
             this.btnRefrescar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnRefrescar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnRefrescar.Cursor = System.Windows.Forms.Cursors.Hand;
@@ -105,9 +87,6 @@ namespace GUI
             this.btnRefrescar.Text = "Actualizar";
             this.btnRefrescar.UseVisualStyleBackColor = false;
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            // 
-            // flowCards
-            // 
             this.flowCards.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.flowCards.Dock = System.Windows.Forms.DockStyle.Top;
             this.flowCards.Location = new System.Drawing.Point(0, 62);
@@ -117,9 +96,6 @@ namespace GUI
             this.flowCards.TabIndex = 1;
             this.flowCards.WrapContents = false;
             this.flowCards.Resize += new System.EventHandler(this.FlowCards_Resize);
-            // 
-            // lblAviso
-            // 
             this.lblAviso.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblAviso.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblAviso.Location = new System.Drawing.Point(0, 230);
@@ -128,9 +104,6 @@ namespace GUI
             this.lblAviso.Size = new System.Drawing.Size(854, 0);
             this.lblAviso.TabIndex = 2;
             this.lblAviso.Visible = false;
-            // 
-            // panelCentro
-            // 
             this.panelCentro.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.panelCentro.Controls.Add(this.panelMiniStats);
             this.panelCentro.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -139,9 +112,6 @@ namespace GUI
             this.panelCentro.Size = new System.Drawing.Size(854, 135);
             this.panelCentro.TabIndex = 3;
             this.panelCentro.Resize += new System.EventHandler(this.PanelCentro_Resize);
-            // 
-            // panelMiniStats
-            // 
             this.panelMiniStats.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(244)))), ((int)(((byte)(250)))));
             this.panelMiniStats.Controls.Add(this.flStats);
             this.panelMiniStats.Controls.Add(this.lblStTitulo);
@@ -151,9 +121,6 @@ namespace GUI
             this.panelMiniStats.Padding = new System.Windows.Forms.Padding(8);
             this.panelMiniStats.Size = new System.Drawing.Size(854, 135);
             this.panelMiniStats.TabIndex = 0;
-            // 
-            // flStats
-            // 
             this.flStats.BackColor = System.Drawing.Color.Transparent;
             this.flStats.Dock = System.Windows.Forms.DockStyle.Fill;
             this.flStats.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
@@ -163,9 +130,6 @@ namespace GUI
             this.flStats.Size = new System.Drawing.Size(838, 91);
             this.flStats.TabIndex = 1;
             this.flStats.WrapContents = false;
-            // 
-            // lblStTitulo
-            // 
             this.lblStTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(252)))), ((int)(((byte)(240)))), ((int)(((byte)(246)))));
             this.lblStTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblStTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -176,9 +140,6 @@ namespace GUI
             this.lblStTitulo.Size = new System.Drawing.Size(838, 28);
             this.lblStTitulo.TabIndex = 0;
             this.lblStTitulo.Text = "Resumen de eventos";
-            // 
-            // panelTareas
-            // 
             this.panelTareas.BackColor = System.Drawing.Color.White;
             this.panelTareas.Controls.Add(this.dgvTareas);
             this.panelTareas.Controls.Add(this.lblTareasTitulo);
@@ -187,9 +148,6 @@ namespace GUI
             this.panelTareas.Name = "panelTareas";
             this.panelTareas.Size = new System.Drawing.Size(854, 140);
             this.panelTareas.TabIndex = 4;
-            // 
-            // dgvTareas
-            // 
             this.dgvTareas.AllowUserToAddRows = false;
             this.dgvTareas.AllowUserToResizeRows = false;
             this.dgvTareas.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
@@ -220,30 +178,18 @@ namespace GUI
             this.dgvTareas.Size = new System.Drawing.Size(854, 114);
             this.dgvTareas.TabIndex = 1;
             this.dgvTareas.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvTareas_CellClick);
-            // 
-            // colTipo
-            // 
             this.colTipo.FillWeight = 22F;
             this.colTipo.HeaderText = "Tipo";
             this.colTipo.Name = "colTipo";
             this.colTipo.ReadOnly = true;
-            // 
-            // colDesc
-            // 
             this.colDesc.FillWeight = 56F;
             this.colDesc.HeaderText = "Descripción";
             this.colDesc.Name = "colDesc";
             this.colDesc.ReadOnly = true;
-            // 
-            // colFecha
-            // 
             this.colFecha.FillWeight = 22F;
             this.colFecha.HeaderText = "Desde";
             this.colFecha.Name = "colFecha";
             this.colFecha.ReadOnly = true;
-            // 
-            // lblTareasTitulo
-            // 
             this.lblTareasTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(244)))), ((int)(((byte)(246)))));
             this.lblTareasTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblTareasTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -254,9 +200,6 @@ namespace GUI
             this.lblTareasTitulo.Size = new System.Drawing.Size(854, 26);
             this.lblTareasTitulo.TabIndex = 0;
             this.lblTareasTitulo.Text = "Mis Tareas Pendientes";
-            // 
-            // panelSbar
-            // 
             this.panelSbar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.panelSbar.Controls.Add(this.lblSesion);
             this.panelSbar.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -264,9 +207,6 @@ namespace GUI
             this.panelSbar.Name = "panelSbar";
             this.panelSbar.Size = new System.Drawing.Size(854, 26);
             this.panelSbar.TabIndex = 5;
-            // 
-            // lblSesion
-            // 
             this.lblSesion.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblSesion.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.lblSesion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(222)))), ((int)(((byte)(230)))));
@@ -276,9 +216,6 @@ namespace GUI
             this.lblSesion.Size = new System.Drawing.Size(854, 26);
             this.lblSesion.TabIndex = 0;
             this.lblSesion.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // DashboardForm
-            // 
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(245)))));
             this.ClientSize = new System.Drawing.Size(854, 531);
             this.Controls.Add(this.panelCentro);
@@ -301,7 +238,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvTareas)).EndInit();
             this.panelSbar.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         #endregion

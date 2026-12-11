@@ -1,6 +1,5 @@
 namespace BE
 {
-    /// <summary>Severidad de una alerta del panel.</summary>
     public enum NivelAlerta
     {
         Info        = 0,
@@ -8,14 +7,6 @@ namespace BE
         Critica     = 2
     }
 
-    /// <summary>
-    /// Alerta operativa del sistema (vencimientos, backups, stock, integridad).
-    ///
-    /// Sigue la misma convención que <see cref="AppException"/>: lleva una CLAVE de
-    /// traducción + un texto de respaldo en español + parámetros, de modo que el
-    /// MENSAJE se arma/traduce en la GUI sin que la BLL hardcodee texto de UI.
-    /// La DECISIÓN de qué es una alerta vive en BLL.PanelAlertas.
-    /// </summary>
     public class Alerta
     {
         public NivelAlerta Nivel           { get; set; }
@@ -24,7 +15,6 @@ namespace BE
         public object[]    Parametros      { get; set; }
         public int         Cantidad        { get; set; }
 
-        /// <summary>El usuario ya la leyó con esta misma situación (lo completa BLL.AlertasLeidas; no se guarda acá).</summary>
         public bool        Leida           { get; set; }
 
         public Alerta() { }

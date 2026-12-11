@@ -4,12 +4,6 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN01: Menú "Documentos ▾" de Control de stock y Pedidos de venta (mismo esquema que
-    /// MenuDocumentosPromocion). Los documentos del pedido ya no se ofrecen con una pregunta después
-    /// de cada acción: se imprimen desde acá cuando hacen falta, habilitando solo los que existen
-    /// según el estado del pedido. Solo consulta a la BLL y manda a imprimir; no decide nada del negocio.
-    /// </summary>
     internal sealed class MenuDocumentosPedido
     {
         private readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -23,7 +17,7 @@ namespace GUI
         private readonly BLL.Interfaces.IPedidoService pedidoBLL;
         private readonly BLL.Interfaces.IClienteService clienteBLL;
         private readonly Func<BE.Pedido> seleccionado;
-        private readonly Func<List<BE.LineaControlStock>> lineasControl;   // null fuera de Control de stock
+        private readonly Func<List<BE.LineaControlStock>> lineasControl;
         private readonly Func<string> modulo;
         private readonly IWin32Window propietario;
         private readonly Action<Exception> alFallar;
@@ -51,7 +45,6 @@ namespace GUI
             itFaltantes.Click += (s, e) => Imprimir(() => Exportacion.DocumentosPedido.InformeFaltantes(_pedido, _faltantes));
             itConfirmadas.Click += (s, e) => Imprimir(() => Exportacion.DocumentosPedido.DetallePrendasConfirmadas(_pedido));
             itSeparacion.Click += (s, e) => Imprimir(() => Exportacion.DocumentosPedido.ConstanciaSeparacion(_pedido));
-            // "Preparar la confirmación" pasa por la BLL: valida el estado y lo asienta en la bitácora.
             itConfirmacion.Click += (s, e) => Imprimir(() => Exportacion.DocumentosPedido.ConfirmacionPedido(
                 pedidoBLL.PrepararConfirmacion(modulo(), _pedido.IdPedido)));
             itDesistimiento.Click += (s, e) => Imprimir(() => Exportacion.DocumentosPedido.AvisoDesistimiento(_pedido));
@@ -68,7 +61,6 @@ namespace GUI
             itDesistimiento.Text = tr("doc.desist.titulo", "Aviso de desistimiento");
         }
 
-        // Muestra el menú debajo del botón con el pedido fresco de la BD (con sus prendas).
         public void Mostrar(Control boton)
         {
             var sel = seleccionado();

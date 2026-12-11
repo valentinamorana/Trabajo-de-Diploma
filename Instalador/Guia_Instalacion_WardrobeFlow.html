@@ -320,6 +320,7 @@
   <li>Antes de modificar la base, el instalador genera un backup completo, <code>WardrobeFlowDB_pre_&lt;versión&gt;_&lt;fecha y hora&gt;.bak</code>, en la carpeta de backups de la instancia de SQL Server (<code>&lt;versión&gt;</code> es la versión que se está instalando). Lo hace siempre que la base ya existe, también al reinstalar la misma versión. Si el backup falla, el instalador se detiene <strong>sin modificar la base</strong>.</li>
   <li>El script actualiza la estructura sin borrar datos ni volver a crear las cuentas de prueba. Al terminar, el instalador verifica que la base tenga al menos un Administrador activo, planes de suscripción y prendas.</li>
 </ol>
+<p>Desde la versión 1.6.2, la primera vez que se abre WardrobeFlow después de instalar o actualizar, la aplicación cifra el email de los clientes y, desde entonces, los backups automáticos (<code>auto_&lt;día&gt;.wfbak</code>). Para eso usa claves propias de este equipo, que guarda en <code class="ruta">C:\ProgramData\WardrobeFlow</code> y que no se pueden copiar a otra computadora. Si la base o un backup se llevan a otro equipo, los emails se ven como «(no disponible)» y los backups automáticos no se pueden restaurar allí: para pasar los datos a otra computadora use un backup manual (con contraseña).</p>
 <p>Si la actualización falla, <strong>no se desinstala nada</strong>: se conservan la instalación y la configuración del servidor, y la base puede haber quedado actualizada a medias. El mensaje indica la ruta del backup para restaurarlo, y el registro queda en <code class="ruta">Documentos\WardrobeFlow_actualizacion_fallida.log</code>. Una vez corregida la causa, vuelva a ejecutar el instalador: continúa la actualización.</p>
 
 <!-- ============================================================ -->
@@ -343,6 +344,7 @@
       <td>
         <ul>
           <li>La base de datos, si eligió <span class="boton">No</span>.</li>
+          <li>Las claves del equipo (<code class="ruta">C:\ProgramData\WardrobeFlow</code>). No las borre si conserva la base o los backups automáticos: sin ellas, los emails de los clientes y esos backups ya no se pueden leer.</li>
           <li>Los backups de la carpeta <code>Backups</code> (si contiene archivos, la carpeta queda).</li>
           <li>Los backups previos a las actualizaciones (en la carpeta de backups de SQL Server).</li>
           <li>Los registros guardados en Documentos y los archivos de <span class="ruta">Documentos\WardrobeFlow\CredencialesGeneradas</span>.</li>

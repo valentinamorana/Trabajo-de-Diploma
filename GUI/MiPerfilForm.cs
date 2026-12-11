@@ -5,13 +5,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// "Mi Perfil": preferencias del usuario en sesión (RF-22/23 + personalización de UI).
-    /// El usuario ve sus datos y configura: idioma, tipografía, tamaño de letra, tema
-    /// (claro/oscuro), formato de fecha y notificaciones. Todo se guarda en la BD
-    /// (Usuario.IdIdioma + tabla Preferencia) y se aplica al instante (idioma por Observer;
-    /// fuente/tema re-aplicados a los formularios abiertos).
-    /// </summary>
     public partial class MiPerfilForm : FormBase, IIdiomaObserver
     {
         private readonly BE.Usuario  _usuario;
@@ -31,9 +24,6 @@ namespace GUI
             PoblarOpciones();
         }
 
-        // Opción de combo con VALOR guardado fijo (el que entiende BE.Preferencia: "Chico",
-        // "Normal", "Grande", "Claro", "Oscuro") y TEXTO traducido. Antes el combo mostraba y
-        // guardaba el texto en español, así que no se podía traducir sin romper lo guardado.
         private sealed class Opcion
         {
             public string Valor { get; }
@@ -42,8 +32,6 @@ namespace GUI
             public override string ToString() => Texto;
         }
 
-        // (Re)carga los combos de tamaño y tema con el texto del idioma activo, conservando
-        // la opción elegida.
         private void PoblarOpciones()
         {
             string tamSel  = ValorSeleccionado(cmbTamano);
@@ -65,8 +53,6 @@ namespace GUI
         private static string ValorSeleccionado(ComboBox cmb) =>
             (cmb.SelectedItem as Opcion)?.Valor ?? cmb.SelectedItem?.ToString();
 
-        // Selecciona por valor guardado (sin distinguir mayúsculas). Un valor desconocido
-        // (guardado por una versión anterior) se agrega tal cual para no perderlo.
         private static void SeleccionarValor(ComboBox cmb, string valor, string fallback)
         {
             string v = string.IsNullOrEmpty(valor) ? fallback : valor;
@@ -84,7 +70,6 @@ namespace GUI
             try { PreferenciasUI.Aplicar(this); } catch { }
         }
 
-        // Combo de idioma: cargado EN VIVO desde la tabla Idioma (un idioma nuevo aparece solo).
         private void CargarIdiomas()
         {
             System.Collections.Generic.IList<Idioma> idiomas;
@@ -100,7 +85,6 @@ namespace GUI
                 if (string.Equals(idiomas[i].Id, actual, StringComparison.OrdinalIgnoreCase)) { cmbIdioma.SelectedIndex = i; break; }
         }
 
-        // Preselecciona los combos de preferencias con lo guardado en BD.
         private void CargarPreferencias()
         {
             SeleccionarOAgregar(cmbFuente, _pref.FuenteFamilia, "Segoe UI");
@@ -124,7 +108,6 @@ namespace GUI
         {
             try
             {
-                // 1) Preferencias de UI → BD (tabla Preferencia).
                 var pref = new BE.Preferencia
                 {
                     IdUsuario      = _usuario.Id,
@@ -138,7 +121,6 @@ namespace GUI
                 _pref = pref;
                 PreferenciasUI.Set(pref);
 
-                // 2) Idioma → Usuario.IdIdioma + aplicar por Observer.
                 var idioma = cmbIdioma.SelectedItem as Idioma;
                 if (idioma != null)
                 {
@@ -148,7 +130,6 @@ namespace GUI
                     catch { GestorIdioma.CambiarIdioma(idioma); }
                 }
 
-                // 3) Aplicar fuente/tema en vivo a todos los formularios abiertos.
                 PreferenciasUI.ReaplicarTodo();
 
                 lblEstado.ForeColor = Tema.Exito;
@@ -183,8 +164,6 @@ namespace GUI
 
         private void BtnDefault_Click(object sender, EventArgs e) => RestaurarDefault();
 
-        // Restaura las preferencias de UI a los valores por defecto y las guarda/aplica.
-        // (El idioma no se toca: es una preferencia aparte.)
         private void RestaurarDefault()
         {
             SeleccionarOAgregar(cmbFuente, "Segoe UI",   "Segoe UI");

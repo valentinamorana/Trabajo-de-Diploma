@@ -7,43 +7,17 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Módulo de Gestión de Prendas.
-    ///
-    /// Permite a Depósito administrar el catálogo de prendas:
-    ///   Ver todas las prendas con estado, cliente actual y datos descriptivos
-    ///   Filtrar por estado (Todos / Disponible / EnUso / EnLimpieza / Baja)
-    ///   Filtrar por texto libre (nombre, categoría, color)
-    ///   Agregar nueva prenda al catálogo
-    ///   Editar datos descriptivos de una prenda
-    ///   Cambiar estado (Disponible ↔ EnLimpieza, → Baja)
-    ///   Ver detalle del cliente que tiene la prenda en uso
-    ///
-    /// El OperadorLogístico también accede (mnuPrendas) pero sin panel de acciones
-    /// de stock (mnuStock). Los botones de cambio de estado están disponibles solo
-    /// si el usuario tiene el permiso mnuStock.
-    ///
-    /// Accesible desde Menú → Inventario → Prendas.
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarOk() y MostrarError() → heredados, no se redeclaran
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    /// </summary>
     public partial class Prendas : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
 
         private readonly BLL.Interfaces.IPrendaService prendaBLL = new BLL.Prenda();
 
-        // Lista de Espera (mejora opcional, no requerida por la cátedra: ver README).
         private readonly BLL.Interfaces.IListaEsperaService listaEsperaBLL = new BLL.ListaEspera();
         private readonly BLL.Interfaces.IClienteService clienteBLL = new BLL.Cliente();
 
-        // Determina si el usuario puede cambiar estados (Depósito)
         private readonly bool _tieneStock;
 
-        // Idioma activo: sincronizado en Traducir() para usar en EstadoLabel y ColorearFilas
         private Idioma _idioma = GestorIdioma.IdiomaActual;
 
         private List<BE.Prenda> _prendas = new List<BE.Prenda>();
@@ -51,21 +25,23 @@ namespace GUI
         public Prendas()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvPrendas);
+            dgvPrendas.CellFormatting += DgvPrendas_CellFormatting;
 
-            // Verificar si el usuario activo tiene permiso de stock
             var bllUsuario = new BLL.Usuario();
             var usuario    = bllUsuario.ObtenerUsuarioActivo();
             _tieneStock = usuario?.Permisos?.Exists(p => p.NombreMenu == "mnuStock") == true;
 
-            // Ocultar botones de acción si el usuario no tiene permiso de stock
             btnNueva.Visible        = _tieneStock;
             btnEditar.Visible       = _tieneStock;
             btnCambiarEstado.Visible = _tieneStock;
+            btnControlCambios.Visible = _tieneStock;
         }
 
-        // ── Observer de idioma ────────────────────────────────────────────────
+        public override (string Clave, string TextoEs)? PistaPropia => _tieneStock
+            ? ((string, string)?)null
+            : ("ux.hint.Prendas.consulta",
+               "Consulte el catálogo: filtre las prendas y elija una para ver su historial con Mantenimiento.");
 
         protected override void OnLoad(EventArgs e)
         {
@@ -75,8 +51,8 @@ namespace GUI
 
         public void UpdateLanguage(Idioma idioma)
         {
-            Traducir(idioma);    // actualiza _idioma, combo de estados y headers
-            AplicarFiltro();     // reconstruye filas con EstadoLabel() en el nuevo idioma
+            Traducir(idioma);
+            AplicarFiltro();
         }
 
         private void Traducir(Idioma idioma)
@@ -91,13 +67,13 @@ namespace GUI
             Aplicar(btnEditar,         t);
             Aplicar(btnCambiarEstado,  t);
             Aplicar(btnMantenimiento,  t);
+            Aplicar(btnControlCambios, t);
             Aplicar(btnAnotarEspera,   t);
             Aplicar(lblDetalleTitulo,  t);
             RellenarComboEstado();
             TraducirHeadersGrilla();
         }
 
-        /// <summary>Rellena el combo de estado con las opciones traducidas al idioma activo.</summary>
         private void RellenarComboEstado()
         {
             int prevIdx = cmbEstadoFiltro.SelectedIndex < 0 ? 0 : cmbEstadoFiltro.SelectedIndex;
@@ -112,7 +88,6 @@ namespace GUI
             cmbEstadoFiltro.SelectedIndexChanged += CmbEstadoFiltro_SelectedIndexChanged;
         }
 
-        /// <summary>Traduce los HeaderText de la grilla de prendas según el idioma activo.</summary>
         private void TraducirHeadersGrilla()
         {
             var t = Traductor.ObtenerTraducciones(_idioma);
@@ -137,8 +112,6 @@ namespace GUI
             if (c?.Tag != null && t.ContainsKey(c.Tag.ToString()))
                 c.Text = t[c.Tag.ToString()].Texto;
         }
-
-        // ── Eventos del Designer ──────────────────────────────────────────────
 
         private void Prendas_Load(object sender, EventArgs e)
         {
@@ -165,8 +138,6 @@ namespace GUI
             if (_tieneStock) BtnEditar_Click(sender, e);
         }
 
-        // ── Carga y filtrado ──────────────────────────────────────────────────
-
         private void CargarPrendas()
         {
             try
@@ -184,18 +155,16 @@ namespace GUI
         private void AplicarFiltro()
         {
             string texto = txtFiltro.Text.Trim().ToLower();
-            int    idx   = cmbEstadoFiltro.SelectedIndex;  // 0=Todos 1=Disp 2=EnUso 3=Limpieza 4=Baja
+            int    idx   = cmbEstadoFiltro.SelectedIndex;
 
             var lista = _prendas.FindAll(p =>
             {
-                // Filtro estado
                 bool pasaEstado = idx == 0
                     || (idx == 1 && p.Estado == BE.EstadoPrenda.Disponible)
                     || (idx == 2 && p.Estado == BE.EstadoPrenda.EnUso)
                     || (idx == 3 && p.Estado == BE.EstadoPrenda.EnLimpieza)
                     || (idx == 4 && p.Estado == BE.EstadoPrenda.Baja);
 
-                // Filtro texto
                 bool pasaTexto = string.IsNullOrEmpty(texto)
                     || p.Nombre.ToLower().Contains(texto)
                     || (p.Categoria ?? "").ToLower().Contains(texto)
@@ -214,7 +183,6 @@ namespace GUI
             tabla.Columns.Add("Estado",    typeof(string));
             tabla.Columns.Add("Cliente",   typeof(string));
             tabla.Columns.Add("Alta",      typeof(string));
-            // Columna interna para colorear sin depender del texto visible
             tabla.Columns.Add("_EstadoKey", typeof(int));
 
             foreach (var p in lista)
@@ -233,7 +201,6 @@ namespace GUI
 
             dgvPrendas.DataSource = tabla;
 
-            // Ocultar columna interna y colorear filas según estado
             if (dgvPrendas.Columns.Contains("_EstadoKey"))
                 dgvPrendas.Columns["_EstadoKey"].Visible = false;
 
@@ -250,20 +217,37 @@ namespace GUI
             btnAnotarEspera.Visible = false;
         }
 
-        private void ColorearFilas()
+        private void ColorearFilas() => dgvPrendas.Invalidate();
+
+        private static Color ColorDeEstado(int key) => key switch
         {
-            if (dgvPrendas.DataSource == null) return;
-            if (!dgvPrendas.Columns.Contains("_EstadoKey")) return;
-            foreach (DataGridViewRow row in dgvPrendas.Rows)
+            (int)BE.EstadoPrenda.EnUso       => Tema.Info,
+            (int)BE.EstadoPrenda.EnLimpieza  => Tema.Alerta,
+            (int)BE.EstadoPrenda.Baja        => Tema.Error,
+            _                                => Color.Black
+        };
+
+        private void DgvPrendas_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || !dgvPrendas.Columns.Contains("_EstadoKey")) return;
+            object v = dgvPrendas.Rows[e.RowIndex].Cells["_EstadoKey"].Value;
+            if (v != null && int.TryParse(v.ToString(), out int key))
+                e.CellStyle.ForeColor = ColorDeEstado(key);
+        }
+
+        private void BtnControlCambios_Click(object sender, EventArgs e)
+        {
+            var prenda = ObtenerPrendaSeleccionada();
+            if (prenda == null || !_tieneStock) return;
+            using (var frm = new PrendaControlCambiosForm(prenda))
             {
-                if (!int.TryParse(row.Cells["_EstadoKey"].Value?.ToString(), out int key)) continue;
-                row.DefaultCellStyle.ForeColor = key switch
+                frm.ShowDialog(this);
+                if (frm.HuboReactivacion)
                 {
-                    (int)BE.EstadoPrenda.EnUso       => Tema.Info,
-                    (int)BE.EstadoPrenda.EnLimpieza  => Tema.Alerta,
-                    (int)BE.EstadoPrenda.Baja        => Tema.Error,
-                    _                                => Color.Black
-                };
+                    CargarPrendas();
+                    MostrarOk(Tr("msg.prendac.reactivada.grilla", "Versión reactivada: la prenda «{0}» volvió a los datos de esa versión.",
+                        new object[] { frm.NombreActual }));
+                }
             }
         }
 
@@ -276,8 +260,8 @@ namespace GUI
                 btnCambiarEstado.Enabled = hay;
             }
             btnMantenimiento.Enabled = hay;
+            btnControlCambios.Enabled = hay && _tieneStock;
 
-            // Mostrar panel detalle si la prenda está en uso
             panelDetalle.Visible = false;
             btnAnotarEspera.Visible = false;
             if (!hay) return;
@@ -291,19 +275,15 @@ namespace GUI
                     $"{prenda.NombreCliente}   |   " +
                     $"Prenda: {prenda.Nombre}, {prenda.Talle}, {prenda.Color}";
                 panelDetalle.Visible = true;
-                // Lista de Espera (mejora opcional): solo tiene sentido anotarse mientras
-                // la prenda está EnUso: ver README.
                 btnAnotarEspera.Visible = _tieneStock && prenda.PuedeAnotarseEnEspera();
             }
         }
-
-        // ── Eventos de botones ────────────────────────────────────────────────
 
         private void BtnNueva_Click(object sender, EventArgs e)
         {
             using (var form = new PrendaForm())
             {
-                form.Guardar = p => prendaBLL.Alta(this.Text, p);   // si falla, el formulario sigue abierto
+                form.Guardar = p => prendaBLL.Alta(this.Text, p);
                 if (form.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
@@ -341,15 +321,12 @@ namespace GUI
             var prenda = ObtenerPrendaSeleccionada();
             if (prenda == null) return;
 
-            // Qué transiciones se ofrecen lo decide la BLL (BLL.Prenda.ObtenerTransicionesManuales,
-            // que ya excluye las de los flujos dedicados de PN04); acá solo se les pone el texto.
             var opciones = new List<(string texto, BE.EstadoPrenda estado)>();
             foreach (var destino in prendaBLL.ObtenerTransicionesManuales(prenda))
                 opciones.Add((TextoOpcionEstado(destino), destino));
 
             if (opciones.Count == 0)
             {
-                // PN04: una prenda devuelta En Limpieza sale solo por la Inspección de Devolución.
                 if (prenda.Estado == BE.EstadoPrenda.EnUso)
                     MostrarError(Tr("err.prenda.enuso", "No se puede cambiar el estado: la prenda está en uso por un cliente."));
                 else if (prenda.Estado == BE.EstadoPrenda.EnLimpieza)
@@ -360,7 +337,6 @@ namespace GUI
                 return;
             }
 
-            // Mostrar diálogo de selección de nuevo estado
             string estadoTraducido = EstadoLabel(prenda.Estado);
             using (var dlg = new CambioEstadoDialog(prenda, opciones, estadoTraducido))
             {
@@ -377,8 +353,6 @@ namespace GUI
             }
         }
 
-        // Lista de Espera (mejora opcional, no requerida por la cátedra: ver README):
-        // anota a un cliente para que se lo notifique cuando esta prenda EnUso se libere.
         private void BtnAnotarEspera_Click(object sender, EventArgs e)
         {
             var prenda = ObtenerPrendaSeleccionada();
@@ -398,8 +372,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // Diálogo simple de selección de cliente (combo), reutilizable: mismo criterio
-        // que GUI.CobroSuscripcionForm.ClienteItem pero como modal standalone.
         private BE.Cliente SeleccionarClienteDialog(string titulo, string prompt)
         {
             List<BE.Cliente> clientes;
@@ -423,8 +395,6 @@ namespace GUI
                 form.ShowDialog(this);
         }
 
-        // ── Helpers ───────────────────────────────────────────────────────────
-
         private BE.Prenda ObtenerPrendaSeleccionada()
         {
             if (dgvPrendas.SelectedRows.Count == 0) return null;
@@ -444,7 +414,6 @@ namespace GUI
             }
         }
 
-        // Texto de la opción del diálogo de cambio de estado según el estado destino.
         private string TextoOpcionEstado(BE.EstadoPrenda destino)
         {
             switch (destino)
@@ -455,6 +424,5 @@ namespace GUI
                 default:                         return EstadoLabel(destino);
             }
         }
-
     }
 }

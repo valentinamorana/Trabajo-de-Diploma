@@ -4,35 +4,14 @@ using BE.Memento;
 
 namespace BLL
 {
-    /// <summary>
-    /// Patrón MEMENTO: rol "Caretaker" (Cuidador).
-    ///
-    /// Administra el historial de Mementos de los usuarios: los guarda y los
-    /// recupera, pero NO interpreta su estado interno (trabaja contra la abstracción
-    /// <see cref="IMemento"/>, de la que solo lee metadatos). La persistencia se
-    /// delega al DAL (tabla HistorialUsuario).
-    ///
-    /// Es REUTILIZABLE: cualquier IMemento puede almacenarse aquí; el detalle de
-    /// cómo se serializa cada tipo concreto vive en el DAL correspondiente.
-    /// </summary>
-    // Interno: el Caretaker solo lo usa BLL.VersionUsuario (la fachada valida los permisos);
-    // no debe poder invocarse una escritura del historial desde fuera de la BLL.
     internal class CuidadorHistorial
     {
         private readonly DAL.VersionUsuario _dalVersion = new DAL.VersionUsuario();
 
-        /// <summary>
-        /// Guarda un Memento en el historial del usuario.
-        /// FAIL-SAFE: si no se puede persistir, lanza AppException para abortar la
-        /// operación en curso (no debe ejecutarse un cambio destructivo sin respaldo).
-        /// </summary>
         public void Guardar(int idUsuario, IMemento memento)
         {
             try
             {
-                // El Caretaker conoce el tipo concreto (lo necesita para setear IdUsuario y
-                // pasarlo a un DAL fuertemente tipado), pero no lee ni interpreta los campos
-                // *Snapshot: esos son responsabilidad exclusiva del Originator (BE.Usuario).
                 var snapshot = (BE.VersionUsuario)memento;
                 snapshot.IdUsuario = idUsuario;
                 _dalVersion.Insertar(snapshot);
@@ -48,7 +27,6 @@ namespace BLL
             }
         }
 
-        /// <summary>Recupera un Memento puntual por su identificador de persistencia.</summary>
         public IMemento Obtener(int idVersion)
         {
             return _dalVersion.ObtenerPorId(idVersion);

@@ -2,13 +2,8 @@ using System.Collections.Generic;
 
 namespace BLL.Interfaces
 {
-    /// <summary>
-    /// PN02: Comercialización de la suscripción. Un método por actividad del diagrama de
-    /// actividad (ver el encabezado de <see cref="BLL.Contratacion"/>).
-    /// </summary>
     public interface IContratacionService
     {
-        // ── Vendedor ──
         List<BE.Cliente> IdentificarCliente(string identificacion);
         List<BE.PlanSuscripcion> PresentarPlanes();
         int AsentarDesistimiento(string modulo, int idCliente, int? idPlan, BE.Builders.ModalidadCobro? modalidad, string motivo);
@@ -16,7 +11,6 @@ namespace BLL.Interfaces
         int RegistrarContratacion(string modulo, int idCliente, int idPlan, BE.Builders.ModalidadCobro modalidad);
         BE.LiquidacionContratacion EstimarImporte(int idCliente, int idPlan, BE.Builders.ModalidadCobro modalidad);
 
-        // ── Caja ──
         List<BE.Contratacion> ObtenerPendientesDePago();
         List<BE.Contratacion> ObtenerResueltas();
         BE.Contratacion ObtenerPorId(int idContratacion);

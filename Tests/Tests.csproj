@@ -50,6 +50,9 @@
   <ItemGroup>
     <Compile Include="BackupTests.cs" />
     <Compile Include="BackupAutomaticoTests.cs" />
+    <Compile Include="BackupAutomaticoCifradoTests.cs" />
+    <Compile Include="CifradorCamposTests.cs" />
+    <Compile Include="PrendaControlCambiosTests.cs" />
     <Compile Include="IntegridadRelecturaTests.cs" />
     <Compile Include="BackupCifradoTests.cs" />
     <Compile Include="SeguridadSesionBitacoraTests.cs" />
@@ -106,6 +109,8 @@
     <Compile Include="SerializacionJsonTests.cs" />
     <Compile Include="SerializacionTests.cs" />
     <Compile Include="SerializacionVersionesTests.cs" />
+    <Compile Include="ClienteSerializacionTests.cs" />
+    <Compile Include="CorreccionesRecorridoTests.cs" />
     <Compile Include="SerializadorCsvTests.cs" />
     <Compile Include="PanelAlertasTests.cs" />
     <Compile Include="MenuVisibilidadTests.cs" />

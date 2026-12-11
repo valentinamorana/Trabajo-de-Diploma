@@ -5,25 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Acceso a datos para la tabla [PedidoHistorial].
-    /// Responsabilidades:
-    ///   - Asentar los campos de un evento DENTRO de la transacción que hace el cambio
-    ///     (DAL.Pedido llama a RegistrarCambiosEnTx antes de confirmar).
-    ///   - Consultar el historial de un pedido con filtros opcionales.
-    ///   - Informar la última operación de un pedido (restauración desde el historial).
-    /// </summary>
     public class PedidoHistorial : BaseDAL, Interfaces.IPedidoHistorialDAL
     {
-        // ── Escritura ─────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Asienta los campos de UN evento sobre una transacción ya abierta (la del cambio del
-        /// pedido): si el cambio se revierte, el historial también, y viceversa. El IdOperacion se
-        /// calcula acá, con UPDLOCK + HOLDLOCK sobre las filas del pedido, así dos eventos
-        /// simultáneos no reciben el mismo número (lo respalda UQ_PedidoHistorial_Operacion).
-        /// Completa IdPedido e IdOperacion de cada registro; devuelve el IdOperacion (0 sin cambios).
-        /// </summary>
         internal static int RegistrarCambiosEnTx(SqlConnection conn, SqlTransaction tx, int idPedido,
                                                  IList<BE.PedidoHistorial> cambios)
         {
@@ -64,11 +47,6 @@ namespace DAL
             return idOperacion;
         }
 
-        /// <summary>
-        /// IdOperacion de la última operación registrada del pedido (0 si no tiene historial).
-        /// Lectura informativa (mensajes de la restauración): la verificación que cuenta la repite
-        /// DAL.Pedido.RestaurarOperacionAtomica dentro de su transacción.
-        /// </summary>
         public int ObtenerUltimaIdOperacion(int idPedido)
         {
             try
@@ -86,12 +64,6 @@ namespace DAL
             }
         }
 
-        // ── Consulta ──────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Devuelve el historial de cambios de un pedido, con filtros opcionales.
-        /// Ordenado por Fecha DESC, IdHistorial DESC (más reciente primero).
-        /// </summary>
         public DataTable ObtenerPorPedido(int idPedido, string accion = null,
                                           DateTime? desde = null, DateTime? hasta = null)
         {
@@ -134,10 +106,6 @@ namespace DAL
             }
         }
 
-        /// <summary>
-        /// Devuelve todos los registros de una misma operación (mismo IdOperacion + IdPedido).
-        /// Se usa para restaurar de forma atómica todos los campos del evento.
-        /// </summary>
         public List<BE.PedidoHistorial> ObtenerPorOperacion(int idPedido, int idOperacion)
         {
             var lista = new List<BE.PedidoHistorial>();
@@ -163,12 +131,6 @@ namespace DAL
             }
             return lista;
         }
-
-        // La restauración de los campos del Pedido se realiza de forma ATÓMICA en
-        // DAL.Pedido.RestaurarOperacionAtomica (campos + reconciliación de prendas en una
-        // única transacción). Esta clase solo registra y consulta el historial.
-
-        // ── Helper ────────────────────────────────────────────────────────────
 
         private BE.PedidoHistorial Mapear(DataRow row)
         {

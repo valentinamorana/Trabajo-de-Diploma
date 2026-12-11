@@ -7,13 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI.Exportacion
 {
-    /// <summary>
-    /// Patrón FACTORY METHOD: rol "ConcreteProduct".
-    ///
-    /// Exporta un reporte a un archivo de texto plano (.txt) mediante un diálogo
-    /// "Guardar como". Si el reporte es de texto usa su cuerpo tal cual; si es
-    /// tabular lo serializa con encabezados y filas separadas por tabulaciones.
-    /// </summary>
     public class ExportadorTxt : Exportador
     {
         public ExportadorTxt(string origen)
@@ -46,7 +39,6 @@ namespace GUI.Exportacion
                 }
                 catch (IOException)
                 {
-                    // Caso más común: el archivo está abierto en otro programa.
                     MessageBox.Show(
                         T("err.exportar.archivoenuso", "No se pudo guardar el archivo: puede estar abierto en otro programa (por ejemplo, Excel). Ciérrelo e intente de nuevo."),
                         T("err.exportar.titulo", "Error al exportar"),

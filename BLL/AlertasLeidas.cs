@@ -5,19 +5,6 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Alertas leídas por usuario (1.6.1). Las alertas del Centro de Alertas no se guardan: BLL.PanelAlertas
-    /// las recalcula cada vez a partir del estado del sistema. Por eso «marcar como leída» guarda, por
-    /// usuario, la FIRMA de la situación que vio (clave de la alerta + cantidad + parámetros) en
-    /// ParametroSistema, con la clave «Alerta.Leida.&lt;IdUsuario&gt;.&lt;clave de la alerta&gt;».
-    ///   · Mientras la situación no cambie, la alerta queda leída: no cuenta en el aviso «Alertas (N)» del
-    ///     menú y no se lista (salvo que se pidan las leídas).
-    ///   · Si cambia (otra cantidad, otro valor), la firma ya no coincide y vuelve a notificarse.
-    ///   · Si la alerta desaparece, su marca se borra: si la situación vuelve más adelante, se notifica de
-    ///     nuevo aunque tenga la misma cantidad.
-    /// Es una preferencia de lectura de cada usuario (no un dato del negocio): no lleva dígitos verificadores,
-    /// igual que el «No mostrar hoy» de los avisos comerciales. Sin tabla nueva.
-    /// </summary>
     public class AlertasLeidas
     {
         public const string Prefijo = "Alerta.Leida.";
@@ -33,26 +20,19 @@ namespace BLL
 
         private static string PrefijoDe(int idUsuario) => Prefijo + idUsuario.ToString(CultureInfo.InvariantCulture) + ".";
 
-        /// <summary>Firma de la situación de una alerta (puro): cambia si cambia la cantidad o un parámetro.</summary>
         public static string Firma(BE.Alerta alerta)
         {
             if (alerta == null) return string.Empty;
             var partes = (alerta.Parametros ?? new object[0])
                 .Select(p => Convert.ToString(p, CultureInfo.InvariantCulture) ?? string.Empty);
             string firma = alerta.Cantidad.ToString(CultureInfo.InvariantCulture) + "|" + string.Join(";", partes);
-            return firma.Length <= 400 ? firma : firma.Substring(0, 400);   // ParametroSistema.Valor es NVARCHAR(400)
+            return firma.Length <= 400 ? firma : firma.Substring(0, 400);
         }
 
-        /// <summary>¿La alerta está leída con esta misma situación? (puro).</summary>
         public static bool EstaLeida(BE.Alerta alerta, IDictionary<string, string> marcas) =>
             alerta != null && !string.IsNullOrEmpty(alerta.ClaveI18n) && marcas != null
             && marcas.TryGetValue(alerta.ClaveI18n, out var firma) && firma == Firma(alerta);
 
-        /// <summary>
-        /// Marca en cada alerta si el usuario ya la leyó (BE.Alerta.Leida) y borra las marcas de las alertas
-        /// que ya no están. Si no se pueden leer las marcas, todas quedan como no leídas (nunca se esconde una
-        /// alerta por un error).
-        /// </summary>
         public List<BE.Alerta> Aplicar(int idUsuario, IEnumerable<BE.Alerta> alertas)
         {
             var lista = (alertas ?? Enumerable.Empty<BE.Alerta>()).Where(a => a != null).ToList();
@@ -78,7 +58,6 @@ namespace BLL
             return lista;
         }
 
-        /// <summary>Marca como leídas (con su situación actual) las alertas dadas.</summary>
         public void MarcarLeidas(int idUsuario, IEnumerable<BE.Alerta> alertas)
         {
             var valores = (alertas ?? Enumerable.Empty<BE.Alerta>())
@@ -90,7 +69,6 @@ namespace BLL
             foreach (var a in alertas.Where(a => a != null && valores.ContainsKey(a.ClaveI18n ?? ""))) a.Leida = true;
         }
 
-        /// <summary>Vuelve a marcar como no leída una alerta.</summary>
         public void MarcarNoLeida(int idUsuario, BE.Alerta alerta)
         {
             if (alerta == null || string.IsNullOrEmpty(alerta.ClaveI18n)) return;

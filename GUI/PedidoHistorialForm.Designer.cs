@@ -34,7 +34,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgv)).BeginInit();
             this.SuspendLayout();
 
-            // ── lblPedidoInfo: el texto final ("Pedido #N") se completa en el constructor ─
             this.lblPedidoInfo.AutoSize  = true;
             this.lblPedidoInfo.Font      = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblPedidoInfo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -42,7 +41,6 @@ namespace GUI
             this.lblPedidoInfo.Name      = "lblPedidoInfo";
             this.lblPedidoInfo.TabIndex  = 0;
 
-            // ── lblMensaje ─────────────────────────────────────────────────────
             this.lblMensaje.AutoSize  = false;
             this.lblMensaje.Font      = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.ForeColor = System.Drawing.Color.DimGray;
@@ -51,7 +49,6 @@ namespace GUI
             this.lblMensaje.Size      = new System.Drawing.Size(820, 20);
             this.lblMensaje.TabIndex  = 1;
 
-            // ── grpFiltros ─────────────────────────────────────────────────────
             this.grpFiltros.Controls.Add(this.chkDesde);
             this.grpFiltros.Controls.Add(this.lblDesde);
             this.grpFiltros.Controls.Add(this.dtpDesde);
@@ -70,7 +67,6 @@ namespace GUI
             this.grpFiltros.Tag      = "lbl.hist.filtros";
             this.grpFiltros.Text     = "Filtros";
 
-            // ── chkDesde ───────────────────────────────────────────────────────
             this.chkDesde.Checked  = false;
             this.chkDesde.Location = new System.Drawing.Point(8, 30);
             this.chkDesde.Name     = "chkDesde";
@@ -78,7 +74,6 @@ namespace GUI
             this.chkDesde.TabIndex = 0;
             this.chkDesde.CheckedChanged += new System.EventHandler(this.ChkDesde_CheckedChanged);
 
-            // ── lblDesde ───────────────────────────────────────────────────────
             this.lblDesde.AutoSize = true;
             this.lblDesde.Location = new System.Drawing.Point(28, 32);
             this.lblDesde.Name     = "lblDesde";
@@ -86,7 +81,6 @@ namespace GUI
             this.lblDesde.Tag      = "lbl.hist.desde";
             this.lblDesde.Text     = "Desde:";
 
-            // ── dtpDesde: Value se fija en el constructor (DateTime.Today.AddMonths(-1)) ─
             this.dtpDesde.Enabled  = false;
             this.dtpDesde.Format   = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpDesde.Location = new System.Drawing.Point(80, 28);
@@ -94,7 +88,6 @@ namespace GUI
             this.dtpDesde.Size     = new System.Drawing.Size(105, 22);
             this.dtpDesde.TabIndex = 2;
 
-            // ── chkHasta ───────────────────────────────────────────────────────
             this.chkHasta.Checked  = false;
             this.chkHasta.Location = new System.Drawing.Point(200, 30);
             this.chkHasta.Name     = "chkHasta";
@@ -102,7 +95,6 @@ namespace GUI
             this.chkHasta.TabIndex = 3;
             this.chkHasta.CheckedChanged += new System.EventHandler(this.ChkHasta_CheckedChanged);
 
-            // ── lblHasta ───────────────────────────────────────────────────────
             this.lblHasta.AutoSize = true;
             this.lblHasta.Location = new System.Drawing.Point(220, 32);
             this.lblHasta.Name     = "lblHasta";
@@ -110,7 +102,6 @@ namespace GUI
             this.lblHasta.Tag      = "lbl.hist.hasta";
             this.lblHasta.Text     = "Hasta:";
 
-            // ── dtpHasta: Value se fija en el constructor (DateTime.Today) ─────
             this.dtpHasta.Enabled  = false;
             this.dtpHasta.Format   = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpHasta.Location = new System.Drawing.Point(272, 28);
@@ -118,7 +109,6 @@ namespace GUI
             this.dtpHasta.Size     = new System.Drawing.Size(105, 22);
             this.dtpHasta.TabIndex = 5;
 
-            // ── lblAccion ──────────────────────────────────────────────────────
             this.lblAccion.AutoSize = true;
             this.lblAccion.Location = new System.Drawing.Point(394, 32);
             this.lblAccion.Name     = "lblAccion";
@@ -126,7 +116,6 @@ namespace GUI
             this.lblAccion.Tag      = "lbl.hist.accion";
             this.lblAccion.Text     = "Acción:";
 
-            // ── cmbAccion ──────────────────────────────────────────────────────
             this.cmbAccion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbAccion.Font          = new System.Drawing.Font("Segoe UI", 8.5F);
             this.cmbAccion.Location      = new System.Drawing.Point(446, 28);
@@ -134,7 +123,6 @@ namespace GUI
             this.cmbAccion.Size          = new System.Drawing.Size(148, 22);
             this.cmbAccion.TabIndex      = 7;
 
-            // ── btnBuscar ──────────────────────────────────────────────────────
             this.btnBuscar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnBuscar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnBuscar.FlatAppearance.BorderSize = 0;
@@ -150,7 +138,6 @@ namespace GUI
             this.btnBuscar.UseVisualStyleBackColor = false;
             this.btnBuscar.Click += new System.EventHandler(this.BtnBuscar_Click);
 
-            // ── dgv ────────────────────────────────────────────────────────────
             this.dgv.AllowUserToAddRows = false;
             this.dgv.Anchor = ((System.Windows.Forms.AnchorStyles)(
                 System.Windows.Forms.AnchorStyles.Top |
@@ -180,7 +167,6 @@ namespace GUI
             this.dgv.DefaultCellStyle.SelectionForeColor     = System.Drawing.Color.Black;
             this.dgv.SelectionChanged += new System.EventHandler(this.Dgv_SelectionChanged);
 
-            // ── btnRestaurar ───────────────────────────────────────────────────
             this.btnRestaurar.Anchor = ((System.Windows.Forms.AnchorStyles)(
                 System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left));
             this.btnRestaurar.BackColor = Tema.RosaPrimario;
@@ -199,7 +185,6 @@ namespace GUI
             this.btnRestaurar.UseVisualStyleBackColor = false;
             this.btnRestaurar.Click += new System.EventHandler(this.BtnRestaurar_Click);
 
-            // ── btnCerrar ──────────────────────────────────────────────────────
             this.btnCerrar.Anchor = ((System.Windows.Forms.AnchorStyles)(
                 System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right));
             this.btnCerrar.BackColor = System.Drawing.Color.FromArgb(210, 210, 210);
@@ -217,7 +202,6 @@ namespace GUI
             this.btnCerrar.UseVisualStyleBackColor = false;
             this.btnCerrar.Click += new System.EventHandler(this.BtnCerrar_Click);
 
-            // ── PedidoHistorialForm ────────────────────────────────────────────
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode       = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor       = System.Drawing.Color.White;

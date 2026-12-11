@@ -5,7 +5,6 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>Acceso a datos de la tabla [ListaEspera] (mejora opcional, no requerida por la cátedra).</summary>
     public class ListaEspera : BaseDAL<BE.ListaEspera>, Interfaces.IListaEsperaDAL
     {
         private const string SELECT_BASE =
@@ -130,8 +129,6 @@ namespace DAL
                 : 0;
         }
 
-        // Claim atómico: solo cambia si la fila sigue en 'estadoEsperado' (si otra sesión ya la
-        // reservó, convirtió o canceló, no se afecta ninguna fila y devuelve false).
         public bool CambiarEstado(int idListaEspera, BE.EstadoListaEspera nuevoEstado,
                                    DateTime? fechaLimiteReserva, string actor, BE.EstadoListaEspera estadoEsperado)
         {
@@ -142,7 +139,6 @@ namespace DAL
                 new SqlParameter("@FechaResolucion",     nuevoEstado == BE.EstadoListaEspera.Reservada ? (object)DBNull.Value : DateTime.Now),
                 new SqlParameter("@Actor",               (object)actor ?? DBNull.Value),
                 new SqlParameter("@IdListaEspera",       idListaEspera),
-                // Pendiente vale 0: Value explícito (el literal 0 elegiría el constructor con SqlDbType).
                 new SqlParameter("@Esperado",            SqlDbType.Int) { Value = (int)estadoEsperado }
             };
             return acceso.Escribir(

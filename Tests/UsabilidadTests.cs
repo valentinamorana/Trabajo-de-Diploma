@@ -507,16 +507,20 @@ namespace Tests
             var errores = new StringBuilder();
             foreach (var clave in ClavesDelCatalogoDeAyuda(gui))
             {
-                AssertClaveEnLosCuatroIdiomas("ayuda." + clave, errores);
+                // Si el texto cambió después de instalado, el vigente está en una clave nueva
+                // (AyudaEnLinea.ClaveTextoVigente): el fallback tiene que ser ese.
+                var vigente = Regex.Match(fuente, @"\[""" + clave + @"""\]\s*=\s*""(ayuda\.[\w.]+)""");
+                string claveTexto = vigente.Success ? vigente.Groups[1].Value : "ayuda." + clave;
+                AssertClaveEnLosCuatroIdiomas(claveTexto, errores);
                 AssertClaveEnLosCuatroIdiomas("ayuda." + clave + ".titulo", errores);
-                if (!es.ContainsKey("ayuda." + clave)) continue;
-                var lineas = es["ayuda." + clave].Texto.Split('\n');
+                if (!es.ContainsKey(claveTexto)) continue;
+                var lineas = es[claveTexto].Texto.Split('\n');
                 for (int i = 0; i < lineas.Length; i++)
                 {
                     string literal = "\"" + lineas[i].Replace("\\", "\\\\").Replace("\"", "\\\"") +
                                      (i < lineas.Length - 1 ? "\\n\"" : "\")");
                     if (fuente.IndexOf(literal, StringComparison.Ordinal) < 0)
-                        errores.AppendLine("ayuda." + clave + ": el fallback difiere del .tsv en «" + lineas[i] + "»");
+                        errores.AppendLine(claveTexto + ": el fallback difiere del .tsv en «" + lineas[i] + "»");
                 }
             }
             Assert.AreEqual(0, errores.Length, errores.ToString());

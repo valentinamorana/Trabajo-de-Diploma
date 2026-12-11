@@ -15,7 +15,6 @@ namespace Servicios
         private static readonly char[] Simbolos   = "!@#$%&*?".ToCharArray();
         private static readonly char[] Todos;
 
-        // Alfabeto SIN caracteres ambiguos (sin O/0, I/1, etc.) para las claves de emergencia.
         private static readonly char[] CaracteresClave = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".ToCharArray();
 
         static GeneradorCredenciales()
@@ -28,8 +27,6 @@ namespace Servicios
             Todos = lista.ToArray();
         }
 
-        // Genera una contraseña aleatoria de 10 caracteres con al menos
-        // 1 mayúscula, 1 minúscula, 1 número y 1 símbolo.
         public static string GenerarContrasena()
         {
             using (var rng = RandomNumberGenerator.Create())
@@ -42,7 +39,6 @@ namespace Servicios
                 for (int i = 4; i < buf.Length; i++)
                     buf[i] = ElegirAleatorio(rng, Todos);
 
-                // Fisher-Yates shuffle para evitar posiciones predecibles
                 for (int i = buf.Length - 1; i > 0; i--)
                 {
                     int j = ObtenerIndice(rng, i + 1);
@@ -53,8 +49,6 @@ namespace Servicios
             }
         }
 
-        // Exporta las credenciales a un archivo .txt en la carpeta CredencialesGeneradas.
-        // Devuelve la ruta completa del archivo generado.
         public static string ExportarCredenciales(string username, string contrasena)
         {
             string carpeta = ObtenerCarpeta();
@@ -70,8 +64,6 @@ namespace Servicios
             return ruta;
         }
 
-        // Genera una clave de recuperación legible: 3 grupos de 4 (ej: "A7K9-3MQP-XR2T").
-        // Sin caracteres ambiguos para que el admin la transcriba sin errores.
         public static string GenerarClaveRecuperacion()
         {
             using (var rng = RandomNumberGenerator.Create())
@@ -88,9 +80,6 @@ namespace Servicios
             }
         }
 
-        // Exporta el set de claves de emergencia a un .txt en CredencialesGeneradas/.
-        // Devuelve la ruta del archivo generado. Es la copia física del admin (texto plano);
-        // en la BD las claves se guardan hasheadas.
         public static string ExportarClavesRecuperacion(System.Collections.Generic.IList<string> claves)
         {
             string carpeta = ObtenerCarpeta();
@@ -113,20 +102,16 @@ namespace Servicios
             return ruta;
         }
 
-        // Escribe un archivo con secretos en texto plano dejando acceso SOLO al usuario de Windows
-        // actual (se cortan los permisos heredados de la carpeta). Si no se puede restringir el
-        // permiso, el archivo NO se deja escrito: se borra y se lanza el error.
         public static void EscribirPrivado(string ruta, string contenido)
         {
             var yo = System.Security.Principal.WindowsIdentity.GetCurrent().User;
             var seguridad = new System.Security.AccessControl.FileSecurity();
-            seguridad.SetAccessRuleProtection(true, false);   // sin herencia
+            seguridad.SetAccessRuleProtection(true, false);
             seguridad.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
                 yo, System.Security.AccessControl.FileSystemRights.FullControl,
                 System.Security.AccessControl.AccessControlType.Allow));
             seguridad.SetOwner(yo);
 
-            // Se crea vacío con la ACL ya aplicada y recién después se escribe el contenido.
             using (var fs = new FileStream(ruta, FileMode.Create, FileAccess.Write, FileShare.None))
             { }
             try
@@ -136,15 +121,11 @@ namespace Servicios
             }
             catch
             {
-                try { File.Delete(ruta); } catch { /* ya se informa el error original */ }
+                try { File.Delete(ruta); } catch { }
                 throw;
             }
         }
 
-        // Carpeta de salida de credenciales/claves: Documentos\WardrobeFlow\CredencialesGeneradas.
-        // Antes se usaba la carpeta del ejecutable (bin\Debug al correr desde Visual Studio), poco
-        // visible y que se pierde al recompilar/limpiar. Documentos es persistente y fácil de hallar.
-        // Fallback a la carpeta del ejecutable si Documentos no estuviera disponible.
         private static string ObtenerCarpeta()
         {
             string baseDir;
@@ -156,8 +137,6 @@ namespace Servicios
             }
             catch (Exception ex)
             {
-                // Antes era silencioso, inconsistente con el resto de esta capa (Bitacora.cs,
-                // GestorIdioma.cs), que siempre loguea antes de degradar a un fallback.
                 System.Diagnostics.Trace.TraceWarning($"[GeneradorCredenciales] No se pudo resolver MyDocuments: {ex.Message}");
                 baseDir = AppDomain.CurrentDomain.BaseDirectory;
             }

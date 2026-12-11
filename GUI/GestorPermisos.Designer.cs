@@ -70,7 +70,6 @@ namespace GUI
             this.grpAsignar.SuspendLayout();
             this.SuspendLayout();
 
-            // ── panelHeader ────────────────────────────────────────────────────
             this.panelHeader.Controls.Add(this.lblTitulo);
             this.panelHeader.Controls.Add(this.lblSubtitulo);
             this.panelHeader.Dock     = DockStyle.Top;
@@ -98,14 +97,12 @@ namespace GUI
             this.lblSubtitulo.TabIndex  = 1;
             this.lblSubtitulo.Text      = "Gestión de roles (los permisos son un catálogo fijo)";
 
-            // ── tip ────────────────────────────────────────────────────────────
             this.tip.AutoPopDelay = 30000;
             this.tip.InitialDelay = 250;
             this.tip.IsBalloon    = true;
             this.tip.ReshowDelay  = 100;
             this.tip.ShowAlways   = true;
 
-            // ── panelFooter ───────────────────────────────────────────────────
             this.panelFooter.BackColor = PanelClaro;
             this.panelFooter.Controls.Add(this.lblMensaje);
             this.panelFooter.Controls.Add(this.flAcciones);
@@ -167,7 +164,6 @@ namespace GUI
             this.btnActualizar.UseVisualStyleBackColor = false;
             this.btnActualizar.Click += new System.EventHandler(this.BtnActualizar_Click);
 
-            // ── tabs: "Gestión de roles" y "Vista completa" (ex ExploradorCompositeForm) ──
             this.tabs.Controls.Add(this.tabGestion);
             this.tabs.Controls.Add(this.tabVistaCompleta);
             this.tabs.Dock          = DockStyle.Fill;
@@ -194,7 +190,6 @@ namespace GUI
             this.tabGestion.TabIndex = 0;
             this.tabGestion.Text     = "Gestión de roles";
 
-            // ── Pestaña "Vista completa": árbol Composite de solo lectura ─────
             this.tabVistaCompleta.BackColor = Color.White;
             this.tabVistaCompleta.Controls.Add(this.tvVistaCompleta);
             this.tabVistaCompleta.Controls.Add(this.flVista);
@@ -278,7 +273,6 @@ namespace GUI
             this.tvVistaCompleta.ShowPlusMinus = true;
             this.tvVistaCompleta.TabIndex      = 1;
 
-            // ── columna izquierda: estructura ────────────────────────────────
             this.lblEstructura.AutoSize  = true;
             this.lblEstructura.Font      = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.lblEstructura.ForeColor = RosaOscuro;
@@ -297,7 +291,6 @@ namespace GUI
             this.tvEstructura.TabIndex     = 3;
             this.tvEstructura.AfterSelect += new TreeViewEventHandler(this.Tv_AfterSelect);
 
-            // ── columna central: panel de acciones ───────────────────────────
             this.lblDetalle.AutoSize  = false;
             this.lblDetalle.Font      = new Font("Segoe UI", 8.5F, FontStyle.Italic);
             this.lblDetalle.ForeColor = RosaOscuro;
@@ -347,7 +340,6 @@ namespace GUI
             this.txtNombreRol.Size     = new Size(340, 24);
             this.txtNombreRol.TabIndex = 9;
 
-            // ── grpCrear ──────────────────────────────────────────────────────
             this.grpCrear.Controls.Add(this.btnCrearRaiz);
             this.grpCrear.Controls.Add(this.btnCrearSub);
             this.grpCrear.Font      = new Font("Segoe UI", 8.5F, FontStyle.Bold);
@@ -388,7 +380,6 @@ namespace GUI
             this.btnCrearSub.UseVisualStyleBackColor = false;
             this.btnCrearSub.Click += new System.EventHandler(this.BtnCrearSub_Click);
 
-            // ── grpEditar ─────────────────────────────────────────────────────
             this.grpEditar.Controls.Add(this.btnEditarNombre);
             this.grpEditar.Controls.Add(this.btnEliminarRol);
             this.grpEditar.Controls.Add(this.grpAsignar);
@@ -432,7 +423,6 @@ namespace GUI
             this.btnEliminarRol.UseVisualStyleBackColor = false;
             this.btnEliminarRol.Click += new System.EventHandler(this.BtnEliminarRol_Click);
 
-            // ── grpAsignar ────────────────────────────────────────────────────
             this.grpAsignar.Controls.Add(this.lblAsignar);
             this.grpAsignar.Controls.Add(this.cmbAsignables);
             this.grpAsignar.Controls.Add(this.btnAsignar);
@@ -489,7 +479,6 @@ namespace GUI
             this.btnQuitar.UseVisualStyleBackColor = false;
             this.btnQuitar.Click += new System.EventHandler(this.BtnQuitar_Click);
 
-            // ── GestorPermisos ────────────────────────────────────────────────
             this.BackColor = Color.White;
             this.Controls.Add(this.tabs);
             this.Controls.Add(this.panelFooter);

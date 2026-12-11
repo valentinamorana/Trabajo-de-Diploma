@@ -3,10 +3,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Etiqueta traducida y color de cada estado de pedido, compartidos por las pantallas que
-    /// listan pedidos (Pedidos de Venta, Pedidos Realizados, Control de Stock, Nuevo Pedido).
-    /// </summary>
     public static class EstadosPedido
     {
         public static string Etiqueta(BE.EstadoPedido estado)

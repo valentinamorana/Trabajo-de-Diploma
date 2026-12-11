@@ -24,6 +24,7 @@ namespace GUI
             this.btnEditar          = new System.Windows.Forms.Button();
             this.btnCambiarEstado   = new System.Windows.Forms.Button();
             this.btnMantenimiento   = new System.Windows.Forms.Button();
+            this.btnControlCambios  = new System.Windows.Forms.Button();
             this.btnRefrescar       = new System.Windows.Forms.Button();
             this.lblConteo          = new System.Windows.Forms.Label();
             this.panelDetalle       = new System.Windows.Forms.Panel();
@@ -39,7 +40,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvPrendas)).BeginInit();
             this.SuspendLayout();
 
-            // panelTop
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(230, 230, 240);
             this.panelTop.Dock      = System.Windows.Forms.DockStyle.Top;
             this.panelTop.Height    = 56;
@@ -52,12 +52,12 @@ namespace GUI
             this.panelTop.Controls.Add(this.btnEditar);
             this.panelTop.Controls.Add(this.btnCambiarEstado);
             this.panelTop.Controls.Add(this.btnMantenimiento);
+            this.panelTop.Controls.Add(this.btnControlCambios);
             this.panelTop.Controls.Add(this.btnRefrescar);
             this.panelTop.Controls.Add(this.lblConteo);
             this.panelTop.Name      = "panelTop";
             this.panelTop.TabIndex  = 0;
 
-            // lblEstado
             this.lblEstado.Tag       = "lbl.estado";
             this.lblEstado.Text      = "Estado:";
             this.lblEstado.Left      = 8;
@@ -67,7 +67,6 @@ namespace GUI
             this.lblEstado.Name      = "lblEstado";
             this.lblEstado.TabIndex  = 0;
 
-            // cmbEstadoFiltro
             this.cmbEstadoFiltro.Left          = 58;
             this.cmbEstadoFiltro.Top           = 15;
             this.cmbEstadoFiltro.Width         = 130;
@@ -78,7 +77,6 @@ namespace GUI
             this.cmbEstadoFiltro.TabIndex       = 1;
             this.cmbEstadoFiltro.SelectedIndexChanged += new System.EventHandler(this.CmbEstadoFiltro_SelectedIndexChanged);
 
-            // lblBuscar
             this.lblBuscar.Tag       = "lbl.buscar";
             this.lblBuscar.Text      = "Buscar:";
             this.lblBuscar.Left      = 200;
@@ -88,7 +86,6 @@ namespace GUI
             this.lblBuscar.Name      = "lblBuscar";
             this.lblBuscar.TabIndex  = 2;
 
-            // txtFiltro
             this.txtFiltro.Left     = 252;
             this.txtFiltro.Top      = 15;
             this.txtFiltro.Width    = 200;
@@ -96,7 +93,6 @@ namespace GUI
             this.txtFiltro.TabIndex = 3;
             this.txtFiltro.TextChanged += new System.EventHandler(this.TxtFiltro_TextChanged);
 
-            // btnNueva
             this.btnNueva.Tag       = "btn.nuevaprenda";
             this.btnNueva.Text      = "+ Nueva Prenda";
             this.btnNueva.Left      = 470;
@@ -111,7 +107,6 @@ namespace GUI
             this.btnNueva.TabIndex  = 4;
             this.btnNueva.Click    += new System.EventHandler(this.BtnNueva_Click);
 
-            // btnEditar
             this.btnEditar.Tag       = "btn.editar";
             this.btnEditar.Text      = "Editar";
             this.btnEditar.Left      = 610;
@@ -124,7 +119,6 @@ namespace GUI
             this.btnEditar.TabIndex  = 5;
             this.btnEditar.Click    += new System.EventHandler(this.BtnEditar_Click);
 
-            // btnCambiarEstado
             this.btnCambiarEstado.Tag       = "btn.cambiarestado";
             this.btnCambiarEstado.Text      = "Estado";
             this.btnCambiarEstado.Left      = 698;
@@ -140,7 +134,6 @@ namespace GUI
             this.btnCambiarEstado.TabIndex  = 6;
             this.btnCambiarEstado.Click    += new System.EventHandler(this.BtnCambiarEstado_Click);
 
-            // btnMantenimiento
             this.btnMantenimiento.Tag       = "btn.mantenimiento";
             this.btnMantenimiento.Text      = "Mantenimiento";
             this.btnMantenimiento.Left      = 796;
@@ -156,27 +149,39 @@ namespace GUI
             this.btnMantenimiento.TabIndex  = 7;
             this.btnMantenimiento.Click    += new System.EventHandler(this.BtnMantenimiento_Click);
 
-            // btnRefrescar
+            this.btnControlCambios.Tag       = "btn.prenda.controlcambios";
+            this.btnControlCambios.Text      = "Control de cambios";
+            this.btnControlCambios.Left      = 914;
+            this.btnControlCambios.Top       = 13;
+            this.btnControlCambios.Width     = 132;
+            this.btnControlCambios.Height    = 28;
+            this.btnControlCambios.BackColor = System.Drawing.Color.FromArgb(120, 100, 150);
+            this.btnControlCambios.ForeColor = System.Drawing.Color.White;
+            this.btnControlCambios.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnControlCambios.FlatAppearance.BorderSize = 0;
+            this.btnControlCambios.Enabled   = false;
+            this.btnControlCambios.Name      = "btnControlCambios";
+            this.btnControlCambios.TabIndex  = 8;
+            this.btnControlCambios.Click    += new System.EventHandler(this.BtnControlCambios_Click);
+
             this.btnRefrescar.Text      = "Actualizar";
-            this.btnRefrescar.Left      = 914;
+            this.btnRefrescar.Left      = 1052;
             this.btnRefrescar.Top       = 13;
             this.btnRefrescar.Width     = 84;
             this.btnRefrescar.Height    = 28;
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Name      = "btnRefrescar";
-            this.btnRefrescar.TabIndex  = 8;
+            this.btnRefrescar.TabIndex  = 9;
             this.btnRefrescar.Click    += new System.EventHandler(this.BtnRefrescar_Click);
 
-            // lblConteo
-            this.lblConteo.Left      = 1004;
+            this.lblConteo.Left      = 1142;
             this.lblConteo.Top       = 18;
             this.lblConteo.Width     = 90;
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Font      = new System.Drawing.Font("Segoe UI", 8.5f);
             this.lblConteo.Name      = "lblConteo";
-            this.lblConteo.TabIndex  = 9;
+            this.lblConteo.TabIndex  = 10;
 
-            // panelDetalle
             this.panelDetalle.BackColor = System.Drawing.Color.FromArgb(255, 252, 235);
             this.panelDetalle.Dock      = System.Windows.Forms.DockStyle.Bottom;
             this.panelDetalle.Height    = 70;
@@ -188,7 +193,6 @@ namespace GUI
             this.panelDetalle.Name      = "panelDetalle";
             this.panelDetalle.TabIndex  = 3;
 
-            // lblDetalleTitulo
             this.lblDetalleTitulo.Tag      = "lbl.clienteenuso";
             this.lblDetalleTitulo.Text     = "Cliente en uso:";
             this.lblDetalleTitulo.Font     = new System.Drawing.Font("Segoe UI", 8.5f, System.Drawing.FontStyle.Bold);
@@ -198,7 +202,6 @@ namespace GUI
             this.lblDetalleTitulo.Name     = "lblDetalleTitulo";
             this.lblDetalleTitulo.TabIndex = 0;
 
-            // lblDetalleContenido
             this.lblDetalleContenido.Left      = 130;
             this.lblDetalleContenido.Top       = 8;
             this.lblDetalleContenido.Width     = 620;
@@ -208,8 +211,6 @@ namespace GUI
             this.lblDetalleContenido.Name      = "lblDetalleContenido";
             this.lblDetalleContenido.TabIndex  = 1;
 
-            // btnAnotarEspera: Lista de Espera (mejora opcional, no requerida por la
-            // cátedra, ver README): anotar un cliente para esta prenda EnUso.
             this.btnAnotarEspera.Left      = 760;
             this.btnAnotarEspera.Top       = 18;
             this.btnAnotarEspera.Width     = 170;
@@ -225,7 +226,6 @@ namespace GUI
             this.btnAnotarEspera.TabIndex  = 2;
             this.btnAnotarEspera.Click    += new System.EventHandler(this.BtnAnotarEspera_Click);
 
-            // panelStatus
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(230, 230, 240);
             this.panelStatus.Dock      = System.Windows.Forms.DockStyle.Bottom;
             this.panelStatus.Height    = 26;
@@ -234,20 +234,16 @@ namespace GUI
             this.panelStatus.Name      = "panelStatus";
             this.panelStatus.TabIndex  = 2;
 
-            // lblMensaje
             this.lblMensaje.Dock     = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font     = new System.Drawing.Font("Segoe UI", 8.5f);
             this.lblMensaje.Name     = "lblMensaje";
             this.lblMensaje.TabIndex = 0;
 
-            // dgvPrendas
             this.dgvPrendas.Dock               = System.Windows.Forms.DockStyle.Fill;
             this.dgvPrendas.ReadOnly            = true;
             this.dgvPrendas.AllowUserToAddRows  = false;
             this.dgvPrendas.AllowUserToDeleteRows = false;
             this.dgvPrendas.SelectionMode       = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            // Pantalla de acción sobre UNA prenda a la vez: sin esto, Ctrl/Shift-click permite
-            // seleccionar varias filas y las acciones solo actúan sobre la primera, sin avisar.
             this.dgvPrendas.MultiSelect         = false;
             this.dgvPrendas.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvPrendas.BackgroundColor     = System.Drawing.Color.White;
@@ -261,10 +257,9 @@ namespace GUI
             this.dgvPrendas.SelectionChanged  += new System.EventHandler(this.DgvPrendas_SelectionChanged);
             this.dgvPrendas.CellDoubleClick   += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvPrendas_CellDoubleClick);
 
-            // Prendas
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode       = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize          = new System.Drawing.Size(1100, 580);
+            this.ClientSize          = new System.Drawing.Size(1240, 580);
             this.MinimumSize         = new System.Drawing.Size(920, 460);
             this.Tag                 = "frm.prendas";
             this.Text                = "Cat\u00e1logo de Prendas";
@@ -294,6 +289,7 @@ namespace GUI
         private System.Windows.Forms.Button       btnEditar;
         private System.Windows.Forms.Button       btnCambiarEstado;
         private System.Windows.Forms.Button       btnMantenimiento;
+        private System.Windows.Forms.Button       btnControlCambios;
         private System.Windows.Forms.Button       btnAnotarEspera;
         private System.Windows.Forms.Button       btnRefrescar;
         private System.Windows.Forms.Label        lblConteo;

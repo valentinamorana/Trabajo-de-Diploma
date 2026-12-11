@@ -6,16 +6,10 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Diálogo modal para dar de alta o editar una prenda del catálogo.
-    /// Devuelve DialogResult.OK con PrendaEditada cargada si el usuario confirma.
-    /// </summary>
     public partial class PrendaForm : FormBase
     {
         public BE.Prenda PrendaEditada { get; private set; }
 
-        // Persistencia de la pantalla que abrió el formulario: se ejecuta antes de cerrar, así un
-        // error de validación se muestra acá sin perder lo cargado (igual que ClienteForm).
         public Action<BE.Prenda> Guardar { get; set; }
 
         private readonly bool _esEdicion;
@@ -28,8 +22,6 @@ namespace GUI
         public PrendaForm(BE.Prenda prenda)
         {
             InitializeComponent();
-            // Ícono, tema/fuente del usuario y seguridad de controles ahora los aplica
-            // FormBase.OnLoad (antes se duplicaba a mano solo el ícono acá).
             _esEdicion = prenda != null;
             _original  = prenda;
 
@@ -39,9 +31,6 @@ namespace GUI
             if (_esEdicion) CargarDatos();
         }
 
-        // Categorías del catálogo (tabla Categoria) que da la BLL. Antes la lista estaba fija en el
-        // Designer, en plural ("Vestidos") mientras los datos usaban el singular ("Vestido"): al
-        // editar una prenda no se encontraba su categoría y se le asignaba la primera de la lista.
         private void CargarCategorias()
         {
             cmbCategoria.Items.Clear();
@@ -53,12 +42,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ── Traducción ────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Aplica el idioma activo al abrir el diálogo.
-        /// PrendaForm es modal → lee el idioma actual en construcción, sin Observer completo.
-        /// </summary>
         private void AplicarIdioma(Idioma idioma)
         {
             var t = Traductor.ObtenerTraducciones(idioma);
@@ -67,7 +50,6 @@ namespace GUI
                 ? Tr("frm.editarprenda", "Editar Prenda")
                 : Tr("frm.nuevaprenda",  "Nueva Prenda");
 
-            // El botón guardar tiene dos estados: alta vs edición
             btnGuardar.Text = _esEdicion
                 ? Tr("btn.guardar.cambios", "Guardar Cambios")
                 : Tr("btn.agregar.prenda",  "Agregar Prenda");
@@ -102,8 +84,6 @@ namespace GUI
             int idxTalle = cmbTalle.Items.IndexOf(_original.Talle ?? "");
             cmbTalle.SelectedIndex = idxTalle >= 0 ? idxTalle : 2;
 
-            // Sin distinguir mayúsculas (como la base). Si no está, queda sin elegir: nunca se le
-            // cambia la categoría a la prenda en silencio.
             int idxCat = -1;
             for (int i = 0; i < cmbCategoria.Items.Count; i++)
                 if (string.Equals(cmbCategoria.Items[i]?.ToString(), (_original.Categoria ?? "").Trim(), StringComparison.CurrentCultureIgnoreCase))
@@ -128,8 +108,6 @@ namespace GUI
                     Talle = cmbTalle.SelectedItem?.ToString(),
                     Color = string.IsNullOrWhiteSpace(txtColor.Text) ? null : txtColor.Text.Trim(),
                     Categoria = cmbCategoria.SelectedItem?.ToString(),
-                    // En el alta el estado inicial y la fecha los fija BLL.Prenda.Alta; en
-                    // edición se conservan los originales.
                     Estado = _esEdicion ? _original.Estado : default(BE.EstadoPrenda),
                     FechaAlta = _esEdicion ? _original.FechaAlta : default(DateTime),
                     PrecioReposicion = numPrecioReposicion.Value > 0 ? numPrecioReposicion.Value : (decimal?)null
@@ -141,10 +119,6 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                // Antes reimplementaba esto a mano y, para una excepción inesperada (no
-                // BE.AppException), mostraba ex.Message crudo sin traducir ni registrar en
-                // bitácora: MostrarError(Exception), heredado de FormBase, sí lo hace
-                // (mensaje genérico al usuario + detalle técnico auditado).
                 MostrarError(ex);
             }
         }

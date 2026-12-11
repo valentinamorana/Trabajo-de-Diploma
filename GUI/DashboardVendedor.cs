@@ -24,7 +24,7 @@ namespace GUI
 
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
             CargarEnBackground();
             _timer = new System.Windows.Forms.Timer { Interval = 2 * 60 * 1000 };
@@ -54,8 +54,7 @@ namespace GUI
             txtPedidos.Text  = Tr("dash.vend.paraatender", "Pedidos\npara atender");
             txtClientes.Text = Tr("dash.clientes", "Clientes\nregistrados");
             txtPlanes.Text   = Tr("dash.vend.encaja",      "Contrataciones\nesperando a Caja");
-            txtSuscripciones.Text = Tr("dash.suscripciones", "Suscripciones\npor vencer");
-            // Tablero de PN01: lo que espera a Depósito y lo que tiene que hacer el Vendedor.
+            txtSuscripciones.Text = Tr("dash.suscripciones.gestionar", "Suscripciones\na gestionar");
             lblColPend.Text = Tr("dash.kan.encontrol",  "En control de stock");
             lblColDesp.Text = Tr("dash.kan.faltantes",  "Con faltantes: comunicar");
             lblColEntr.Text = Tr("dash.kan.separados",  "Separados: formalizar");
@@ -92,12 +91,9 @@ namespace GUI
             numClientes.Text = clientes.Count.ToString();
             numPlanes.Text   = tareas.ContratacionesEnCaja.ToString();
             if (!_clicTarjetaPedidos) { HabilitarClicAbrirPedidosVenta(cardPedidos); _clicTarjetaPedidos = true; }
-            // Regla de negocio (vencida o vence en 7 días) en BLL.PanelTareas / BE.Cliente.
             numSuscripciones.Text = BLL.PanelTareas.ContarSuscripcionesAGestionar(clientes).ToString();
         }
 
-        // Cada pedido abre Pedidos de Venta, donde el Vendedor ve los faltantes, ajusta, desiste o
-        // formaliza. Los que están en control de stock son de seguimiento (los atiende Depósito).
         private void ActualizarKanban(BE.TableroVendedor tareas)
         {
             Columna(colPendiente,  tareas.EnControlStock, Tema.FondoInfo);
@@ -132,10 +128,6 @@ namespace GUI
             }
         }
 
-        // Pinta la tarjeta como clickeable y, al hacer clic, abre (o enfoca) Pedidos de Venta.
-        // Todavía no deja seleccionado el pedido puntual dentro de la grilla: PedidosVenta no
-        // tiene esa capacidad hoy: pero ya ahorra la navegación por menú (Suscriptores/Ventas
-        // → Pedidos de Venta).
         private void HabilitarClicAbrirPedidosVenta(Panel card)
         {
             EventHandler abrir = (s, e) => AbrirPedidosVenta();
@@ -156,8 +148,6 @@ namespace GUI
                 if (hijo is PedidosVenta) { hijo.BringToFront(); return; }
             new PedidosVenta { MdiParent = menu }.Show();
         }
-
-        // ── Handlers de eventos estáticos (wireados desde el Diseñador) ─────────
 
         private void PanelHeader_Paint(object sender, PaintEventArgs pe)
         {

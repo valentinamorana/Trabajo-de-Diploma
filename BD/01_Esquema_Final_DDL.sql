@@ -9,10 +9,11 @@
 -- Generado el 21/10/2026 a partir de la base construida con
 -- BD/00_Instalacion_Completa.sql, leyendo el catálogo de SQL Server
 -- (sys.tables, sys.columns, sys.indexes, sys.check_constraints,
--- sys.foreign_keys...). Este DDL incluye solo tablas, índices y
--- restricciones: el esquema no tiene vistas, funciones ni triggers, y su
--- único procedimiento almacenado (dbo.RestablecerDatosDemo, la carga de los
--- datos de demo) está en 00_Instalacion_Completa.sql.
+-- sys.foreign_keys...). Este DDL incluye tablas, índices, restricciones y
+-- el único trigger del esquema (TR_Prenda_C, control de cambios de prendas,
+-- 1.6.2): no hay vistas ni funciones, y el único procedimiento almacenado
+-- (dbo.RestablecerDatosDemo, la carga de los datos de demo) está en
+-- 00_Instalacion_Completa.sql. 45 tablas desde la 1.6.2.
 --
 -- IMPORTANTE: 00_Instalacion_Completa.sql sigue siendo el ÚNICO script que
 -- ejecuta el instalador (crea la base, migra versiones anteriores y carga
@@ -106,7 +107,7 @@ CREATE TABLE [dbo].[Cliente] (
     [Nombre]                    nvarchar(100) NOT NULL,
     [Apellido]                  nvarchar(100) NOT NULL,
     [DNI]                       nvarchar(200) NOT NULL,
-    [Email]                     nvarchar(200) NULL,
+    [Email]                     nvarchar(400) NULL,
     [IdPlan]                    int NULL,
     [FechaAlta]                 datetime NOT NULL DEFAULT (getdate()),
     [FechaNacimiento]           date NOT NULL,
@@ -333,7 +334,7 @@ CREATE TABLE [dbo].[HistorialIntegridad] (
     [FechaVerificacion] datetime NOT NULL DEFAULT (getdate()),
     [DisparadoPor]      varchar(50) NOT NULL,
     PRIMARY KEY CLUSTERED ([Id]),
-    CONSTRAINT [CHK_HistInteg_Origen] CHECK ([DisparadoPor]='Manual' OR [DisparadoPor]='Timer' OR [DisparadoPor]='Arranque')
+    CONSTRAINT [CHK_HistInteg_Origen] CHECK ([DisparadoPor]='Inicializacion' OR [DisparadoPor]='Operacion' OR [DisparadoPor]='Manual' OR [DisparadoPor]='Timer' OR [DisparadoPor]='Arranque')
 );
 GO
 
@@ -564,6 +565,26 @@ CREATE TABLE [dbo].[Prenda] (
 );
 GO
 
+-- 1.6.2 (T06.2, CU20-SIS): versiones de los datos de cada prenda, escritas por el trigger TR_Prenda_C.
+CREATE TABLE [dbo].[Prenda_C] (
+    [IdPrendaC]        int IDENTITY(1, 1) NOT NULL,
+    [IdPrenda]         int NOT NULL,
+    [Nombre]           nvarchar(100) NOT NULL,
+    [Descripcion]      nvarchar(500) NULL,
+    [Talle]            nvarchar(20) NULL,
+    [Color]            nvarchar(50) NULL,
+    [Categoria]        nvarchar(100) NULL,
+    [PrecioReposicion] decimal(10, 2) NULL,
+    [Estado]           int NOT NULL,
+    [FechaCambio]      datetime NOT NULL CONSTRAINT [DF_PrendaC_FechaCambio] DEFAULT (getdate()),
+    [IdUsuario]        int NULL,
+    [Operacion]        char(1) NOT NULL,
+    [Activo]           bit NOT NULL,
+    PRIMARY KEY CLUSTERED ([IdPrendaC]),
+    CONSTRAINT [CHK_PrendaC_Operacion] CHECK ([Operacion]='R' OR [Operacion]='U' OR [Operacion]='I')
+);
+GO
+
 CREATE TABLE [dbo].[Promocion] (
     [IdPromocion]        int IDENTITY(1, 1) NOT NULL,
     [Nombre]             nvarchar(150) NOT NULL,
@@ -735,6 +756,7 @@ CREATE NONCLUSTERED INDEX [IX_PermisoRelacion_IdHijo] ON [dbo].[PermisoRelacion]
 CREATE NONCLUSTERED INDEX [IX_Prenda_Categoria] ON [dbo].[Prenda] ([Categoria]);
 CREATE NONCLUSTERED INDEX [IX_Prenda_Estado] ON [dbo].[Prenda] ([Estado]) INCLUDE ([Categoria], [Talle]);
 CREATE NONCLUSTERED INDEX [IX_Prenda_IdClienteActual] ON [dbo].[Prenda] ([IdClienteActual]);
+CREATE NONCLUSTERED INDEX [IX_PrendaC_IdPrenda_Fecha] ON [dbo].[Prenda_C] ([IdPrenda], [FechaCambio]);
 CREATE NONCLUSTERED INDEX [IX_Prenda_IdUltimoCliente] ON [dbo].[Prenda] ([IdUltimoCliente]);
 CREATE NONCLUSTERED INDEX [IX_Promocion_Estado] ON [dbo].[Promocion] ([Estado]);
 CREATE NONCLUSTERED INDEX [IX_Promocion_IdPlan] ON [dbo].[Promocion] ([IdPlan]);
@@ -830,6 +852,7 @@ ALTER TABLE [dbo].[Preferencia] ADD CONSTRAINT [FK_Preferencia_Usuario] FOREIGN 
 ALTER TABLE [dbo].[Prenda] ADD FOREIGN KEY ([IdClienteActual]) REFERENCES [dbo].[Cliente] ([IdCliente]);
 ALTER TABLE [dbo].[Prenda] ADD FOREIGN KEY ([IdUltimoCliente]) REFERENCES [dbo].[Cliente] ([IdCliente]);
 ALTER TABLE [dbo].[Prenda] ADD CONSTRAINT [FK_Prenda_Categoria] FOREIGN KEY ([Categoria]) REFERENCES [dbo].[Categoria] ([Nombre]) ON UPDATE CASCADE;
+ALTER TABLE [dbo].[Prenda_C] ADD CONSTRAINT [FK_PrendaC_Prenda] FOREIGN KEY ([IdPrenda]) REFERENCES [dbo].[Prenda] ([IdPrenda]);
 
 ALTER TABLE [dbo].[Promocion] ADD FOREIGN KEY ([IdSugerenciaOrigen]) REFERENCES [dbo].[SugerenciaPromocion] ([IdSugerencia]);
 ALTER TABLE [dbo].[Promocion] ADD CONSTRAINT [FK_Promocion_Plan] FOREIGN KEY ([IdPlan]) REFERENCES [dbo].[PlanSuscripcion] ([IdPlan]);
@@ -852,3 +875,51 @@ ALTER TABLE [dbo].[Usuario] ADD CONSTRAINT [FK_Usuario_Idioma] FOREIGN KEY ([IdI
 GO
 
 -- Fin del esquema.
+
+-- ============================================================
+-- 4. TRIGGER (1.6.2, T06.2 / CU20-SIS): control de cambios de prendas
+-- ============================================================
+-- IdUsuario sale de CONTEXT_INFO (bytes 1 a 4) y la reactivación se marca con un quinto byte 0x52 ('R');
+-- los deja la aplicación (DAL.Acceso) antes de cada escritura.
+
+CREATE TRIGGER dbo.TR_Prenda_C ON dbo.Prenda
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
+
+    DECLARE @ctx VARBINARY(128) = CONTEXT_INFO();
+    DECLARE @IdUsuario INT = CASE WHEN DATALENGTH(@ctx) >= 4 THEN CAST(SUBSTRING(@ctx, 1, 4) AS INT) END;
+    IF @IdUsuario = 0 SET @IdUsuario = NULL;
+    DECLARE @EsReactivacion BIT = CASE WHEN DATALENGTH(@ctx) >= 5 AND SUBSTRING(@ctx, 5, 1) = 0x52 THEN 1 ELSE 0 END;
+    DECLARE @Operacion CHAR(1) = CASE WHEN NOT EXISTS (SELECT 1 FROM deleted) THEN 'I'
+                                      WHEN @EsReactivacion = 1 THEN 'R'
+                                      ELSE 'U' END;
+
+    -- Filas a versionar: las altas, las reactivaciones y las modificaciones que cambiaron algún dato.
+    DECLARE @Cambiadas TABLE (IdPrenda INT PRIMARY KEY);
+    INSERT INTO @Cambiadas (IdPrenda)
+    SELECT i.IdPrenda
+    FROM inserted i
+    LEFT JOIN deleted d ON d.IdPrenda = i.IdPrenda
+    WHERE d.IdPrenda IS NULL
+       OR @Operacion = 'R'
+       OR EXISTS (SELECT i.Nombre, i.Descripcion, i.Talle, i.Color, i.Categoria, i.PrecioReposicion, i.Estado
+                  EXCEPT
+                  SELECT d.Nombre, d.Descripcion, d.Talle, d.Color, d.Categoria, d.PrecioReposicion, d.Estado);
+    IF NOT EXISTS (SELECT 1 FROM @Cambiadas) RETURN;
+
+    UPDATE pc SET Activo = 0
+    FROM Prenda_C pc
+    JOIN @Cambiadas c ON c.IdPrenda = pc.IdPrenda
+    WHERE pc.Activo = 1;
+
+    INSERT INTO Prenda_C (IdPrenda, Nombre, Descripcion, Talle, Color, Categoria, PrecioReposicion, Estado,
+                          FechaCambio, IdUsuario, Operacion, Activo)
+    SELECT i.IdPrenda, i.Nombre, i.Descripcion, i.Talle, i.Color, i.Categoria, i.PrecioReposicion, i.Estado,
+           GETDATE(), @IdUsuario, @Operacion, 1
+    FROM inserted i
+    JOIN @Cambiadas c ON c.IdPrenda = i.IdPrenda;
+END
+GO

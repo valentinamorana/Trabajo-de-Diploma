@@ -1,10 +1,5 @@
 namespace Servicios.Multiidioma
 {
-    /// <summary>
-    /// Traduce el código interno de un perfil/rol al nombre visible en el idioma activo.
-    /// Centraliza el mapeo que antes estaba DUPLICADO en varios formularios (Usuarios, MiPerfil),
-    /// eliminando la repetición (DRY) y dejando una única fuente de verdad.
-    /// </summary>
     public static class TraductorPerfil
     {
         public static string Nombre(string perfil)

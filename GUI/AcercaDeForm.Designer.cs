@@ -32,7 +32,6 @@ namespace GUI
             this.tblDatos.SuspendLayout();
             this.SuspendLayout();
 
-            // lblProducto: encabezado (mismo estilo que la guía de inicio)
             this.lblProducto.BackColor = Tema.RosaOscuro;
             this.lblProducto.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblProducto.Font = new System.Drawing.Font("Segoe UI", 13f, System.Drawing.FontStyle.Bold);
@@ -43,7 +42,6 @@ namespace GUI
             this.lblProducto.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblProducto.Text = "WardrobeFlow";
 
-            // flpCuerpo
             this.flpCuerpo.AutoSize = true;
             this.flpCuerpo.Dock = System.Windows.Forms.DockStyle.Top;
             this.flpCuerpo.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
@@ -55,7 +53,6 @@ namespace GUI
             this.flpCuerpo.Controls.Add(this.lblTrabajo);
             this.flpCuerpo.Controls.Add(this.btnCerrar);
 
-            // lblDescripcion
             this.lblDescripcion.AutoSize = true;
             this.lblDescripcion.Font = Tema.FuenteSubtitulo;
             this.lblDescripcion.ForeColor = Tema.Tinta;
@@ -64,7 +61,6 @@ namespace GUI
             this.lblDescripcion.Name = "lblDescripcion";
             this.lblDescripcion.Text = "Gestión de suscripciones de alquiler de indumentaria.";
 
-            // tblDatos: etiqueta | valor
             this.tblDatos.AutoSize = true;
             this.tblDatos.ColumnCount = 2;
             this.tblDatos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
@@ -89,7 +85,6 @@ namespace GUI
             this.tblDatos.Controls.Add(this.lblAutora, 0, 4);
             this.tblDatos.Controls.Add(this.lblAutoraValor, 1, 4);
 
-            // Etiquetas (columna izquierda)
             this.lblVersion.AutoSize = true;
             this.lblVersion.Font = new System.Drawing.Font("Segoe UI", 9f, System.Drawing.FontStyle.Bold);
             this.lblVersion.ForeColor = Tema.TextoSecundario;
@@ -125,7 +120,6 @@ namespace GUI
             this.lblAutora.Name = "lblAutora";
             this.lblAutora.Text = "Autora";
 
-            // Valores (columna derecha): se completan en tiempo de ejecución (AcercaDeForm.Traducir)
             this.lblVersionValor.AutoSize = true;
             this.lblVersionValor.Font = Tema.FuenteNormal;
             this.lblVersionValor.ForeColor = Tema.Tinta;
@@ -166,7 +160,6 @@ namespace GUI
             this.lblAutoraValor.Name = "lblAutoraValor";
             this.lblAutoraValor.Text = "Valentina Morana";
 
-            // lblTrabajo
             this.lblTrabajo.AutoSize = true;
             this.lblTrabajo.Font = Tema.FuenteNormal;
             this.lblTrabajo.ForeColor = Tema.TextoSecundario;
@@ -175,7 +168,6 @@ namespace GUI
             this.lblTrabajo.Name = "lblTrabajo";
             this.lblTrabajo.Text = "Trabajo de Diploma – Ingeniería en Sistemas – UAI – 2026";
 
-            // btnCerrar
             this.btnCerrar.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.btnCerrar.AutoSize = true;
             this.btnCerrar.BackColor = Tema.RosaPrimario;
@@ -190,7 +182,6 @@ namespace GUI
             this.btnCerrar.Text = "Cerrar";
             this.btnCerrar.UseVisualStyleBackColor = false;
 
-            // AcercaDeForm
             this.AcceptButton = this.btnCerrar;
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;

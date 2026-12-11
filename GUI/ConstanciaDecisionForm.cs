@@ -7,17 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN03: «Constancia de la decisión» (1.6.1), solo lectura: lo que Gerencia vio al decidir, en secciones
-    /// (recomendación, opción elegida, alternativas, indicadores, parámetros del análisis, supuestos y
-    /// advertencias), nunca el XML crudo. Desde la pestaña «3. Historial de decisiones» del Centro:
-    ///   · «Ver constancia» → la registrada en la base, con «Exportar XML/JSON…» (el formato lo decide la
-    ///     extensión, como en Versiones y Errores).
-    ///   · «Abrir constancia desde archivo…» → la de un archivo, con el resultado de compararla campo por
-    ///     campo con la registrada (coincide / fue modificada y qué campos / sin registro).
-    /// Toda la lógica (armar, validar, comparar, exportar) es de BLL.Inteligencia.ConstanciasDecision.
-    /// Los valores se muestran como se guardaron (en español, como la bitácora); los rótulos se traducen.
-    /// </summary>
     public partial class ConstanciaDecisionForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -26,7 +15,6 @@ namespace GUI
         private readonly BE.ConstanciaDecision _constancia;
         private readonly BE.ConstanciaVerificada _verificada;
 
-        /// <param name="verificada">null = la constancia registrada en la base; si no, la abierta desde un archivo.</param>
         public ConstanciaDecisionForm(BE.ConstanciaDecision constancia, BE.ConstanciaVerificada verificada)
         {
             InitializeComponent();
@@ -34,7 +22,7 @@ namespace GUI
             _verificada = verificada;
             Estilos.EstiloFormulario.BotonPrimario(btnExportar);
             Estilos.EstiloFormulario.BotonSecundario(btnCerrar);
-            btnExportar.Visible = verificada == null;   // la de un archivo ya es un archivo
+            btnExportar.Visible = verificada == null;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -95,8 +83,6 @@ namespace GUI
                     break;
             }
         }
-
-        // ── Secciones ──
 
         private void Titulo(string texto)
         {
@@ -193,7 +179,6 @@ namespace GUI
             string ruta;
             using (var dlg = new SaveFileDialog
             {
-                // XML o JSON: el formato lo decide la extensión elegida (BLL → FabricaSerializadores).
                 Filter = Tr("dlg.filtro.serial.guardar", "Archivos XML (*.xml)|*.xml|Archivos JSON (*.json)|*.json"),
                 DefaultExt = "xml",
                 AddExtension = true,

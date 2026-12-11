@@ -418,7 +418,7 @@ ES	lbl.ped.infoplan	Cliente: {0}\nPlan: {1}\nPrendas en uso actualmente: {2}\nM�
 ES	err.ped.sinplan	{0} no tiene plan asignado.\nAsigne un plan en el módulo de Clientes antes de crear un pedido.
 ES	err.recup.nousername	Ingrese su nombre de usuario.
 ES	msg.recup.exito	Si el usuario existe, contacte al administrador para que resetee\nsu contraseña desde Administrar -> Usuarios.
-ES	msg.usr.clave.exportada	Contraseña de '{0}' regenerada automáticamente.\nCredenciales guardadas en:\n{1}
+ES	msg.usr.clave.regenerada	Contraseña de '{0}' regenerada. Credenciales en: {1}
 ES	err.usr.selecciona	Seleccione un usuario de la lista.
 ES	err.usr.sel.bloqueado	Seleccione un usuario bloqueado de la lista.
 ES	conf.desbloquear.body	¿Desbloquear la cuenta de '{0}'?
@@ -1178,7 +1178,7 @@ EN	err.pdf.sinDatos	No data to export.
 EN	lbl.exportarpdf	Export PDF
 EN	lbl.ped.infoplan	Customer: {0}\nPlan: {1}\nGarments currently in use: {2}\nPayment method: {3}\nSince: {4}
 EN	err.ped.sinplan	{0} has no plan assigned.\nAssign a plan in the Customers module before creating an order.
-EN	msg.usr.clave.exportada	Password for '{0}' auto-generated.\nCredentials saved to:\n{1}
+EN	msg.usr.clave.regenerada	Password for '{0}' regenerated. Credentials at: {1}
 EN	err.usr.selecciona	Select a user from the list.
 EN	err.usr.sel.bloqueado	Select a locked user from the list.
 EN	conf.desbloquear.body	Unlock the account of '{0}'?
@@ -1938,7 +1938,7 @@ RU	err.pdf.sinDatos	Нет данных для экспорта.
 RU	lbl.exportarpdf	Экспорт PDF
 RU	lbl.ped.infoplan	Клиент: {0}\nПлан: {1}\nВещей в использовании: {2}\nМетод оплаты: {3}\nС: {4}
 RU	err.ped.sinplan	У {0} не назначен план.\nНазначьте план в модуле Клиентов перед созданием заказа.
-RU	msg.usr.clave.exportada	Пароль '{0}' сгенерирован автоматически.\nУчётные данные сохранены в:\n{1}
+RU	msg.usr.clave.regenerada	Пароль '{0}' сгенерирован заново. Учётные данные: {1}
 RU	err.usr.selecciona	Выберите пользователя из списка.
 RU	err.usr.sel.bloqueado	Выберите заблокированного пользователя из списка.
 RU	conf.desbloquear.body	Разблокировать аккаунт '{0}'?
@@ -2739,7 +2739,7 @@ PT	err.pdf.sinDatos	Sem dados para exportar.
 PT	lbl.exportarpdf	Exportar PDF
 PT	lbl.ped.infoplan	Cliente: {0}\nPlano: {1}\nRoupas em uso: {2}\nForma de pagamento: {3}\nCadastro: {4}
 PT	err.ped.sinplan	{0} não tem plano atribuído.\nAtribua um plano no módulo de Clientes antes de criar um pedido.
-PT	msg.usr.clave.exportada	Senha de '{0}' regenerada automaticamente.\nCredenciais salvas em:\n{1}
+PT	msg.usr.clave.regenerada	Senha de '{0}' regenerada. Credenciais em: {1}
 PT	err.usr.selecciona	Selecione um usuário da lista.
 PT	err.usr.sel.bloqueado	Selecione um usuário bloqueado da lista.
 PT	conf.desbloquear.body	Desbloquear a conta de '{0}'?
@@ -11136,3 +11136,267 @@ ES	ayuda.ConstanciaDecisionForm	Lo que se vio al aceptar, descartar o posponer u
 EN	ayuda.ConstanciaDecisionForm	What was seen when accepting, discarding or postponing a recommendation: the recommendation, the chosen option and the alternatives, the period and plan, the indicators, the analysis parameters, the assumptions and the warnings. It is stored in the system and cannot be edited.\n\n• Export XML/JSON…: the file extension decides the format.\n• When opened from a file, it is compared field by field with the stored one: ✔ it matches, ✖ it was modified (with the fields that differ) or not registered in this system.
 RU	ayuda.ConstanciaDecisionForm	Что было видно при принятии, отклонении или откладывании рекомендации: рекомендация, выбранный вариант и альтернативы, период и тариф, показатели, параметры анализа, допущения и предупреждения. Протокол хранится в системе и не редактируется.\n\n• Экспорт XML/JSON…: формат определяется расширением файла.\n• Протокол, открытый из файла, сравнивается по полям с сохранённым: ✔ совпадает, ✖ изменён (с отличающимися полями) или нет записи в этой системе.
 PT	ayuda.ConstanciaDecisionForm	O que se viu ao aceitar, descartar ou adiar uma recomendação: a recomendação, a opção escolhida e as alternativas, o período e o plano, os indicadores, os parâmetros da análise, as premissas e os avisos. Fica salvo no sistema e não pode ser editado.\n\n• Exportar XML/JSON…: a extensão do arquivo define o formato.\n• Aberto de um arquivo, é comparado campo a campo com o registrado: ✔ coincide, ✖ foi modificado (com os campos que diferem) ou sem registro neste sistema.
+ES	btn.cli.exportar	Exportar a XML
+EN	btn.cli.exportar	Export to XML
+RU	btn.cli.exportar	Экспорт в XML
+PT	btn.cli.exportar	Exportar para XML
+ES	msg.cli.exportado	Se exportaron {0} cliente(s) a {1}: {2}
+EN	msg.cli.exportado	{0} customer(s) exported to {1}: {2}
+RU	msg.cli.exportado	Экспортировано клиентов в {1}: {0} ({2})
+PT	msg.cli.exportado	{0} cliente(s) exportado(s) para {1}: {2}
+ES	err.bll.cliente.exportar.sin_datos	No hay clientes para exportar.
+EN	err.bll.cliente.exportar.sin_datos	There are no customers to export.
+RU	err.bll.cliente.exportar.sin_datos	Нет клиентов для экспорта.
+PT	err.bll.cliente.exportar.sin_datos	Não há clientes para exportar.
+ES	diag.origen.arranque	Arranque
+EN	diag.origen.arranque	Startup
+RU	diag.origen.arranque	Запуск
+PT	diag.origen.arranque	Inicialização do sistema
+ES	diag.origen.operacion	Operación
+EN	diag.origen.operacion	Operation
+RU	diag.origen.operacion	Операция
+PT	diag.origen.operacion	Operação
+ES	diag.origen.manual	Manual
+EN	diag.origen.manual	Manual
+RU	diag.origen.manual	Вручную
+PT	diag.origen.manual	Manual
+ES	diag.origen.timer	Periódica
+EN	diag.origen.timer	Periodic
+RU	diag.origen.timer	Периодическая
+PT	diag.origen.timer	Periódica
+ES	diag.origen.inicializacion	Inicialización
+EN	diag.origen.inicializacion	Initialization
+RU	diag.origen.inicializacion	Инициализация
+PT	diag.origen.inicializacion	Inicialização
+ES	ux.hint.Prendas.consulta	Consulte el catálogo: filtre las prendas y elija una para ver su historial con Mantenimiento.
+EN	ux.hint.Prendas.consulta	Browse the catalogue: filter the garments and select one to see its history with Maintenance.
+RU	ux.hint.Prendas.consulta	Просматривайте каталог: отфильтруйте вещи и выберите одну, чтобы увидеть её историю кнопкой «Обслуживание».
+PT	ux.hint.Prendas.consulta	Consulte o catálogo: filtre as roupas e escolha uma para ver o histórico com Manutenção.
+ES	dash.suscripciones.gestionar	Suscripciones\na gestionar
+EN	dash.suscripciones.gestionar	Subscriptions\nto manage
+RU	dash.suscripciones.gestionar	Подписки\nк обработке
+PT	dash.suscripciones.gestionar	Assinaturas\na gerenciar
+ES	conf.cobro.fallido.tit	Confirmar Pago Fallido
+EN	conf.cobro.fallido.tit	Confirm Failed Payment
+RU	conf.cobro.fallido.tit	Подтвердить неудачный платёж
+PT	conf.cobro.fallido.tit	Confirmar Pagamento Falho
+ES	conf.cobro.fallido.gracia	¿Registrar el pago fallido de {0}? Pasa al período de gracia hasta el {1}.
+EN	conf.cobro.fallido.gracia	Record the failed payment of {0}? The subscription enters the grace period until {1}.
+RU	conf.cobro.fallido.gracia	Зарегистрировать неудачный платёж клиента {0}? Начинается льготный период до {1}.
+PT	conf.cobro.fallido.gracia	Registrar o pagamento falho de {0}? Entra no período de carência até {1}.
+ES	conf.cobro.fallido.engracia	¿Registrar otro pago fallido de {0}? Sigue en período de gracia hasta el {1} (la fecha no se extiende).
+EN	conf.cobro.fallido.engracia	Record another failed payment of {0}? The grace period stays until {1} (the date is not extended).
+RU	conf.cobro.fallido.engracia	Зарегистрировать ещё один неудачный платёж клиента {0}? Льготный период остаётся до {1} (срок не продлевается).
+PT	conf.cobro.fallido.engracia	Registrar outro pagamento falho de {0}? Continua no período de carência até {1} (a data não é prorrogada).
+ES	conf.cobro.fallido.suspende	¿Registrar el pago fallido de {0}? El período de gracia ya venció: la suscripción queda suspendida y no podrá hacer pedidos hasta que se registre un cobro.
+EN	conf.cobro.fallido.suspende	Record the failed payment of {0}? The grace period has ended: the subscription is suspended and no orders can be placed until a payment is recorded.
+RU	conf.cobro.fallido.suspende	Зарегистрировать неудачный платёж клиента {0}? Льготный период истёк: подписка приостанавливается, и заказы невозможны до регистрации оплаты.
+PT	conf.cobro.fallido.suspende	Registrar o pagamento falho de {0}? O período de carência já venceu: a assinatura fica suspensa e não poderá fazer pedidos até que um pagamento seja registrado.
+ES	mnu.sesion.cambiarclave	Cambiar contraseña
+EN	mnu.sesion.cambiarclave	Change password
+RU	mnu.sesion.cambiarclave	Сменить пароль
+PT	mnu.sesion.cambiarclave	Alterar senha
+ES	frm.cambioclave.voluntario.titulo	Cambiar contraseña
+EN	frm.cambioclave.voluntario.titulo	Change password
+RU	frm.cambioclave.voluntario.titulo	Смена пароля
+PT	frm.cambioclave.voluntario.titulo	Alterar senha
+ES	lbl.cambioclave.voluntario.info	Ingrese su contraseña actual y la nueva.
+EN	lbl.cambioclave.voluntario.info	Enter your current password and the new one.
+RU	lbl.cambioclave.voluntario.info	Введите текущий пароль и новый.
+PT	lbl.cambioclave.voluntario.info	Informe sua senha atual e a nova.
+ES	lbl.cambioclave.actual	Contraseña actual:
+EN	lbl.cambioclave.actual	Current password:
+RU	lbl.cambioclave.actual	Текущий пароль:
+PT	lbl.cambioclave.actual	Senha atual:
+ES	err.cambioclave.actualvacia	Ingrese su contraseña actual.
+EN	err.cambioclave.actualvacia	Enter your current password.
+RU	err.cambioclave.actualvacia	Введите текущий пароль.
+PT	err.cambioclave.actualvacia	Informe sua senha atual.
+ES	msg.cambioclave.voluntario.exito	Contraseña actualizada. Úsela la próxima vez que ingrese.
+EN	msg.cambioclave.voluntario.exito	Password updated. Use it the next time you sign in.
+RU	msg.cambioclave.voluntario.exito	Пароль обновлён. Используйте его при следующем входе.
+PT	msg.cambioclave.voluntario.exito	Senha atualizada. Use-a na próxima vez que entrar.
+ES	err.bll.usuario.clave_actual_incorrecta	La contraseña actual no es correcta.
+EN	err.bll.usuario.clave_actual_incorrecta	The current password is not correct.
+RU	err.bll.usuario.clave_actual_incorrecta	Текущий пароль указан неверно.
+PT	err.bll.usuario.clave_actual_incorrecta	A senha atual não está correta.
+ES	ayuda.Clientes.162	Alta, edición y baja de clientes.\n\n• Nuevo: registra los datos personales. El plan no se asigna acá: se contrata desde Nueva contratación y queda activo cuando Caja cobra.\n• Si el DNI ya existe, el formulario muestra el error y no se pierde lo cargado.\n• Baja: no se permite si el cliente tiene prendas en uso, una contratación pendiente de pago, un pedido en curso o cargos por daño o pérdida pendientes.\n• Editar no cambia la gracia, la pausa ni el beneficio por referido.\n• Exportar a XML: guarda en XML o JSON (según la extensión elegida) los clientes que muestra la grilla, con el filtro aplicado. Solo viajan sus datos propios; el archivo se propone en la carpeta Clientes.
+EN	ayuda.Clientes.162	Add, edit and deactivate customers.\n\n• New: records the personal data. The plan is not assigned here: it is sold from New subscription and becomes active when the Cashier collects it.\n• If the ID number already exists, the form shows the error and keeps what you typed.\n• Deactivate: not allowed if the customer has garments in use, a subscription pending payment, an order in progress or pending damage or loss charges.\n• Editing does not change the grace period, the pause or the referral benefit.\n• Export to XML: saves the customers shown in the grid, with the filter applied, as XML or JSON (depending on the chosen extension). Only their own data is exported; the file is suggested in the Clientes folder.
+RU	ayuda.Clientes.162	Создание, редактирование и деактивация клиентов.\n\n• Новый: регистрирует личные данные. Тариф здесь не назначается: он оформляется в «Новая подписка» и активируется после оплаты в кассе.\n• Если номер документа уже существует, форма показывает ошибку и сохраняет введённые данные.\n• Деактивация невозможна, если у клиента есть вещи в пользовании, неоплаченная подписка, заказ в работе или неоплаченные сборы за повреждение или потерю.\n• Редактирование не меняет льготный период, паузу и бонус за приглашение.\n• Экспорт в XML: сохраняет клиентов из таблицы (с учётом фильтра) в XML или JSON (в зависимости от выбранного расширения). Экспортируются только их собственные данные; файл предлагается в папке Clientes.
+PT	ayuda.Clientes.162	Cadastro, edição e desativação de clientes.\n\n• Novo: registra os dados pessoais. O plano não é atribuído aqui: é contratado em Nova contratação e fica ativo quando o Caixa cobra.\n• Se o documento já existir, o formulário mostra o erro e mantém o que foi digitado.\n• Desativar: não é permitido se o cliente tiver peças em uso, uma contratação pendente de pagamento, um pedido em andamento ou cobranças por dano ou perda pendentes.\n• Editar não altera a carência, a pausa nem o benefício por indicação.\n• Exportar para XML: salva os clientes exibidos na grade, com o filtro aplicado, em XML ou JSON (conforme a extensão escolhida). Só os dados próprios são exportados; o arquivo é sugerido na pasta Clientes.
+ES	ayuda.DashboardVendedor.162	Panel del Vendedor al iniciar sesión.\n\n• Indicadores: pedidos para atender, clientes registrados, contrataciones esperando a Caja y suscripciones a gestionar (vencidas o por vencer).\n• Tablero de pedidos: En control de stock, Con faltantes (hay que comunicarlo al cliente) y Separados (hay que formalizarlos).\n• Un clic en el indicador de pedidos o en una tarjeta abre Pedidos de Venta.\n• Actualizar: vuelve a cargar los datos.
+EN	ayuda.DashboardVendedor.162	The Salesperson's panel at sign-in.\n\n• Indicators: orders to handle, registered customers, subscriptions waiting for the Cashier and subscriptions to manage (expired or about to expire).\n• Order board: In stock control, With shortages (tell the customer) and Set aside (formalize them).\n• Clicking the orders indicator or a card opens Sales Orders.\n• Refresh: reloads the data.
+RU	ayuda.DashboardVendedor.162	Панель продавца при входе.\n\n• Показатели: заказы в работу, зарегистрированные клиенты, подписки, ожидающие кассу, и подписки к обработке (истёкшие или истекающие).\n• Доска заказов: «На контроле запасов», «С нехваткой» (нужно сообщить клиенту) и «Отложены» (нужно оформить).\n• Щелчок по показателю заказов или по карточке открывает «Заказы на продажу».\n• «Обновить»: заново загружает данные.
+PT	ayuda.DashboardVendedor.162	Painel do Vendedor ao iniciar sessão.\n\n• Indicadores: pedidos para atender, clientes cadastrados, contratações aguardando o Caixa e assinaturas a gerenciar (vencidas ou a vencer).\n• Quadro de pedidos: Em controle de estoque, Com faltas (é preciso comunicar ao cliente) e Separados (é preciso formalizá-los).\n• Um clique no indicador de pedidos ou em um cartão abre Pedidos de Venda.\n• Atualizar: recarrega os dados.
+ES	ayuda.BackupForm.162	Crear, restaurar y eliminar copias de seguridad de la base (solo Administrador). Antes de crear una copia se verifica la integridad de los datos.\n\nBackups automáticos (cifrados con la clave del equipo):\n• Al iniciar sesión (cualquier rol), si el último backup es más antiguo que el intervalo configurado (60 minutos por defecto; el Administrador lo cambia con "Backup automático al iniciar sesión...").\n• Cada 24 horas mientras la aplicación esté abierta.\n• Rotan entre auto_domingo.wfbak … auto_sabado.wfbak (uno por día de la semana) y se restauran sin contraseña, solo en este equipo.\n\nRestablecer datos de demo... (solo Administrador): borra los datos de negocio y vuelve a cargar los de prueba con las fechas corridas a hoy. Antes genera una copia sin cifrar WardrobeFlow_PrevioDemo_<fecha>_<usuario>.bak en la carpeta de backups (se restaura como cualquier otra) y, al terminar, verifica la integridad y reinicia la aplicación.
+EN	ayuda.BackupForm.162	Create, restore and delete database backups (Administrator only). Data integrity is checked before creating a backup.\n\nAutomatic backups (encrypted with this computer's key):\n• At login (any role), if the last backup is older than the configured interval (60 minutes by default; the Administrator changes it with "Automatic backup at login...").\n• Every 24 hours while the application is open.\n• They rotate over auto_domingo.wfbak … auto_sabado.wfbak (one per day of the week) and are restored without a password, only on this computer.\n\nReset demo data... (Administrator only): deletes the business data and reloads the sample data with the dates moved to today. It first creates an unencrypted backup WardrobeFlow_PrevioDemo_<date>_<user>.bak in the backups folder (restored like any other) and, when it finishes, checks integrity and restarts the application.
+RU	ayuda.BackupForm.162	Создание, восстановление и удаление резервных копий базы (только администратор). Перед созданием копии проверяется целостность данных.\n\nАвтоматические бэкапы (зашифрованы ключом компьютера):\n• При входе в систему (любая роль), если последний бэкап старше настроенного интервала (по умолчанию 60 минут; администратор меняет его кнопкой «Автоматический бэкап при входе...»).\n• Каждые 24 часа, пока приложение открыто.\n• Чередуются в файлах auto_domingo.wfbak … auto_sabado.wfbak (по одному на день недели) и восстанавливаются без пароля, только на этом компьютере.\n\nСбросить демо-данные... (только администратор): удаляет бизнес-данные и заново загружает тестовые данные с датами, сдвинутыми на сегодня. Сначала создаётся резервная копия без шифрования WardrobeFlow_PrevioDemo_<дата>_<пользователь>.bak в папке бэкапов (восстанавливается как любая другая), а по завершении проверяется целостность и приложение перезапускается.
+PT	ayuda.BackupForm.162	Criar, restaurar e excluir cópias de segurança do banco (só Administrador). Antes de criar uma cópia, a integridade dos dados é verificada.\n\nBackups automáticos (criptografados com a chave do computador):\n• Ao iniciar sessão (qualquer função), se o último backup for mais antigo que o intervalo configurado (60 minutos por padrão; o Administrador o altera com "Backup automático ao iniciar sessão...").\n• A cada 24 horas enquanto a aplicação estiver aberta.\n• Alternam entre auto_domingo.wfbak … auto_sabado.wfbak (um por dia da semana) e são restaurados sem senha, só neste computador.\n\nRestabelecer dados de demonstração... (só Administrador): exclui os dados de negócio e carrega novamente os dados de exemplo com as datas ajustadas para hoje. Antes gera uma cópia sem criptografia WardrobeFlow_PrevioDemo_<data>_<usuário>.bak na pasta de backups (restaurada como qualquer outra) e, ao terminar, verifica a integridade e reinicia a aplicação.
+ES	err.bll.backup.sin_clave_equipo	Este backup automático se cifró con la clave de este equipo y la clave no está disponible: no se puede restaurar. Use un backup manual (con contraseña).\n\n{0}
+EN	err.bll.backup.sin_clave_equipo	This automatic backup was encrypted with this computer's key and the key is not available: it cannot be restored. Use a manual backup (with a password).\n\n{0}
+RU	err.bll.backup.sin_clave_equipo	Этот автоматический бэкап зашифрован ключом этого компьютера, а ключ недоступен: восстановить его нельзя. Используйте ручной бэкап (с паролем).\n\n{0}
+PT	err.bll.backup.sin_clave_equipo	Este backup automático foi criptografado com a chave deste computador e a chave não está disponível: não é possível restaurá-lo. Use um backup manual (com senha).\n\n{0}
+ES	err.bll.backup.otro_equipo	Este backup automático se generó en otro equipo: solo se puede restaurar en el equipo que lo generó.
+EN	err.bll.backup.otro_equipo	This automatic backup was created on another computer: it can only be restored on the computer that created it.
+RU	err.bll.backup.otro_equipo	Этот автоматический бэкап создан на другом компьютере: восстановить его можно только там, где он был создан.
+PT	err.bll.backup.otro_equipo	Este backup automático foi gerado em outro computador: só pode ser restaurado no computador que o gerou.
+ES	ux.hint.CambioClaveObligatorioForm	Escriba su contraseña actual y dos veces la nueva, y presione Cambiar.
+EN	ux.hint.CambioClaveObligatorioForm	Type your current password and the new one twice, and press Change.
+RU	ux.hint.CambioClaveObligatorioForm	Введите текущий пароль и дважды новый, затем нажмите «Изменить».
+PT	ux.hint.CambioClaveObligatorioForm	Digite sua senha atual e duas vezes a nova, e pressione Alterar.
+ES	cli.email.nodisponible	(no disponible)
+EN	cli.email.nodisponible	(not available)
+RU	cli.email.nodisponible	(недоступно)
+PT	cli.email.nodisponible	(não disponível)
+ES	err.bll.cliente.email_largo	El email es demasiado largo (máximo {0} caracteres).
+EN	err.bll.cliente.email_largo	The email is too long (maximum {0} characters).
+RU	err.bll.cliente.email_largo	Email слишком длинный (максимум {0} символов).
+PT	err.bll.cliente.email_largo	O email é longo demais (máximo {0} caracteres).
+ES	dash.act.emailcifrado	Cifrado de emails de clientes
+EN	dash.act.emailcifrado	Customer email encryption
+RU	dash.act.emailcifrado	Шифрование email клиентов
+PT	dash.act.emailcifrado	Criptografia de emails de clientes
+ES	dash.act.prendareactivada	Reactivación de versión de prenda
+EN	dash.act.prendareactivada	Garment version reactivated
+RU	dash.act.prendareactivada	Восстановление версии вещи
+PT	dash.act.prendareactivada	Reativação de versão de roupa
+ES	ayuda.Prendas.162	Alta, edición y cambio de estado de las prendas.\n\n• Una prenda que entró a limpieza en el depósito se puede volver a dejar disponible o dar de baja, sin cargo.\n• Las que volvieron de un cliente se resuelven en Inspección de devolución, y las que el cliente no devuelve, con Reportar pérdida en Pedidos realizados.\n• Control de cambios (Depósito): muestra las versiones de la prenda elegida y permite volver a los datos de una anterior.
+EN	ayuda.Prendas.162	Add, edit and change the status of garments.\n\n• A garment put into cleaning at the warehouse can be made available again or retired, with no charge.\n• Garments returned by a customer are resolved in Return inspection, and those the customer does not return, with Report loss in Completed orders.\n• Change control (Warehouse): shows the versions of the selected garment and lets you go back to the data of an earlier one.
+RU	ayuda.Prendas.162	Создание, редактирование и смена статуса вещей.\n\n• Вещь, отправленную в чистку на складе, можно вернуть в доступные или списать без сбора.\n• Вещи, возвращённые клиентом, обрабатываются в «Проверке возврата», а невозвращённые оформляются через «Сообщить о потере» в «Выполненных заказах».\n• Контроль изменений (склад): показывает версии выбранной вещи и позволяет вернуться к данным одной из прежних.
+PT	ayuda.Prendas.162	Cadastro, edição e mudança de estado das peças.\n\n• Uma peça que entrou em limpeza no depósito pode voltar a ficar disponível ou ser baixada, sem cobrança.\n• As que voltaram de um cliente são resolvidas na Inspeção de devolução, e as que o cliente não devolve, com Informar perda em Pedidos realizados.\n• Controle de alterações (Depósito): mostra as versões da peça escolhida e permite voltar aos dados de uma anterior.
+ES	btn.prenda.controlcambios	Control de cambios
+EN	btn.prenda.controlcambios	Change control
+RU	btn.prenda.controlcambios	Контроль изменений
+PT	btn.prenda.controlcambios	Controle de alterações
+ES	frm.prendac.titulo	Control de cambios de la prenda
+EN	frm.prendac.titulo	Garment change control
+RU	frm.prendac.titulo	Контроль изменений вещи
+PT	frm.prendac.titulo	Controle de alterações da peça
+ES	lbl.prendac.info	Cada alta o modificación de la prenda deja una versión. Reactivar restaura los datos de catálogo; el estado no cambia.
+EN	lbl.prendac.info	Every addition or change to the garment leaves a version. Reactivating restores the catalogue data; the status does not change.
+RU	lbl.prendac.info	Каждое создание или изменение вещи оставляет версию. Восстановление возвращает данные каталога; статус не меняется.
+PT	lbl.prendac.info	Cada cadastro ou alteração da peça deixa uma versão. Reativar restaura os dados de catálogo; o estado não muda.
+ES	lbl.prendac.prenda	Prenda #{0}: {1}
+EN	lbl.prendac.prenda	Garment #{0}: {1}
+RU	lbl.prendac.prenda	Вещь №{0}: {1}
+PT	lbl.prendac.prenda	Peça #{0}: {1}
+ES	btn.prendac.reactivar	Reactivar versión
+EN	btn.prendac.reactivar	Reactivate version
+RU	btn.prendac.reactivar	Восстановить версию
+PT	btn.prendac.reactivar	Reativar versão
+ES	prendac.usuario.sistema	(sistema)
+EN	prendac.usuario.sistema	(system)
+RU	prendac.usuario.sistema	(система)
+PT	prendac.usuario.sistema	(sistema)
+ES	prendac.activa.si	Sí
+EN	prendac.activa.si	Yes
+RU	prendac.activa.si	Да
+PT	prendac.activa.si	Sim
+ES	prendac.op.alta	Alta
+EN	prendac.op.alta	Added
+RU	prendac.op.alta	Создание
+PT	prendac.op.alta	Cadastro
+ES	prendac.op.modificacion	Modificación
+EN	prendac.op.modificacion	Change
+RU	prendac.op.modificacion	Изменение
+PT	prendac.op.modificacion	Alteração
+ES	prendac.op.reactivacion	Reactivación
+EN	prendac.op.reactivacion	Reactivation
+RU	prendac.op.reactivacion	Восстановление
+PT	prendac.op.reactivacion	Reativação
+ES	col.prendac.fecha	Fecha
+EN	col.prendac.fecha	Date
+RU	col.prendac.fecha	Дата
+PT	col.prendac.fecha	Data
+ES	col.prendac.usuario	Usuario
+EN	col.prendac.usuario	User
+RU	col.prendac.usuario	Пользователь
+PT	col.prendac.usuario	Usuário
+ES	col.prendac.operacion	Operación
+EN	col.prendac.operacion	Operation
+RU	col.prendac.operacion	Операция
+PT	col.prendac.operacion	Operação
+ES	col.prendac.nombre	Nombre
+EN	col.prendac.nombre	Name
+RU	col.prendac.nombre	Название
+PT	col.prendac.nombre	Nome
+ES	col.prendac.descripcion	Descripción
+EN	col.prendac.descripcion	Description
+RU	col.prendac.descripcion	Описание
+PT	col.prendac.descripcion	Descrição
+ES	col.prendac.talle	Talle
+EN	col.prendac.talle	Size
+RU	col.prendac.talle	Размер
+PT	col.prendac.talle	Tamanho
+ES	col.prendac.color	Color
+EN	col.prendac.color	Colour
+RU	col.prendac.color	Цвет
+PT	col.prendac.color	Cor
+ES	col.prendac.categoria	Categoría
+EN	col.prendac.categoria	Category
+RU	col.prendac.categoria	Категория
+PT	col.prendac.categoria	Categoria
+ES	col.prendac.precio	Precio de reposición
+EN	col.prendac.precio	Replacement price
+RU	col.prendac.precio	Стоимость замены
+PT	col.prendac.precio	Preço de reposição
+ES	col.prendac.estado	Estado
+EN	col.prendac.estado	Status
+RU	col.prendac.estado	Статус
+PT	col.prendac.estado	Estado
+ES	col.prendac.activa	Activa
+EN	col.prendac.activa	Active
+RU	col.prendac.activa	Активна
+PT	col.prendac.activa	Ativa
+ES	conf.prendac.reactivar	¿Reactivar la versión del {0} de «{1}»? La prenda vuelve a esos datos de catálogo (nombre, descripción, talle, color, categoría y precio de reposición); el estado no cambia.
+EN	conf.prendac.reactivar	Reactivate the {0} version of «{1}»? The garment goes back to that catalogue data (name, description, size, colour, category and replacement price); the status does not change.
+RU	conf.prendac.reactivar	Восстановить версию от {0} вещи «{1}»? Вещь вернётся к этим данным каталога (название, описание, размер, цвет, категория и стоимость замены); статус не изменится.
+PT	conf.prendac.reactivar	Reativar a versão de {0} de «{1}»? A peça volta a esses dados de catálogo (nome, descrição, tamanho, cor, categoria e preço de reposição); o estado não muda.
+ES	conf.prendac.reactivar.tit	Reactivar versión
+EN	conf.prendac.reactivar.tit	Reactivate version
+RU	conf.prendac.reactivar.tit	Восстановить версию
+PT	conf.prendac.reactivar.tit	Reativar versão
+ES	msg.prendac.reactivada	Versión del {0} reactivada: se registró como una versión nueva.
+EN	msg.prendac.reactivada	Version of {0} reactivated: it was recorded as a new version.
+RU	msg.prendac.reactivada	Версия от {0} восстановлена: она записана как новая версия.
+PT	msg.prendac.reactivada	Versão de {0} reativada: foi registrada como uma nova versão.
+ES	msg.prendac.reactivada.grilla	Versión reactivada: la prenda «{0}» volvió a los datos de esa versión.
+EN	msg.prendac.reactivada.grilla	Version reactivated: the garment «{0}» went back to that version's data.
+RU	msg.prendac.reactivada.grilla	Версия восстановлена: вещь «{0}» вернулась к данным этой версии.
+PT	msg.prendac.reactivada.grilla	Versão reativada: a peça «{0}» voltou aos dados dessa versão.
+ES	msg.prendac.conteo	{0} versiones.
+EN	msg.prendac.conteo	{0} versions.
+RU	msg.prendac.conteo	Версий: {0}.
+PT	msg.prendac.conteo	{0} versões.
+ES	err.bll.prenda.inexistente	La prenda no existe.
+EN	err.bll.prenda.inexistente	The garment does not exist.
+RU	err.bll.prenda.inexistente	Вещь не существует.
+PT	err.bll.prenda.inexistente	A peça não existe.
+ES	err.bll.prendac.inexistente	La versión elegida ya no existe.
+EN	err.bll.prendac.inexistente	The selected version no longer exists.
+RU	err.bll.prendac.inexistente	Выбранная версия больше не существует.
+PT	err.bll.prendac.inexistente	A versão escolhida não existe mais.
+ES	err.bll.prendac.baja	La prenda está dada de baja: no se puede reactivar una versión anterior.
+EN	err.bll.prendac.baja	The garment has been retired: an earlier version cannot be reactivated.
+RU	err.bll.prendac.baja	Вещь списана: восстановить прежнюю версию нельзя.
+PT	err.bll.prendac.baja	A peça foi baixada: não é possível reativar uma versão anterior.
+ES	err.bll.prendac.activa	Esa versión ya es la activa: no hay nada que reactivar.
+EN	err.bll.prendac.activa	That version is already the active one: there is nothing to reactivate.
+RU	err.bll.prendac.activa	Эта версия уже активна: восстанавливать нечего.
+PT	err.bll.prendac.activa	Essa versão já é a ativa: não há nada para reativar.
+ES	err.bll.prendac.categoria	La categoría «{0}» de esa versión ya no está en el catálogo: no se puede reactivar.
+EN	err.bll.prendac.categoria	The category «{0}» of that version is no longer in the catalogue: it cannot be reactivated.
+RU	err.bll.prendac.categoria	Категории «{0}» из этой версии больше нет в каталоге: восстановить нельзя.
+PT	err.bll.prendac.categoria	A categoria «{0}» dessa versão não está mais no catálogo: não é possível reativar.
+ES	err.bll.prendac.concurrencia	La prenda cambió mientras tanto (otra sesión la modificó o la dio de baja). Vuelva a abrir el control de cambios.
+EN	err.bll.prendac.concurrencia	The garment changed in the meantime (another session modified or retired it). Open the change control again.
+RU	err.bll.prendac.concurrencia	Вещь тем временем изменилась (другой сеанс изменил или списал её). Откройте контроль изменений заново.
+PT	err.bll.prendac.concurrencia	A peça mudou nesse meio-tempo (outra sessão a alterou ou baixou). Abra o controle de alterações novamente.
+ES	ayuda.PrendaControlCambiosForm.titulo	Control de cambios de la prenda
+EN	ayuda.PrendaControlCambiosForm.titulo	Garment change control
+RU	ayuda.PrendaControlCambiosForm.titulo	Контроль изменений вещи
+PT	ayuda.PrendaControlCambiosForm.titulo	Controle de alterações da peça
+ES	ayuda.PrendaControlCambiosForm	Versiones de los datos de una prenda (CU20-SIS, Depósito).\n\n• Cada alta o modificación deja una versión con la fecha, el usuario y la operación (Alta, Modificación o Reactivación); la activa, en negrita, es la que coincide con los datos actuales.\n• Reactivar versión: la prenda vuelve al nombre, descripción, talle, color, categoría y precio de reposición de la versión elegida, y eso queda como una versión nueva. El estado no cambia.\n• No se puede reactivar la versión activa ni las versiones de una prenda dada de baja.
+EN	ayuda.PrendaControlCambiosForm	Versions of a garment's data (CU20-SIS, Warehouse).\n\n• Every addition or change leaves a version with the date, the user and the operation (Added, Change or Reactivation); the active one, in bold, matches the current data.\n• Reactivate version: the garment goes back to the name, description, size, colour, category and replacement price of the selected version, and that is recorded as a new version. The status does not change.\n• The active version and the versions of a retired garment cannot be reactivated.
+RU	ayuda.PrendaControlCambiosForm	Версии данных вещи (CU20-SIS, склад).\n\n• Каждое создание или изменение оставляет версию с датой, пользователем и операцией (Создание, Изменение или Восстановление); активная, выделенная жирным, совпадает с текущими данными.\n• Восстановить версию: вещь возвращается к названию, описанию, размеру, цвету, категории и стоимости замены выбранной версии, и это записывается как новая версия. Статус не меняется.\n• Нельзя восстановить активную версию и версии списанной вещи.
+PT	ayuda.PrendaControlCambiosForm	Versões dos dados de uma peça (CU20-SIS, Depósito).\n\n• Cada cadastro ou alteração deixa uma versão com a data, o usuário e a operação (Cadastro, Alteração ou Reativação); a ativa, em negrito, é a que coincide com os dados atuais.\n• Reativar versão: a peça volta ao nome, descrição, tamanho, cor, categoria e preço de reposição da versão escolhida, e isso fica registrado como uma nova versão. O estado não muda.\n• Não é possível reativar a versão ativa nem as versões de uma peça baixada.

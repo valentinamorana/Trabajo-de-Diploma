@@ -5,38 +5,13 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Punto de Acceso a la Base de Datos (Patrón Singleton).
-    ///
-    /// PATRÓN SINGLETON: Garantiza una única instancia de la clase Acceso en toda la
-    /// aplicación, centralizando la gestión del acceso a datos.
-    ///
-    /// Implementación thread-safe con "double-checked locking":
-    ///   - Primera verificación fuera del lock: evita overhead cuando ya existe instancia.
-    ///   - Segunda verificación dentro del lock: previene condiciones de carrera.
-    ///
-    /// ESTRATEGIA DE CONEXIÓN: nueva conexión por operación:
-    ///   Cada llamada a Leer() o Escribir() abre una SqlConnection propia dentro de un
-    ///   bloque using, garantizando que se libere al terminar. ADO.NET gestiona
-    ///   automáticamente un pool de conexiones, por lo que este patrón es eficiente
-    ///   y evita conexiones colgadas por timeout o fallos de red.
-    ///
-    /// La cadena de conexión se lee de App.config (connectionStrings["WardrobeFlowDB"]),
-    /// de modo que cambiar el servidor no requiere recompilar.
-    ///
-    /// La clase es sealed: impide la herencia, que podría romper el invariante Singleton.
-    /// </summary>
     public sealed class Acceso
     {
-        // Singleton
         private static volatile Acceso _instance;
         private static readonly object _lock = new object();
 
-        // Cadena de conexión leída una sola vez desde App.config al construir el Singleton
         private readonly string _cadenaConexion;
 
-        // Constructor privado: lee la connection string de App.config.
-        // La única forma de obtener una instancia es mediante GetInstance().
         private Acceso()
         {
             var entry = ConfigurationManager.ConnectionStrings["WardrobeFlowDB"]
@@ -46,8 +21,6 @@ namespace DAL
             _cadenaConexion = entry.ConnectionString;
         }
 
-        // Punto de acceso global al Singleton de Acceso.
-        // Implementa "double-checked locking" para thread-safety con mínimo overhead.
         public static Acceso GetInstance()
         {
             if (_instance == null)
@@ -61,15 +34,43 @@ namespace DAL
             return _instance;
         }
 
-        // Ejecuta una consulta SELECT y retorna los resultados en un DataTable.
-        // Abre una conexión nueva, la usa y la devuelve al pool al salir del using.
+        public const byte OperacionReactivacion = 0x52;
+
+        private const string ParametroContexto = "@__ContextoWF";
+        private const string SetContexto = "SET CONTEXT_INFO " + ParametroContexto + ";\n";
+
+        public static byte[] ContextoDeEscritura(byte operacion = 0)
+        {
+            int id = 0;
+            try
+            {
+                if (Seguridad.SessionManager.IsLoggedIn)
+                    id = Seguridad.SessionManager.GetInstance().Usuario?.Id ?? 0;
+            }
+            catch (Exception) { id = 0; }
+            return new[] { (byte)(id >> 24), (byte)(id >> 16), (byte)(id >> 8), (byte)id, operacion };
+        }
+
+        private static SqlParameter NuevoParametroContexto(byte operacion = 0) =>
+            new SqlParameter(ParametroContexto, SqlDbType.VarBinary, 128) { Value = ContextoDeEscritura(operacion) };
+
+        public static void EstablecerContexto(SqlConnection cn, SqlTransaction tx, byte operacion = 0)
+        {
+            using (var cmd = new SqlCommand("SET CONTEXT_INFO " + ParametroContexto, cn, tx))
+            {
+                cmd.Parameters.Add(NuevoParametroContexto(operacion));
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public DataTable Leer(string consulta, SqlParameter[] parametros)
         {
             using (SqlConnection conexion = new SqlConnection(_cadenaConexion))
-            using (SqlCommand cmd = new SqlCommand(consulta, conexion))
+            using (SqlCommand cmd = new SqlCommand(SetContexto + consulta, conexion))
             {
                 if (parametros != null)
                     cmd.Parameters.AddRange(parametros);
+                cmd.Parameters.Add(NuevoParametroContexto());
 
                 conexion.Open();
                 DataTable tabla = new DataTable();
@@ -79,30 +80,22 @@ namespace DAL
             }
         }
 
-        // Ejecuta una sentencia INSERT, UPDATE o DELETE.
-        // Abre una conexión nueva, la usa y la devuelve al pool al salir del using.
         public int Escribir(string consulta, SqlParameter[] parametros)
         {
             using (SqlConnection conexion = new SqlConnection(_cadenaConexion))
-            using (SqlCommand cmd = new SqlCommand(consulta, conexion))
+            using (SqlCommand cmd = new SqlCommand(SetContexto + consulta, conexion))
             {
                 if (parametros != null)
                     cmd.Parameters.AddRange(parametros);
+                cmd.Parameters.Add(NuevoParametroContexto());
 
                 conexion.Open();
                 return cmd.ExecuteNonQuery();
             }
         }
 
-        // Verifica que la base de datos esté disponible intentando abrir una conexión.
-        // Se llama desde BLL.Configuracion al arranque de la aplicación.
         public bool VerificarConexion() => VerificarConexion(out _);
 
-        /// <summary>
-        /// Igual que <see cref="VerificarConexion()"/>, pero devuelve la excepción de la falla (SqlException con
-        /// su número: base inexistente, login rechazado, servidor que no responde…) para que la BLL explique la
-        /// causa concreta. No se traga el error: queda en el trace y vuelve en <paramref name="error"/>.
-        /// </summary>
         public bool VerificarConexion(out Exception error)
         {
             error = null;
@@ -122,17 +115,6 @@ namespace DAL
             }
         }
 
-        /// <summary>
-        /// Ejecuta un conjunto de operaciones dentro de una transacción SQL atómica.
-        /// Si cualquier operación lanza una excepción, se hace Rollback y se re-lanza.
-        /// Si todas tienen éxito, se hace Commit.
-        ///
-        /// La acción recibe la SqlConnection y el SqlTransaction abiertos, y debe
-        /// usarlos para construir sus SqlCommands (cmd.Transaction = tx).
-        ///
-        /// Uso típico: operaciones que involucran múltiples tablas (ej: Alta de Pedido
-        /// que también actualiza Prenda y escribe en PedidoPrenda).
-        /// </summary>
         public void EjecutarTransaccion(Action<SqlConnection, SqlTransaction> accion)
         {
             using (var conexion = new SqlConnection(_cadenaConexion))
@@ -142,6 +124,7 @@ namespace DAL
                 {
                     try
                     {
+                        EstablecerContexto(conexion, tx);
                         accion(conexion, tx);
                         tx.Commit();
                     }

@@ -3,10 +3,6 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// Selección de un cliente en un combo (por ejemplo, para anotarlo en la lista de espera de una
-    /// prenda desde Prendas). Hecho con el Diseñador; los textos los pasa quien lo abre.
-    /// </summary>
     public partial class SeleccionClienteDialog : Form
     {
         public SeleccionClienteDialog()

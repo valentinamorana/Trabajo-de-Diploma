@@ -5,28 +5,15 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// Aplica las preferencias de UI del usuario en sesión (fuente, tamaño, tema) a los
-    /// formularios. Mantiene en memoria la preferencia activa (cargada al ingresar) y la
-    /// re-aplica en vivo cuando cambia desde "Mi Perfil".
-    ///
-    /// Tema CLARO: solo cambia la tipografía (respeta el diseño/colores originales).
-    /// Tema OSCURO: además oscurece fondos y aclara textos de los controles estándar.
-    /// </summary>
     internal static class PreferenciasUI
     {
         public static BE.Preferencia Actual { get; private set; } = new BE.Preferencia();
 
-        // Punto de referencia (pt) del tamaño "Normal": la escala se calcula relativa a esto.
         private const float TamanoBase = 9f;
 
-        // Recuerda la fuente de DISEÑO de cada control la primera vez que se lo toca. Así el tamaño
-        // se escala SIEMPRE desde el original (no se va acumulando en cada re-aplicación) y se
-        // preserva la jerarquía tipográfica (un título grande sigue siendo proporcionalmente grande).
         private static readonly ConditionalWeakTable<Control, Font> _fuenteOriginal =
             new ConditionalWeakTable<Control, Font>();
 
-        // Carga la preferencia del usuario desde BD (defaults si no hay / tabla sin migrar).
         public static void Cargar(int idUsuario)
         {
             try { Actual = new BLL.Preferencia().Obtener(idUsuario) ?? new BE.Preferencia(); }
@@ -41,8 +28,6 @@ namespace GUI
             AplicarFormatoFecha();
         }
 
-        // "Formato de fecha" de Mi Perfil: pasa a ser el formato corto de la cultura de la app, que es
-        // el que usan las fechas de la GUI ("d"/"g") y las columnas de fecha de las grillas.
         private static void AplicarFormatoFecha()
         {
             string fmt = string.IsNullOrEmpty(Actual.FormatoFecha) ? "dd/MM/yyyy" : Actual.FormatoFecha;
@@ -56,7 +41,6 @@ namespace GUI
             catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[PreferenciasUI] Formato de fecha inválido: " + ex.Message); }
         }
 
-        // Aplica fuente (y tema si es oscuro) a un formulario y todos sus controles.
         public static void Aplicar(Control root)
         {
             if (root == null) return;
@@ -68,9 +52,6 @@ namespace GUI
 
         private static void AplicarRec(Control c, string familia, float tam, bool oscuro, bool esRaiz)
         {
-            // Escalar la fuente DESDE el tamaño de diseño original de cada control, no a un tamaño
-            // absoluto único (eso aplanaba toda la tipografía y rompía los layouts). Se conserva
-            // el estilo (negrita/itálica) y la proporción entre títulos y textos.
             Font original = _fuenteOriginal.GetValue(c, ctrl => ctrl.Font);
             float factor  = tam / TamanoBase;
             try { c.Font = new Font(familia, original.Size * factor, original.Style); } catch { }
@@ -91,8 +72,6 @@ namespace GUI
                     grid.BackgroundColor = Tema.OscuroGrilla;
                     grid.DefaultCellStyle.BackColor = Tema.OscuroControl;
                     grid.DefaultCellStyle.ForeColor = Color.Gainsboro;
-                    // Filas alternadas: el estilo claro (rosa muy claro) con texto Gainsboro dejaba
-                    // una fila de cada dos ilegible.
                     grid.AlternatingRowsDefaultCellStyle.BackColor = Tema.OscuroGrilla;
                     grid.AlternatingRowsDefaultCellStyle.ForeColor = Color.Gainsboro;
                     grid.EnableHeadersVisualStyles = false;
@@ -105,7 +84,6 @@ namespace GUI
                 AplicarRec(hijo, familia, tam, oscuro, esRaiz: false);
         }
 
-        // Re-aplica a TODOS los formularios abiertos (tras guardar en Mi Perfil).
         public static void ReaplicarTodo()
         {
             foreach (Form f in Application.OpenForms)

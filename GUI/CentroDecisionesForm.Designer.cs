@@ -33,7 +33,6 @@ namespace GUI
             ChartArea areaMedicion = new ChartArea();
             Legend leyendaMedicion = new Legend();
             this.tip = new ToolTip(this.components);
-            // Encabezado: filtros del análisis
             this.pnlEncabezado = new Panel();
             this.lblTitulo = new Label();
             this.lblDesde = new Label();
@@ -50,7 +49,6 @@ namespace GUI
             this.lblComparacion = new Label();
             this.lblMensaje = new Label();
             this.tabs = new TabControl();
-            // Pestaña Analizar
             this.tabAnalizar = new TabPage();
             this.tabCohortes = new TabPage();
             this.panelCohortes = new GUI.Inteligencia.PanelCohortes();
@@ -65,7 +63,6 @@ namespace GUI
             this.chartRiesgo = new Chart();
             this.chartStock = new Chart();
             this.chartRotacion = new Chart();
-            // Pestaña Recomendaciones
             this.tabRecomendaciones = new TabPage();
             this.pnlRecsBarra = new Panel();
             this.lblRecsResumen = new Label();
@@ -85,7 +82,6 @@ namespace GUI
             this.lblDias = new Label();
             this.btnSimularOpcion = new Button();
             this.lblSimularMotivo = new Label();
-            // Pestaña Historial de decisiones
             this.tabHistorial = new TabPage();
             this.pnlHistFiltros = new Panel();
             this.lblHistDesde = new Label();
@@ -103,7 +99,6 @@ namespace GUI
             this.lblHistResumen = new Label();
             this.btnVerConstancia = new Button();
             this.btnAbrirConstancia = new Button();
-            // Pestaña Simulador
             this.tabSimulador = new TabPage();
             this.pnlSimEntradas = new Panel();
             this.lblSimPlan = new Label();
@@ -130,7 +125,6 @@ namespace GUI
             this.splitSim = new SplitContainer();
             this.chartSensibilidad = new Chart();
             this.dgvEscenarios = new DataGridView();
-            // Pestaña Medir resultado
             this.tabMedir = new TabPage();
             this.pnlMedirFiltros = new Panel();
             this.lblMedirDesde = new Label();
@@ -198,7 +192,6 @@ namespace GUI
             this.pnlMedirVeredicto.SuspendLayout();
             this.SuspendLayout();
 
-            // ══ Encabezado ═════════════════════════════════════════════════════
             this.pnlEncabezado.Dock = DockStyle.Top;
             this.pnlEncabezado.Height = 96;
             this.pnlEncabezado.BackColor = Tema.Papel;
@@ -276,8 +269,6 @@ namespace GUI
             this.btnAnalizar.UseVisualStyleBackColor = true;
             this.btnAnalizar.Click += new System.EventHandler(this.BtnAnalizar_Click);
 
-            // «Parámetros del análisis» y «Glosario» van en la fila del título, pegados al borde derecho
-            // (anclados a la derecha: siguen ahí al agrandar la ventana o con la pantalla dividida).
             this.btnUmbrales.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             this.btnUmbrales.Location = new Point(910, 6);
             this.btnUmbrales.Name = "btnUmbrales";
@@ -310,13 +301,11 @@ namespace GUI
             this.lblComparacion.Location = new Point(12, 74);
             this.lblComparacion.Name = "lblComparacion";
 
-            // ══ Mensaje (barra inferior) ═══════════════════════════════════════
             this.lblMensaje.Dock = DockStyle.Bottom;
             this.lblMensaje.Height = 24;
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Padding = new Padding(8, 4, 8, 0);
 
-            // ══ Pestañas ═══════════════════════════════════════════════════════
             this.tabs.Controls.Add(this.tabAnalizar);
             this.tabs.Controls.Add(this.tabCohortes);
             this.tabs.Controls.Add(this.tabRecomendaciones);
@@ -329,12 +318,12 @@ namespace GUI
             this.tabs.SelectedIndex = 0;
             this.tabs.TabIndex = 10;
 
-            // ── 1. Analizar ────────────────────────────────────────────────────
             this.tabAnalizar.Controls.Add(this.tlpGraficos);
             this.tabAnalizar.Controls.Add(this.pnlAnalizarBarra);
             this.tabAnalizar.Controls.Add(this.flpKpis);
             this.tabAnalizar.Name = "tabAnalizar";
             this.tabAnalizar.Padding = new Padding(4);
+            this.tabAnalizar.AutoScroll = true;
             this.tabAnalizar.Text = "1. Analizar";
             this.tabAnalizar.BackColor = Tema.PanelClaro;
 
@@ -344,9 +333,6 @@ namespace GUI
             this.flpKpis.Name = "flpKpis";
             this.flpKpis.Padding = new Padding(2);
 
-            // Barra bajo los indicadores: avisos del análisis a la izquierda y «↻ Actualizar» a la derecha
-            // (vuelve a analizar con los filtros del encabezado; anclado a la derecha, no tapa nada al dividir
-            // o achicar la pantalla).
             this.pnlAnalizarBarra.Dock = DockStyle.Top;
             this.pnlAnalizarBarra.Height = 36;
             this.pnlAnalizarBarra.Name = "pnlAnalizarBarra";
@@ -379,6 +365,7 @@ namespace GUI
             this.tlpGraficos.Controls.Add(this.chartStock, 0, 1);
             this.tlpGraficos.Controls.Add(this.chartRotacion, 1, 1);
             this.tlpGraficos.Dock = DockStyle.Fill;
+            this.tlpGraficos.MinimumSize = new Size(0, 520);
             this.tlpGraficos.Name = "tlpGraficos";
 
             areaTendencia.Name = "principal";
@@ -386,8 +373,7 @@ namespace GUI
             this.chartTendencia.ChartAreas.Add(areaTendencia);
             this.chartTendencia.Legends.Add(leyendaTendencia);
             this.chartTendencia.Dock = DockStyle.Fill;
-            // MSChart no admite ancho o alto 0 (pasa al escalar una pestaña que todavía no se mostró).
-            this.chartTendencia.MinimumSize = new Size(120, 90);
+            this.chartTendencia.MinimumSize = new Size(120, 260);
             this.chartTendencia.Name = "chartTendencia";
 
             areaRiesgo.Name = "principal";
@@ -395,8 +381,7 @@ namespace GUI
             this.chartRiesgo.ChartAreas.Add(areaRiesgo);
             this.chartRiesgo.Legends.Add(leyendaRiesgo);
             this.chartRiesgo.Dock = DockStyle.Fill;
-            // MSChart no admite ancho o alto 0 (pasa al escalar una pestaña que todavía no se mostró).
-            this.chartRiesgo.MinimumSize = new Size(120, 90);
+            this.chartRiesgo.MinimumSize = new Size(120, 260);
             this.chartRiesgo.Name = "chartRiesgo";
 
             areaStock.Name = "principal";
@@ -404,8 +389,7 @@ namespace GUI
             this.chartStock.ChartAreas.Add(areaStock);
             this.chartStock.Legends.Add(leyendaStock);
             this.chartStock.Dock = DockStyle.Fill;
-            // MSChart no admite ancho o alto 0 (pasa al escalar una pestaña que todavía no se mostró).
-            this.chartStock.MinimumSize = new Size(120, 90);
+            this.chartStock.MinimumSize = new Size(120, 240);
             this.chartStock.Name = "chartStock";
 
             areaRotacion.Name = "principal";
@@ -413,11 +397,9 @@ namespace GUI
             this.chartRotacion.ChartAreas.Add(areaRotacion);
             this.chartRotacion.Legends.Add(leyendaRotacion);
             this.chartRotacion.Dock = DockStyle.Fill;
-            // MSChart no admite ancho o alto 0 (pasa al escalar una pestaña que todavía no se mostró).
-            this.chartRotacion.MinimumSize = new Size(120, 90);
+            this.chartRotacion.MinimumSize = new Size(120, 240);
             this.chartRotacion.Name = "chartRotacion";
 
-            // ── 2. Recomendaciones ─────────────────────────────────────────────
             this.tabRecomendaciones.Controls.Add(this.splitRecs);
             this.tabRecomendaciones.Controls.Add(this.pnlRecsBarra);
             this.tabRecomendaciones.Name = "tabRecomendaciones";
@@ -484,8 +466,6 @@ namespace GUI
             this.pnlOpciones.Controls.Add(this.pnlAcciones);
             this.pnlOpciones.Controls.Add(this.lblSimularMotivo);
 
-            // Debajo de los botones: por qué «Simular esta opción» está deshabilitado (un botón deshabilitado no
-            // muestra su tooltip). Solo visible cuando la opción elegida no se puede simular.
             this.lblSimularMotivo.AutoEllipsis = true;
             this.lblSimularMotivo.Dock = DockStyle.Bottom;
             this.lblSimularMotivo.Font = Tema.FuentePequena;
@@ -512,8 +492,6 @@ namespace GUI
             this.dgvOpciones.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.dgvOpciones.SelectionChanged += new System.EventHandler(this.DgvOpciones_SelectionChanged);
 
-            // Fluye y baja de fila si no entra: con la ventana chica o la pantalla dividida ningún botón
-            // queda cortado (antes «Simular esta opción» quedaba fuera del panel).
             this.pnlAcciones.Dock = DockStyle.Bottom;
             this.pnlAcciones.AutoSize = true;
             this.pnlAcciones.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -569,7 +547,6 @@ namespace GUI
             this.btnSimularOpcion.UseVisualStyleBackColor = true;
             this.btnSimularOpcion.Click += new System.EventHandler(this.BtnSimularOpcion_Click);
 
-            // ── 3. Historial de decisiones ─────────────────────────────────────
             this.tabHistorial.Controls.Add(this.dgvHistorial);
             this.tabHistorial.Controls.Add(this.pnlHistFiltros);
             this.tabHistorial.Controls.Add(this.pnlHistAcciones);
@@ -668,7 +645,6 @@ namespace GUI
             this.btnHistDescartar.UseVisualStyleBackColor = true;
             this.btnHistDescartar.Click += new System.EventHandler(this.BtnHistDescartar_Click);
 
-            // Constancia de la decisión (1.6.1): ver la foto guardada al decidir y abrir una exportada (XML o JSON).
             this.btnVerConstancia.Location = new Point(386, 7);
             this.btnVerConstancia.Name = "btnVerConstancia";
             this.btnVerConstancia.Size = new Size(160, 30);
@@ -687,7 +663,6 @@ namespace GUI
             this.lblHistResumen.Location = new Point(6, 46);
             this.lblHistResumen.Name = "lblHistResumen";
 
-            // ── 4. Simulador ───────────────────────────────────────────────────
             this.tabSimulador.Controls.Add(this.splitSim);
             this.tabSimulador.Controls.Add(this.pnlSimEntradas);
             this.tabSimulador.Name = "tabSimulador";
@@ -852,7 +827,6 @@ namespace GUI
             this.chartSensibilidad.ChartAreas.Add(areaSensibilidad);
             this.chartSensibilidad.Legends.Add(leyendaSensibilidad);
             this.chartSensibilidad.Dock = DockStyle.Fill;
-            // MSChart no admite ancho o alto 0 (pasa al escalar una pestaña que todavía no se mostró).
             this.chartSensibilidad.MinimumSize = new Size(120, 90);
             this.chartSensibilidad.Name = "chartSensibilidad";
 
@@ -863,7 +837,6 @@ namespace GUI
             this.dgvEscenarios.Name = "dgvEscenarios";
             this.dgvEscenarios.ReadOnly = true;
 
-            // ── 1b. Cohortes (control propio Inteligencia.PanelCohortes) ─────────
             this.tabCohortes.BackColor = Tema.Papel;
             this.tabCohortes.Controls.Add(this.panelCohortes);
             this.tabCohortes.Name = "tabCohortes";
@@ -873,7 +846,6 @@ namespace GUI
             this.panelCohortes.Dock = DockStyle.Fill;
             this.panelCohortes.Name = "panelCohortes";
 
-            // ── 6. Metas (control propio Inteligencia.PanelMetasComerciales) ─────
             this.tabMetas.BackColor = Tema.Papel;
             this.tabMetas.Controls.Add(this.panelMetas);
             this.tabMetas.Name = "tabMetas";
@@ -883,7 +855,6 @@ namespace GUI
             this.panelMetas.Dock = DockStyle.Fill;
             this.panelMetas.Name = "panelMetas";
 
-            // ── 5. Medir resultado ─────────────────────────────────────────────
             this.tabMedir.Controls.Add(this.splitMedir);
             this.tabMedir.Controls.Add(this.pnlMedirFiltros);
             this.tabMedir.Name = "tabMedir";
@@ -957,7 +928,6 @@ namespace GUI
             this.chartMedicion.ChartAreas.Add(areaMedicion);
             this.chartMedicion.Legends.Add(leyendaMedicion);
             this.chartMedicion.Dock = DockStyle.Fill;
-            // MSChart no admite ancho o alto 0 (pasa al escalar una pestaña que todavía no se mostró).
             this.chartMedicion.MinimumSize = new Size(120, 90);
             this.chartMedicion.Name = "chartMedicion";
 
@@ -986,7 +956,6 @@ namespace GUI
             this.btnAplicarVeredicto.UseVisualStyleBackColor = true;
             this.btnAplicarVeredicto.Click += new System.EventHandler(this.BtnAplicarVeredicto_Click);
 
-            // ══ CentroDecisionesForm ═══════════════════════════════════════════
             this.AutoScaleMode = AutoScaleMode.Font;
             this.ClientSize = new Size(1240, 780);
             this.MinimumSize = new Size(1000, 620);

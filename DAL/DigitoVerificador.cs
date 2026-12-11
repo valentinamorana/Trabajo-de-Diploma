@@ -6,41 +6,14 @@ using System.Globalization;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: T07 Dígitos Verificadores.
-    ///
-    /// Opera sobre:
-    ///   [Tabla].DVH: dígito verificador horizontal por fila de cada tabla protegida
-    ///   [DVVertical]: dígito verificador vertical por tabla
-    ///   [ParametroSistema]: versión del FORMATO de los DV ('FormatoDV') y la marca de
-    ///                        inicialización pendiente que deja el script de instalación.
-    ///
-    /// REGLAS (formato 2):
-    ///   • Tras cada escritura legítima se recalcula SOLO el DVH de la fila afectada y el DVV se
-    ///     recalcula a partir de los DVH ALMACENADOS (no de los recalculados): así una fila
-    ///     manipulada por fuera del sistema sigue detectándose aunque después se escriba otra.
-    ///   • El recálculo se serializa con sp_getapplock (un bloqueo de aplicación por tabla) dentro
-    ///     de su propia transacción, para que dos escrituras simultáneas no se pisen el DVV.
-    ///   • Los valores se normalizan con <see cref="Formatear"/> (formato invariante), de modo que
-    ///     el DVH no dependa de la cultura regional del equipo.
-    ///   • Recalcular TODA una tabla queda reservado al recálculo administrativo explícito
-    ///     ("Recalcular todo"/"Asumir pérdida") y a la inicialización tras instalar/actualizar.
-    /// </summary>
     public class DigitoVerificador : BaseDAL
     {
-        // ── Versión del formato y marcas de instalación ────────────────────────────
-        // Formato 2: Usuario incluye Activo/RequiereCambioClave/CantidadBloqueos/FechaBloqueo;
-        // Cliente incluye plan, fechas de suscripción, crédito, referente y Activo; Pedido incluye
-        // las columnas de PN01 y la confirmación de cada línea; se protegen además Contratacion y
-        // PermisoRelacion; fechas y decimales en formato invariante.
         public const int    FormatoActual       = 2;
         public const string ClaveFormato        = "FormatoDV";
         public const string ClavePendiente      = "DVInicializacionPendiente";
 
-        // Prefijo del recurso de sp_getapplock.
         private const string PrefijoBloqueo = "WardrobeFlow.DV.";
 
-        // ── Normalización de valores (fuente única) ───────────────────────────────
         public const string FormatoFecha = "yyyy-MM-ddTHH:mm:ss.fff";
 
         public static string Formatear(object valor)
@@ -57,8 +30,6 @@ namespace DAL
             }
         }
 
-        // ── DVVertical ────────────────────────────────────────────────────────────
-        // Lee el DVV almacenado para una tabla. Retorna null si no existe registro.
         public int? ObtenerDVV(string nombreTabla)
         {
             try
@@ -91,7 +62,6 @@ namespace DAL
             }
         }
 
-        // ── ParametroSistema ──────────────────────────────────────────────────────
         public string ObtenerParametro(string clave)
         {
             DataTable dt = acceso.Leer(
@@ -115,9 +85,6 @@ namespace DAL
                 });
         }
 
-        // ── Bloqueo de aplicación por tabla ─────────────────────────────────────────
-        // Toma un bloqueo EXCLUSIVO de aplicación sobre el DV de la tabla, ligado a la
-        // transacción (se libera solo al confirmar o revertir).
         internal static void Bloquear(SqlConnection cn, SqlTransaction tx, string tabla)
         {
             using (var cmd = new SqlCommand("sp_getapplock", cn, tx))
@@ -135,8 +102,6 @@ namespace DAL
             }
         }
 
-        // Ejecuta 'accion' en una transacción propia, con el bloqueo del DV de la tabla tomado
-        // ANTES de leer nada (evita bloqueos mutuos entre recálculos simultáneos).
         public void EjecutarConBloqueo(string tabla, Action<SqlConnection, SqlTransaction> accion)
         {
             acceso.EjecutarTransaccion((cn, tx) =>
@@ -157,8 +122,6 @@ namespace DAL
             }
         }
 
-        // Recalcula el DVV de una tabla con los DVH ALMACENADOS (NULL cuenta como 0), en el orden
-        // de 'ordenarPor' (el mismo que usa la verificación). Debe correr con el bloqueo tomado.
         internal static void GuardarDVVDesdeAlmacenadosEnTx(SqlConnection cn, SqlTransaction tx,
                                                             string tabla, string ordenarPor)
         {
@@ -169,7 +132,6 @@ namespace DAL
             GuardarDVVEnTx(cn, tx, tabla, Seguridad.CalculadorDV.Crear().CalcularDVV(dvhs));
         }
 
-        // Arma el ORDER BY validado a partir de las columnas de la clave.
         internal static string OrdenPor(params string[] columnasClave)
         {
             var partes = new string[columnasClave.Length];
@@ -177,7 +139,6 @@ namespace DAL
             return string.Join(", ", partes);
         }
 
-        // ── Usuario ───────────────────────────────────────────────────────────────
         internal const string SelectFilasUsuario =
             "SELECT IdUsuario, Username, Clave, Rol, Perfil, Estado, IntentosFallidos, " +
             "       Activo, RequiereCambioClave, CantidadBloqueos, FechaBloqueo, DVH FROM Usuario";
@@ -201,7 +162,6 @@ namespace DAL
             };
         }
 
-        // Lee todas las filas de Usuario con sus DVH almacenados, ordenadas por IdUsuario.
         public List<BE.FilaUsuarioDV> ObtenerFilasUsuario()
         {
             var lista = new List<BE.FilaUsuarioDV>();
@@ -218,9 +178,6 @@ namespace DAL
             return lista;
         }
 
-        // Recalcula TODOS los DVH de Usuario y su DVV con el bloqueo del DV tomado y devuelve las
-        // filas ya recalculadas (para reconstruir el espejo). Solo para la inicialización tras
-        // instalar y el recálculo administrativo explícito.
         public List<BE.FilaUsuarioDV> RecalcularTablaUsuario()
         {
             var filas = new List<BE.FilaUsuarioDV>();
@@ -248,13 +205,6 @@ namespace DAL
             return filas;
         }
 
-        // ── DV GENÉRICO (reutilizable para cualquier tabla protegida) ───────────
-        // tabla / pkCol / columnas son CONSTANTES del sistema (no entradas de usuario).
-        // Como acá los identificadores NO pueden ir parametrizados (SQL no admite @param
-        // para nombres de tabla/columna), se aplica defensa en profundidad: cada identificador
-        // se VALIDA contra una lista blanca de identificadores simples y se encierra en
-        // corchetes [ ], de modo que sea imposible inyectar SQL aunque una constante cambie.
-
         private static string SelectGenerico(string tabla, string pkCol, string[] columnas)
         {
             var colsQuoted = new string[columnas.Length];
@@ -266,7 +216,7 @@ namespace DAL
         private static BE.FilaDV MapearGenerico(DataRow row, string tabla, string pkCol, string[] columnas)
         {
             var campos = new string[columnas.Length + 1];
-            campos[0] = Formatear(row[pkCol]);                // la PK entra al DVH
+            campos[0] = Formatear(row[pkCol]);
             for (int i = 0; i < columnas.Length; i++) campos[i + 1] = Formatear(row[columnas[i]]);
             return new BE.FilaDV
             {
@@ -277,7 +227,6 @@ namespace DAL
             };
         }
 
-        // Lee las filas de una tabla con sus campos relevantes para el DVH y el DVH almacenado.
         public List<BE.FilaDV> ObtenerFilas(string tabla, string pkCol, string[] columnas)
         {
             DataTable dt = acceso.Leer(
@@ -288,11 +237,6 @@ namespace DAL
             return lista;
         }
 
-        /// <summary>
-        /// Recalcula el DVH de UNA fila (si todavía existe) y el DVV de la tabla a partir de los DVH
-        /// almacenados, con el bloqueo del DV tomado. Es lo que corresponde llamar después de cada
-        /// escritura legítima (alta, modificación, baja física) sobre la tabla protegida.
-        /// </summary>
         public void ActualizarFila(string tabla, string pkCol, string[] columnas, int id)
         {
             EjecutarConBloqueo(tabla, (cn, tx) =>
@@ -302,12 +246,6 @@ namespace DAL
             });
         }
 
-        /// <summary>
-        /// Escritura de negocio + DV en UNA transacción: toma el bloqueo del DV de la tabla ANTES de
-        /// escribir, corre 'escritura' (que devuelve los Id de las filas que tocó), recalcula sus DVH y
-        /// el DVV, y recién ahí confirma. Si cualquier paso falla se revierte todo: nunca queda una
-        /// fila cambiada con el DV viejo (que el arranque marcaría como base manipulada).
-        /// </summary>
         public T EscribirConDV<T>(string tabla, string pkCol, string[] columnas,
                                   Func<SqlConnection, SqlTransaction, T> escritura,
                                   Func<T, IEnumerable<int>> filasTocadas)
@@ -321,8 +259,6 @@ namespace DAL
             return resultado;
         }
 
-        /// <summary>Recalcula los DVH de las filas indicadas y el DVV, dentro de una transacción que
-        /// ya tiene tomado el bloqueo del DV de la tabla. Sin filas, no hace nada.</summary>
         internal static void ActualizarFilasYDVVEnTx(SqlConnection cn, SqlTransaction tx, string tabla,
                                                      string pkCol, string[] columnas, IEnumerable<int> ids)
         {
@@ -342,7 +278,7 @@ namespace DAL
             var dt = LeerEnTx(cn, tx,
                 SelectGenerico(tabla, pkCol, columnas) + " WHERE " + SqlIdentificador.Validar(pkCol) + " = @id",
                 new SqlParameter("@id", id));
-            if (dt.Rows.Count == 0) return;   // la fila ya no existe (baja física): solo cambia el DVV
+            if (dt.Rows.Count == 0) return;
             var fila = MapearGenerico(dt.Rows[0], tabla, pkCol, columnas);
             int dvh = Seguridad.CalculadorDV.Crear().CalcularDVH(fila.Campos);
             using (var cmd = new SqlCommand(
@@ -355,11 +291,6 @@ namespace DAL
             }
         }
 
-        /// <summary>
-        /// Recalcula y persiste el DVH de TODAS las filas y el DVV de la tabla. Acepta los datos
-        /// actuales como legítimos: se usa SOLO en el recálculo administrativo explícito
-        /// ("Recalcular todo"/"Asumir pérdida") y en la inicialización tras instalar/actualizar.
-        /// </summary>
         public void RecalcularTabla(string tabla, string pkCol, string[] columnas)
         {
             EjecutarConBloqueo(tabla, (cn, tx) =>

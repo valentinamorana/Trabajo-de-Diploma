@@ -2,10 +2,6 @@ using System.Collections.Generic;
 
 namespace BLL.Interfaces
 {
-    /// <summary>
-    /// Gestión de Planes de Suscripción.
-    /// Define las operaciones que la capa de presentación puede invocar.
-    /// </summary>
     public interface IPlanSuscripcionService
     {
         List<BE.PlanSuscripcion> ObtenerActivos();

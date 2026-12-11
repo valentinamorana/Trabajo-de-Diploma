@@ -6,19 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Centro de Alertas.
-    ///
-    /// Lista las alertas operativas que calcula <see cref="BLL.PanelAlertas"/>
-    /// (vencimientos, backup, stock, integridad). El formulario NO tiene lógica de
-    /// negocio: solo pide las alertas a la BLL, las traduce y las dibuja. Se traduce
-    /// en vivo (patrón Observer).
-    ///
-    /// 1.6.1: Cada alerta se puede marcar como leída (o todas a la vez): deja de contar en «Alertas (N)» del
-    /// menú y de listarse mientras su situación no cambie (BLL.AlertasLeidas guarda por usuario qué vio). Si
-    /// cambia la cantidad o el valor, vuelve a aparecer como nueva. «Mostrar también las leídas» las lista
-    /// atenuadas, con la opción de volver a marcarlas como no leídas.
-    /// </summary>
     public partial class AlertasForm : FormBase, IIdiomaObserver
     {
         public AlertasForm()
@@ -59,7 +46,6 @@ namespace GUI
         private void BtnMarcarTodas_Click(object sender, EventArgs e) =>
             Marcar(() => _leidas.MarcarLeidas(_usuario.Id, _alertas.Where(a => !a.Leida).ToList()));
 
-        // Marca (o desmarca) y redibuja; el aviso del menú se recalcula con las no leídas.
         private void Marcar(Action accion)
         {
             if (_usuario == null) return;
@@ -69,13 +55,11 @@ namespace GUI
             (MdiParent as Menu)?.ActualizarBadgeAlertas();
         }
 
-        // Pide las alertas a la BLL (con la marca de leída), las traduce y las pinta. Sin lógica de negocio acá.
         private void CargarAlertas()
         {
             flow.SuspendLayout();
             flow.Controls.Clear();
 
-            // Solo las alertas que el rol del usuario puede atender (filtro por patentes en BLL).
             try
             {
                 _usuario = new BLL.Usuario().ObtenerUsuarioActivo();
@@ -126,8 +110,6 @@ namespace GUI
             flow.ResumeLayout();
         }
 
-        // Excepción inesperada: se registra en bitácora (detalle técnico) y se muestra solo un mensaje
-        // genérico traducido en una tarjeta (sin ex.Message crudo).
         private void MostrarErrorEnTarjeta(Exception ex)
         {
             try
@@ -136,15 +118,13 @@ namespace GUI
                     "Excepción: " + ex.GetType().Name, BE.Criticidad.Alta,
                     detalle: $"{nameof(AlertasForm)}: {ex.Message}");
             }
-            catch { /* el fallo al registrar no debe romper el manejo del error */ }
+            catch { }
 
             string generico = Tr("msg.error.inesperado",
                 "Ha ocurrido un error inesperado. Por favor, contacte al administrador del sistema.");
             flow.Controls.Add(CrearFila(BE.NivelAlerta.Critica, generico, null));
         }
 
-        // Tarjeta de una alerta: barra de color por severidad + texto + «Marcar como leída» (o «no leída»).
-        // Una alerta leída se dibuja atenuada.
         private Panel CrearFila(BE.NivelAlerta nivel, string texto, BE.Alerta alerta)
         {
             Color barra, fondo, tinta;

@@ -7,13 +7,6 @@ using Docs = GUI.Exportacion.DocumentosPromocion;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN03, carril Gerencia del diagrama de actividad (rol GerenteComercial):
-    ///   Analizar métricas («Reporte de métricas», imprimible) → ¿Hay oportunidad?
-    ///   No: fin "Sin promoción". Sí: Registrar sugerencia («Sugerencia de promoción»), con el
-    ///   origen de la métrica (abandono por plan) o Manual si Gerencia la carga sin el reporte.
-    /// Lista las sugerencias registradas para volver a imprimirlas (o su constancia de descarte).
-    /// </summary>
     public partial class SugerirPromocionForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -25,20 +18,12 @@ namespace GUI
         private List<BE.PlanSuscripcion> _planes = new List<BE.PlanSuscripcion>();
         private List<BE.SugerenciaPromocion> _sugerencias = new List<BE.SugerenciaPromocion>();
 
-        // Origen de la sugerencia que se está armando: Manual hasta que se use una oportunidad del reporte.
         private BE.OrigenMetrica _origen = BE.OrigenMetrica.Manual;
 
-        // Centro de decisiones comerciales: datos con los que se abre la pantalla (se aplican al cargar).
         private Action _precarga;
 
-        /// <summary>ID de la última sugerencia registrada en esta pantalla (null si no se registró ninguna).
-        /// El Centro de decisiones lo usa para marcar su decisión como Ejecutada.</summary>
         public int? UltimaSugerenciaRegistrada { get; private set; }
 
-        /// <summary>
-        /// Abre la sugerencia precargada desde una recomendación o un escenario del Centro de decisiones
-        /// comerciales (PN03). Todo queda editable: Gerencia revisa y recién ahí la envía a Administración.
-        /// </summary>
         public void Precargar(int? idPlan, BE.TipoDescuento tipo, decimal ingresoEnRiesgo, decimal tasaRetencion,
                               string motivo, BE.OrigenMetrica origen)
         {
@@ -58,17 +43,13 @@ namespace GUI
         public SugerirPromocionForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(dgvSugerencias);
-            // Paleta centralizada (GUI/Tema.cs).
             btnEnviar.BackColor = Tema.Exito;
             btnAnalizar.BackColor = Tema.RosaPrimario;
             btnImprimirSugerencia.BackColor = Tema.RosaOscuro;
             lblOrigen.ForeColor = Tema.TextoMuted;
             lblSugerenciasTitulo.ForeColor = Tema.Tinta;
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -95,7 +76,6 @@ namespace GUI
             CargarPeriodos();
         }
 
-        // PN03: período de "Analizar métricas" (conserva la elección al cambiar de idioma).
         private sealed class PeriodoItem
         {
             public int Dias { get; set; }
@@ -121,8 +101,6 @@ namespace GUI
             ActualizarBeneficio(this, EventArgs.Empty);
         }
 
-        // Beneficio estimado = ingreso mensual en riesgo × tasa de retención / 100 (lo calcula BE, igual
-        // que la BLL al registrar la sugerencia).
         private void ActualizarBeneficio(object sender, EventArgs e)
         {
             decimal beneficio = BE.SugerenciaPromocion.CalcularBeneficio(numIngresoEnRiesgo.Value, numTasaRetencion.Value);
@@ -153,7 +131,6 @@ namespace GUI
                 cmbPlan.DisplayMember = nameof(BE.PlanSuscripcion.Nombre);
                 cmbPlan.ValueMember = nameof(BE.PlanSuscripcion.IdPlan);
                 cmbTipoDescuento.DataSource = Enum.GetValues(typeof(BE.TipoDescuento));
-                // Se muestra traducido ("Monto fijo"); el ítem sigue siendo el enum.
                 cmbTipoDescuento.FormattingEnabled = true;
                 cmbTipoDescuento.Format -= FormatearTipo;
                 cmbTipoDescuento.Format += FormatearTipo;
@@ -164,12 +141,9 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ── Analizar métricas → ¿Hay oportunidad? ────────────────────────────
-
         private void BtnAnalizar_Click(object sender, EventArgs e)
         {
             BE.ReporteMetricas reporte;
-            // Período elegido (días hacia atrás desde hoy); por defecto, los últimos 90.
             int dias = (cmbPeriodo.SelectedItem as PeriodoItem)?.Dias ?? BLL.AnalisisPromociones.DiasPeriodoPorDefecto;
             try { reporte = analisisBLL.AnalizarMetricas(this.Text, DateTime.Today.AddDays(-dias), DateTime.Today); }
             catch (Exception ex) { MostrarError(ex); return; }
@@ -177,15 +151,12 @@ namespace GUI
             var elegida = MostrarReporte(reporte, analisisBLL.HayOportunidad(reporte));
             if (!analisisBLL.HayOportunidad(reporte))
             {
-                // ¿Hay oportunidad? No → fin "Sin promoción".
                 MostrarOk(Tr("msg.sugerencia.sinanalisis",
                     "El reporte de abandono no detecta planes para sugerir por ahora."));
                 return;
             }
             if (elegida == null) return;
 
-            // ¿Hay oportunidad? Sí → se precarga la sugerencia con el dato del reporte (editable).
-            // Solo las oportunidades por plan: las por categoría quedan en el reporte como dato.
             cmbPlan.SelectedValue = elegida.IdPlan;
             cmbTipoDescuento.SelectedItem = elegida.TipoSugerido;
             numIngresoEnRiesgo.Value = Math.Min(numIngresoEnRiesgo.Maximum, elegida.IngresoMensualEnRiesgo);
@@ -197,7 +168,6 @@ namespace GUI
             MostrarOrigen();
         }
 
-        // «Reporte de métricas» en pantalla, con la lista de oportunidades para elegir y la opción de imprimirlo.
         private BE.CandidataSugerencia MostrarReporte(BE.ReporteMetricas reporte, bool hayOportunidad)
         {
             using (var dlg = new ReporteMetricasDialog())
@@ -216,14 +186,11 @@ namespace GUI
             }
         }
 
-        // ── Registrar sugerencia ─────────────────────────────────────────────
-
         private void BtnEnviar_Click(object sender, EventArgs e)
         {
             int id;
             try
             {
-                // 0 si no hay plan elegido: la BLL informa que el plan es obligatorio.
                 int idPlan = cmbPlan.SelectedValue is int elegido ? elegido : 0;
                 var tipo = (BE.TipoDescuento)cmbTipoDescuento.SelectedItem;
 
@@ -237,10 +204,7 @@ namespace GUI
                 CargarSugerencias();
             }
             catch (Exception ex) { MostrarError(ex); }
-            // La sugerencia se imprime con "Imprimir sugerencia".
         }
-
-        // ── Sugerencias registradas ──────────────────────────────────────────
 
         private void CargarSugerencias()
         {
@@ -284,7 +248,6 @@ namespace GUI
             if (s != null) Imprimir(s);
         }
 
-        // La sugerencia descartada se imprime como «Constancia de descarte»; las demás, como «Sugerencia de promoción».
         private void Imprimir(BE.SugerenciaPromocion s)
         {
             try { Docs.Imprimir(s.EstaDescartada() ? Docs.ConstanciaDescarteSugerencia(s) : Docs.Sugerencia(s), this); }

@@ -5,15 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// PN03 «Inteligencia comercial»: lecturas crudas para el Centro de decisiones comerciales.
-    /// Cada consulta trae filas sin calcular nada: MRR, % de bajas, proyecciones y reglas los resuelve
-    /// BLL.Inteligencia (testeable con un doble de <see cref="Interfaces.IInteligenciaComercialDAL"/>).
-    /// Los umbrales del motor se guardan en ParametroSistema con el prefijo "Comercial.".
-    /// </summary>
     public class InteligenciaComercial : BaseDAL, Interfaces.IInteligenciaComercialDAL
     {
-        // Mismo criterio que DAL.Pedido: ventas concretadas (Pendiente de despacho, Despachado, Entregado).
         private static readonly string ESTADOS_VENTA =
             "(" + (int)BE.EstadoPedido.Pendiente + "," + (int)BE.EstadoPedido.Despachado + "," +
                   (int)BE.EstadoPedido.Entregado + ")";
@@ -45,7 +38,7 @@ namespace DAL
                         IdCliente = Convert.ToInt32(r["IdCliente"]),
                         Nombre = Texto(r["Nombre"]),
                         Apellido = Texto(r["Apellido"]),
-                        Email = Texto(r["Email"]),
+                        Email = Cliente.EmailLeido(r["Email"]),
                         IdPlan = Entero(r["IdPlan"]),
                         FechaVencimiento = Fecha(r["FechaVencimiento"]),
                         FechaPausaHasta = Fecha(r["FechaPausaHasta"]),
@@ -62,7 +55,6 @@ namespace DAL
             var lista = new List<BE.MovimientoSuscripcion>();
             try
             {
-                // 1 Renovada, 2 CambioPlan, 3 Baja, 4 Pausada (BE.EstadoRenovacion); 0 Pendiente no es una decisión.
                 DataTable t = acceso.Leer(
                     "SELECT IdCliente, IdPlanAnterior, IdPlanNuevo, FechaResolucion, Resultado FROM HistorialRenovacion " +
                     "WHERE Resultado IN (1, 2, 3, 4) AND FechaResolucion >= @Desde AND FechaResolucion < @HastaExcl",
@@ -86,8 +78,6 @@ namespace DAL
             var lista = new List<BE.AltaSuscripcion>();
             try
             {
-                // Alta de un suscriptor: su primera contratación pagada (PN02); si no tiene (clientes
-                // cargados antes de PN02), la fecha de alta del cliente siempre que tenga o haya tenido plan.
                 DataTable t = acceso.Leer(
                     "SELECT c.IdCliente, COALESCE(pc.IdPlan, c.IdPlan) AS IdPlan, COALESCE(pc.Fecha, c.FechaAlta) AS Fecha " +
                     "FROM Cliente c " +
@@ -115,8 +105,6 @@ namespace DAL
             var lista = new List<BE.CobroComercial>();
             try
             {
-                // Mismas fuentes que DAL.Promocion.ObtenerImpacto: contrataciones pagadas (PN02) y cobros
-                // recurrentes cobrados (N01, Resultado 1). El plan del cobro recurrente es el actual del cliente.
                 DataTable t = acceso.Leer(
                     "SELECT ct.FechaComprobante AS Fecha, ISNULL(ct.Importe, 0) AS Importe, ISNULL(ct.DescuentoAplicado, 0) AS Descuento, " +
                     "       ct.IdPromocion, ct.IdPlan " +
@@ -172,7 +160,6 @@ namespace DAL
             }
             catch (Exception ex) { throw new Exception("Error al obtener las prendas para el análisis comercial.", ex); }
 
-            // Lista de Espera es una mejora opcional: sin la tabla, la demanda se mide solo por pedidos.
             try
             {
                 DataTable le = acceso.Leer(
@@ -230,7 +217,6 @@ namespace DAL
             catch (Exception ex) { throw new Exception("Error al guardar los umbrales comerciales.", ex); }
         }
 
-        // LIKE: el prefijo se toma literal ("_" y "%" no son comodines).
         private static string Escapar(string texto) =>
             (texto ?? string.Empty).Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
     }

@@ -13,10 +13,6 @@ namespace GUI.Ayuda
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.lblEncabezado = new System.Windows.Forms.Label();
@@ -25,9 +21,6 @@ namespace GUI.Ayuda
             this.btnCerrar = new System.Windows.Forms.Button();
             this.pnlMargen.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // lblEncabezado
-            // 
             this.lblEncabezado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.lblEncabezado.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblEncabezado.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -39,9 +32,6 @@ namespace GUI.Ayuda
             this.lblEncabezado.TabIndex = 0;
             this.lblEncabezado.Text = "Título del tema";
             this.lblEncabezado.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // pnlMargen
-            // 
             this.pnlMargen.Controls.Add(this.txtCuerpo);
             this.pnlMargen.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlMargen.Location = new System.Drawing.Point(0, 40);
@@ -49,9 +39,6 @@ namespace GUI.Ayuda
             this.pnlMargen.Padding = new System.Windows.Forms.Padding(12);
             this.pnlMargen.Size = new System.Drawing.Size(560, 348);
             this.pnlMargen.TabIndex = 1;
-            // 
-            // txtCuerpo
-            // 
             this.txtCuerpo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.txtCuerpo.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.txtCuerpo.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -66,9 +53,6 @@ namespace GUI.Ayuda
             this.txtCuerpo.TabIndex = 0;
             this.txtCuerpo.TabStop = false;
             this.txtCuerpo.Text = "Texto de la ayuda de la pantalla.";
-            // 
-            // btnCerrar
-            // 
             this.btnCerrar.DialogResult = System.Windows.Forms.DialogResult.OK;
             this.btnCerrar.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.btnCerrar.Location = new System.Drawing.Point(0, 388);
@@ -77,9 +61,6 @@ namespace GUI.Ayuda
             this.btnCerrar.TabIndex = 2;
             this.btnCerrar.Text = "Cerrar";
             this.btnCerrar.UseVisualStyleBackColor = true;
-            // 
-            // AyudaDialog
-            // 
             this.AcceptButton = this.btnCerrar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

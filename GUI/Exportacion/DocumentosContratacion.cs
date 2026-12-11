@@ -6,19 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI.Exportacion
 {
-    /// <summary>
-    /// PN02: arma los objetos de información del diagrama de actividad de Comercialización de
-    /// la suscripción como documentos PDF generados directamente (ExportadorPdf, sin impresora virtual):
-    ///   • Planes disponibles                        (Vendedor → Cliente)
-    ///   • Aviso de desistimiento                    (Vendedor)
-    ///   • Orden de cobro (contratación pendiente)   (Vendedor → Caja)
-    ///   • Liquidación (importe a cobrar)            (Caja)
-    ///   • Comprobante                               (Caja → Cliente)
-    ///   • Constancia de suscripción                 (Caja → Cliente)
-    ///   • Intentos de cobro y Constancia de cancelación (Caja)
-    /// Solo da formato a datos que ya resolvió la BLL; la exportación la hace el Exportador que
-    /// fabrica <see cref="GeneradorDocumentoContratacion"/>.
-    /// </summary>
     public static class DocumentosContratacion
     {
         private static string Tr(string clave, string fallback)
@@ -77,7 +64,6 @@ namespace GUI.Exportacion
         private static ReporteExportable Doc(string titulo, string archivo, StringBuilder sb) =>
             new ReporteExportable { Titulo = titulo, NombreArchivo = archivo, TextoPlano = sb.ToString() };
 
-        // «Planes disponibles»: nombre, precio mensual y límite de prendas.
         public static ReporteExportable PlanesDisponibles(List<BE.PlanSuscripcion> planes)
         {
             var sb = new StringBuilder();
@@ -91,7 +77,6 @@ namespace GUI.Exportacion
             return Doc(Tr("doc.contr.planes.titulo", "Planes disponibles"), "PlanesDisponibles", sb);
         }
 
-        // «Aviso de desistimiento» (el cliente no eligió plan y modalidad).
         public static ReporteExportable AvisoDesistimiento(BE.DesistimientoContratacion d)
         {
             var sb = new StringBuilder();
@@ -105,7 +90,6 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.desist.titulo", "Aviso de desistimiento")}: {d.NombreCliente}", $"DesistimientoContratacion_{d.IdDesistimiento}", sb);
         }
 
-        // «Orden de cobro»: la contratación pendiente que el cliente lleva a Caja.
         public static ReporteExportable OrdenDeCobro(BE.Contratacion c, BE.LiquidacionContratacion l)
         {
             var sb = new StringBuilder();
@@ -116,14 +100,12 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.contr.orden.titulo", "Orden de cobro")} #{c.IdContratacion}", $"OrdenCobro_{c.IdContratacion}", sb);
         }
 
-        // «Liquidación»: lo que Caja calcula antes de cobrar.
         public static ReporteExportable Liquidacion(BE.Contratacion c, BE.LiquidacionContratacion l, List<BE.IntentoPago> intentos = null,
                                                     List<BE.PlanCuotas> planesCuotas = null)
         {
             var sb = new StringBuilder();
             Cabecera(sb, c);
             Importes(sb, l);
-            // PN02: «Planes de cuotas disponibles» (tarjeta de crédito) para esta modalidad.
             if (l != null && planesCuotas != null && planesCuotas.Count > 0)
             {
                 sb.AppendLine(Tr("doc.contr.cuotas.opciones", "Con tarjeta de crédito se puede pagar en:"));
@@ -140,8 +122,6 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.contr.liq.titulo", "Liquidación")}: {Tr("doc.contr.numero", "Contratación")} #{c.IdContratacion}", $"Liquidacion_{c.IdContratacion}", sb);
         }
 
-        // «Comprobante»: emitido al confirmar el cobro.
-        // N01: «Comprobante» del cobro recurrente de la suscripción (mismo formato que el de PN02).
         public static ReporteExportable ComprobanteCobro(BE.Cobro c, BE.Cliente cliente)
         {
             if (c == null) throw new ArgumentNullException(nameof(c));
@@ -186,7 +166,6 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.contr.comprobante", "Comprobante")} {c.NumeroComprobante}", $"Comprobante_{c.NumeroComprobante}", sb);
         }
 
-        // «Constancia de suscripción»: período activado por el cobro.
         public static ReporteExportable ConstanciaSuscripcion(BE.Contratacion c)
         {
             string referenteAcreditado = c.NombreReferenteAcreditado;
@@ -200,14 +179,12 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.contr.constancia.titulo", "Constancia de suscripción")}: {c.NombreCliente}", $"ConstanciaSuscripcion_{c.IdContratacion}", sb);
         }
 
-        // «Constancia de cancelación»: máximo de intentos de cobro alcanzado.
         public static ReporteExportable ConstanciaCancelacion(BE.Contratacion c, List<BE.IntentoPago> intentos)
         {
             var sb = new StringBuilder();
             Cabecera(sb, c);
             if (!string.IsNullOrEmpty(c.MotivoAnulacion))
             {
-                // Anulada por Caja antes de cobrarla (no por agotar los intentos).
                 sb.AppendLine(string.Format(Tr("doc.contr.anulada", "La contratación fue anulada por Caja el {0}. Motivo: {1}"),
                                             Fecha(c.FechaResolucion), c.MotivoAnulacion));
                 sb.AppendLine($"{Tr("doc.contr.anulo", "Anuló")}: {c.NombreCaja ?? "-"}");
@@ -232,7 +209,6 @@ namespace GUI.Exportacion
 
         public static void Imprimir(ReporteExportable reporte, IWin32Window propietario)
         {
-            // Creator → Factory Method → Product (Exportador concreto a PDF)
             GeneradorReporte generador = new GeneradorDocumentoContratacion(reporte.Titulo);
             generador.Exportar("pdf", reporte, propietario);
         }

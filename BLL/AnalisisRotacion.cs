@@ -4,19 +4,11 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio: Análisis de Rotación de Prendas (PdN9). Cruza el catálogo activo
-    /// (BE.Prenda, excluye Baja) con la cantidad de pedidos que incluyó a cada prenda
-    /// (DAL.Pedido) para identificar candidatas a baja (sin movimiento) o a reposición
-    /// (demanda alta): mismo criterio de cruce de datos que BLL.AnalisisAbandono (PdN10).
-    /// </summary>
     public class AnalisisRotacion : Interfaces.IAnalisisRotacionService
     {
         private readonly DAL.Interfaces.IPrendaDAL dalPrenda;
         private readonly DAL.Interfaces.IPedidoDAL dalPedido;
 
-        // Una prenda sin ningún pedido recién es "candidata a baja" si ya lleva un tiempo
-        // en catálogo: evita marcar como sin movimiento a una prenda recién ingresada.
         public const int DiasAntiguedadMinimaParaBajaDemanda = 30;
         public const int CantidadPedidosParaAltaDemanda = 5;
 
@@ -28,8 +20,6 @@ namespace BLL
             this.dalPedido = dalPedido ?? throw new ArgumentNullException(nameof(dalPedido));
         }
 
-        // desde: cuenta solo los pedidos del período (PN03 "Analizar métricas"). Con período, una prenda
-        // es de baja demanda si no tuvo pedidos en él y lleva al menos 30 días en el catálogo.
         public List<BE.RotacionPrenda> Detectar(DateTime? desde = null)
         {
             var cantidadPorPrenda = dalPedido.ObtenerCantidadPedidosPorPrenda(desde);
@@ -40,8 +30,6 @@ namespace BLL
                 int cantidad = cantidadPorPrenda.TryGetValue(prenda.IdPrenda, out var c) ? c : 0;
                 int diasEnCatalogo = (int)(DateTime.Today - prenda.FechaAlta.Date).TotalDays;
 
-                // Con período: sin pedidos en él y con la antigüedad mínima (una prenda que entró a mitad
-                // del período cuenta desde su alta; antes quedaba afuera aunque nunca la pidieran).
                 DateTime? sinPedidosDesde = desde.HasValue
                     ? (prenda.FechaAlta.Date > desde.Value.Date ? prenda.FechaAlta.Date : desde.Value.Date)
                     : (DateTime?)null;

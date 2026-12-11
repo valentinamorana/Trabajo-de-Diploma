@@ -5,18 +5,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// «Acerca de WardrobeFlow» (Sesión → Acerca de WardrobeFlow). Lo ve cualquier usuario con sesión,
-    /// sin patente (BLL.MapaNavegacion.ItemsSiempreVisibles), como Ayuda (F1) y la guía de inicio.
-    ///
-    /// Muestra el nombre del producto y la versión LEÍDOS DEL ENSAMBLADO en tiempo de ejecución
-    /// (AssemblyProduct / AssemblyVersion de GUI/Properties/AssemblyInfo.cs, la misma versión que
-    /// MyAppVersion del instalador), la fecha del ejecutable, el servidor y la base de datos de la
-    /// cadena de conexión en uso (BLL.Configuracion: la GUI no lee la configuración de la base por su
-    /// cuenta) y los datos del Trabajo de Diploma. Solo presenta: no escribe nada.
-    ///
-    /// Textos: claves ux.acercade.* (traducciones.tsv, 4 idiomas) y ayuda F1 ayuda.AcercaDeForm.
-    /// </summary>
     public partial class AcercaDeForm : FormBase, IIdiomaObserver
     {
         private const string Autora = "Valentina Morana";
@@ -59,11 +47,9 @@ namespace GUI
             btnCerrar.Text           = Tr("btn.cerrar", "Cerrar");
         }
 
-        // "?" es lo que devuelve BLL.Configuracion cuando no puede leer la cadena de conexión.
         private static string ValorODefecto(string valor, string porDefecto)
             => string.IsNullOrWhiteSpace(valor) || valor == "?" ? porDefecto : valor.Trim();
 
-        /// <summary>AssemblyProduct de GUI.exe ("WardrobeFlow"); el nombre fijo si el atributo falta.</summary>
         private static string NombreDelProducto()
         {
             try
@@ -76,10 +62,6 @@ namespace GUI
             return "WardrobeFlow";
         }
 
-        /// <summary>
-        /// Versión del ensamblado en ejecución (AssemblyVersion) con tres números, p. ej. "1.6.0". No se
-        /// escribe a mano en la pantalla: sale de GUI/Properties/AssemblyInfo.cs.
-        /// </summary>
         private static string VersionDelProducto()
         {
             try
@@ -91,11 +73,6 @@ namespace GUI
             return "?";
         }
 
-        /// <summary>
-        /// Fecha de compilación aproximada: la última modificación de GUI.exe (la compilación lo escribe y
-        /// el instalador conserva la fecha del archivo). El encabezado PE no sirve: los proyectos compilan
-        /// con Deterministic, que no guarda la hora real. Null si no se puede leer.
-        /// </summary>
         private static DateTime? FechaDelEjecutable()
         {
             try

@@ -25,42 +25,27 @@ namespace GUI
             this.btnCancelar   = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numMonto)).BeginInit();
             this.SuspendLayout();
-            //
-            // lblPrendaInfo
-            //
             this.lblPrendaInfo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblPrendaInfo.Location = new System.Drawing.Point(16, 16);
             this.lblPrendaInfo.Name = "lblPrendaInfo";
             this.lblPrendaInfo.Size = new System.Drawing.Size(340, 40);
             this.lblPrendaInfo.TabIndex = 0;
             this.lblPrendaInfo.Text = "Prenda: -";
-            //
-            // lblMotivo
-            //
             this.lblMotivo.Location = new System.Drawing.Point(16, 62);
             this.lblMotivo.Name = "lblMotivo";
             this.lblMotivo.Size = new System.Drawing.Size(340, 15);
             this.lblMotivo.TabIndex = 1;
             this.lblMotivo.Text = "Motivo (daño o pérdida) *";
-            //
-            // txtMotivo
-            //
             this.txtMotivo.Location = new System.Drawing.Point(16, 80);
             this.txtMotivo.MaxLength = 200;
             this.txtMotivo.Name = "txtMotivo";
             this.txtMotivo.Size = new System.Drawing.Size(340, 20);
             this.txtMotivo.TabIndex = 2;
-            //
-            // lblMonto
-            //
             this.lblMonto.Location = new System.Drawing.Point(16, 114);
             this.lblMonto.Name = "lblMonto";
             this.lblMonto.Size = new System.Drawing.Size(340, 15);
             this.lblMonto.TabIndex = 3;
             this.lblMonto.Text = "Monto a cobrar *";
-            //
-            // numMonto
-            //
             this.numMonto.DecimalPlaces = 2;
             this.numMonto.Location = new System.Drawing.Point(16, 132);
             this.numMonto.Maximum = new decimal(new int[] { 9999999, 0, 0, 0 });
@@ -68,18 +53,12 @@ namespace GUI
             this.numMonto.Size = new System.Drawing.Size(160, 20);
             this.numMonto.TabIndex = 4;
             this.numMonto.ThousandsSeparator = true;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.ForeColor = System.Drawing.Color.DarkRed;
             this.lblMensaje.Location = new System.Drawing.Point(16, 160);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(340, 30);
             this.lblMensaje.TabIndex = 5;
-            //
-            // btnConfirmar
-            //
             this.btnConfirmar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnConfirmar.FlatAppearance.BorderSize = 0;
             this.btnConfirmar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -91,9 +70,6 @@ namespace GUI
             this.btnConfirmar.Text = "Registrar Cargo";
             this.btnConfirmar.UseVisualStyleBackColor = false;
             this.btnConfirmar.Click += new System.EventHandler(this.BtnConfirmar_Click);
-            //
-            // btnCancelar
-            //
             this.btnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancelar.Location = new System.Drawing.Point(184, 196);
             this.btnCancelar.Name = "btnCancelar";
@@ -101,9 +77,6 @@ namespace GUI
             this.btnCancelar.TabIndex = 7;
             this.btnCancelar.Text = "Cancelar";
             this.btnCancelar.Click += new System.EventHandler(this.BtnCancelar_Click);
-            //
-            // CargoPrendaDialog
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(380, 246);
@@ -126,7 +99,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.numMonto)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
         #endregion

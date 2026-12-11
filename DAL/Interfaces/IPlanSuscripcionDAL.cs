@@ -2,7 +2,6 @@ using System.Collections.Generic;
 
 namespace DAL.Interfaces
 {
-    /// <summary>Contrato del acceso a datos de PlanSuscripcion (permite inyección y dobles de prueba).</summary>
     public interface IPlanSuscripcionDAL
     {
         List<BE.PlanSuscripcion> ObtenerActivos();

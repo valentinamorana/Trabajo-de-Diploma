@@ -4,28 +4,11 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Promoción vigente que rinde mal / bien» → dar de baja o extender.
-    ///
-    /// Toma el veredicto de "Medir resultado" (MedicionPromociones) de cada promoción VIGENTE:
-    ///   · Dar de baja: ahorro = descuento diario actual × 30 (lo que se deja de regalar por mes)
-    ///       = total descontado / días de vigencia × 30. Al aceptarla se registra la «Solicitud de baja»
-    ///       (camino existente de PN03: la atiende Administración).
-    ///   · Extender: beneficio mensual = beneficio real / días de vigencia × 30. Al aceptarla se registra una
-    ///       nueva sugerencia para el mismo plan (vuelve a pasar por Administración y Contabilidad).
-    /// Sin alternativas "esperar" / "dejarla vencer": no hacer nada no es una decisión que ejecutar (para
-    /// eso está Descartar o Posponer). Una promoción que rinde lo esperado (Mantener) no genera recomendación.
-    /// </summary>
     public class ReglaRendimientoPromocion : ReglaBase
     {
         public const string Codigo = "RendimientoPromocion";
         public override string Tipo => Codigo;
 
-        /// <summary>
-        /// "Medir resultado → Aplicar veredicto": la misma recomendación que daría el motor para una
-        /// promoción vigente (dar de baja o extender). null si la promoción no está vigente, si no hay datos
-        /// para opinar o si el veredicto es Mantener (no hay nada que ejecutar: sigue como está).
-        /// </summary>
         public static BE.Recomendacion DesdeMedicion(BE.MedicionPromocion m, DateTime hoy, Dictionary<string, decimal> umbrales)
         {
             if (m?.Promocion == null || m.Promocion.Estado != BE.EstadoPromocion.Vigente || m.Veredicto == BE.VeredictoPromocion.SinDatos)

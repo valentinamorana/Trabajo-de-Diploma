@@ -42,9 +42,6 @@ namespace GUI
             this.panelStatus.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvContrataciones)).BeginInit();
             this.SuspendLayout();
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelTop.Controls.Add(this.lblMedioPago);
             this.panelTop.Controls.Add(this.cmbMedioPago);
@@ -67,9 +64,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 6, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(900, 124);
             this.panelTop.TabIndex = 0;
-            //
-            // lblMedioPago
-            //
             this.lblMedioPago.Location = new System.Drawing.Point(8, 18);
             this.lblMedioPago.Name = "lblMedioPago";
             this.lblMedioPago.Size = new System.Drawing.Size(90, 23);
@@ -77,20 +71,12 @@ namespace GUI
             this.lblMedioPago.Tag = "contratacion.mediopago";
             this.lblMedioPago.Text = "Medio de pago:";
             this.lblMedioPago.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // cmbMedioPago
-            //
-            // Los ítems se cargan en runtime (ContratacionesPendientesForm.CargarMediosPago), ya
-            // traducidos: antes estaban hardcodeados acá en español fijo.
             this.cmbMedioPago.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbMedioPago.Location = new System.Drawing.Point(102, 16);
             this.cmbMedioPago.Name = "cmbMedioPago";
             this.cmbMedioPago.Size = new System.Drawing.Size(140, 21);
             this.cmbMedioPago.TabIndex = 1;
             this.cmbMedioPago.SelectedIndexChanged += new System.EventHandler(this.CmbMedioPago_SelectedIndexChanged);
-            //
-            // lblCuotas: PN02: pago en cuotas con tarjeta de crédito
-            //
             this.lblCuotas.Location = new System.Drawing.Point(8, 90);
             this.lblCuotas.Name = "lblCuotas";
             this.lblCuotas.Size = new System.Drawing.Size(90, 23);
@@ -98,9 +84,6 @@ namespace GUI
             this.lblCuotas.Tag = "lbl.contr.cuotas";
             this.lblCuotas.Text = "Cuotas:";
             this.lblCuotas.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // cmbCuotas: los planes se cargan en runtime (ContratacionesPendientesForm.CargarCuotas)
-            //
             this.cmbCuotas.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbCuotas.Enabled = false;
             this.cmbCuotas.Location = new System.Drawing.Point(102, 91);
@@ -108,17 +91,11 @@ namespace GUI
             this.cmbCuotas.Size = new System.Drawing.Size(190, 21);
             this.cmbCuotas.TabIndex = 2;
             this.cmbCuotas.SelectedIndexChanged += new System.EventHandler(this.CmbCuotas_SelectedIndexChanged);
-            //
-            // lblDetalleCuotas: «Detalle de financiación»
-            //
             this.lblDetalleCuotas.Location = new System.Drawing.Point(300, 90);
             this.lblDetalleCuotas.Name = "lblDetalleCuotas";
             this.lblDetalleCuotas.Size = new System.Drawing.Size(592, 23);
             this.lblDetalleCuotas.TabIndex = 14;
             this.lblDetalleCuotas.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // btnCobrar
-            //
             this.btnCobrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.btnCobrar.Enabled = false;
             this.btnCobrar.FlatAppearance.BorderSize = 0;
@@ -132,9 +109,6 @@ namespace GUI
             this.btnCobrar.Text = "Cobrar";
             this.btnCobrar.UseVisualStyleBackColor = false;
             this.btnCobrar.Click += new System.EventHandler(this.BtnCobrar_Click);
-            //
-            // btnIntentoFallido
-            //
             this.btnIntentoFallido.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnIntentoFallido.Enabled = false;
             this.btnIntentoFallido.FlatAppearance.BorderSize = 0;
@@ -148,9 +122,6 @@ namespace GUI
             this.btnIntentoFallido.Text = "Intento Fallido";
             this.btnIntentoFallido.UseVisualStyleBackColor = false;
             this.btnIntentoFallido.Click += new System.EventHandler(this.BtnIntentoFallido_Click);
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(528, 15);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -159,9 +130,6 @@ namespace GUI
             this.btnRefrescar.Text = "Actualizar";
             this.tip.SetToolTip(this.btnRefrescar, "Actualizar");
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // lblConteo
-            //
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Location = new System.Drawing.Point(620, 18);
@@ -169,18 +137,12 @@ namespace GUI
             this.lblConteo.Size = new System.Drawing.Size(272, 23);
             this.lblConteo.TabIndex = 6;
             this.lblConteo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // cmbVista
-            //
             this.cmbVista.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbVista.Location = new System.Drawing.Point(8, 56);
             this.cmbVista.Name = "cmbVista";
             this.cmbVista.TabIndex = 7;
             this.cmbVista.Size = new System.Drawing.Size(150, 21);
             this.cmbVista.SelectedIndexChanged += new System.EventHandler(this.CmbVista_SelectedIndexChanged);
-            //
-            // btnVerIntentos
-            //
             this.btnVerIntentos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(90)))), ((int)(((byte)(110)))));
             this.btnVerIntentos.Enabled = false;
             this.btnVerIntentos.FlatAppearance.BorderSize = 0;
@@ -194,9 +156,6 @@ namespace GUI
             this.btnVerIntentos.Text = "Ver intentos";
             this.btnVerIntentos.UseVisualStyleBackColor = false;
             this.btnVerIntentos.Click += new System.EventHandler(this.BtnVerIntentos_Click);
-            //
-            // btnImprimirLiquidacion
-            //
             this.btnImprimirLiquidacion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(90)))), ((int)(((byte)(110)))));
             this.btnImprimirLiquidacion.Enabled = false;
             this.btnImprimirLiquidacion.FlatAppearance.BorderSize = 0;
@@ -210,9 +169,6 @@ namespace GUI
             this.btnImprimirLiquidacion.Text = "Imprimir liquidación";
             this.btnImprimirLiquidacion.UseVisualStyleBackColor = false;
             this.btnImprimirLiquidacion.Click += new System.EventHandler(this.BtnImprimirLiquidacion_Click);
-            //
-            // btnImprimirComprobante
-            //
             this.btnImprimirComprobante.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(90)))), ((int)(((byte)(110)))));
             this.btnImprimirComprobante.Enabled = false;
             this.btnImprimirComprobante.FlatAppearance.BorderSize = 0;
@@ -226,9 +182,6 @@ namespace GUI
             this.btnImprimirComprobante.Text = "Imprimir comprobante";
             this.btnImprimirComprobante.UseVisualStyleBackColor = false;
             this.btnImprimirComprobante.Click += new System.EventHandler(this.BtnImprimirComprobante_Click);
-            //
-            // btnImprimirConstancia
-            //
             this.btnImprimirConstancia.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnImprimirConstancia.Enabled = false;
             this.btnImprimirConstancia.FlatAppearance.BorderSize = 0;
@@ -242,9 +195,6 @@ namespace GUI
             this.btnImprimirConstancia.Text = "Imprimir constancia";
             this.btnImprimirConstancia.UseVisualStyleBackColor = false;
             this.btnImprimirConstancia.Click += new System.EventHandler(this.BtnImprimirConstancia_Click);
-            //
-            // btnAnular
-            //
             this.btnAnular.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(150)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.btnAnular.Enabled = false;
             this.btnAnular.FlatAppearance.BorderSize = 0;
@@ -258,9 +208,6 @@ namespace GUI
             this.btnAnular.Text = "Anular";
             this.btnAnular.UseVisualStyleBackColor = false;
             this.btnAnular.Click += new System.EventHandler(this.BtnAnular_Click);
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -269,18 +216,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(900, 26);
             this.panelStatus.TabIndex = 2;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(884, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // dgvContrataciones
-            //
             this.dgvContrataciones.AllowUserToAddRows = false;
             this.dgvContrataciones.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -305,9 +246,6 @@ namespace GUI
             this.dgvContrataciones.Size = new System.Drawing.Size(900, 350);
             this.dgvContrataciones.TabIndex = 1;
             this.dgvContrataciones.SelectionChanged += new System.EventHandler(this.DgvContrataciones_SelectionChanged);
-            //
-            // ContratacionesPendientesForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(900, 500);
@@ -315,7 +253,7 @@ namespace GUI
             this.Controls.Add(this.panelStatus);
             this.Controls.Add(this.panelTop);
             this.MinimumSize = new System.Drawing.Size(720, 400);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);   // escala tipográfica de Tema (antes: Microsoft Sans Serif por defecto)
+            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.Name = "ContratacionesPendientesForm";
             this.Tag = "frm.contratacionespend";
             this.Text = "Contrataciones Pendientes de Pago";
@@ -324,7 +262,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvContrataciones)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

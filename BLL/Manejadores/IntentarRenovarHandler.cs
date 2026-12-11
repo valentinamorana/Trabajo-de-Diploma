@@ -2,11 +2,6 @@ using System;
 
 namespace BLL.Manejadores
 {
-    /// <summary>
-    /// Segundo eslabón: atiende el caso en que el cliente decide renovar con el mismo
-    /// plan. Si la decisión pedida no es Renovar, delega al siguiente eslabón.
-    /// Reutiliza el patrón Builder (PdN1) para calcular la nueva vigencia.
-    /// </summary>
     public sealed class IntentarRenovarHandler : ManejadorRenovacion
     {
         private readonly DAL.Interfaces.IClienteDAL dalCliente;
@@ -37,10 +32,6 @@ namespace BLL.Manejadores
 
             cliente.FechaVencimiento = suscripcion.FechaVencimiento;
 
-            // UPDATE de Cliente + INSERT del historial en una única transacción: antes eran
-            // dos round-trips independientes, y un crash entre medio podía dejar el historial
-            // de auditoría desincronizado del estado real de la suscripción. El DV de la fila del
-            // cliente se recalcula dentro de la misma transacción (DAL.Cliente.EjecutarTransaccion).
             var ahora = DateTime.Now;
             int idRenovacion = 0;
             dalCliente.EjecutarTransaccion((conexion, tx) =>

@@ -6,12 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN04, CU05-DEP Inspeccionar Devolución. Actor: Depósito
-    /// (Deposito). Lógica alineada a Nuuly: binaria, sin aprobador; la prenda
-    /// devuelta (EnLimpieza) reingresa sin cargo o se da de baja y se cobra el precio de
-    /// reposición completo (BLL.CargoPrenda.RegistrarCargo, ya existente desde Bloque 1).
-    /// </summary>
     public partial class InspeccionDevolucionForm : FormBase, IIdiomaObserver
     {
         protected override System.Windows.Forms.Label MensajeLabel => lblMensaje;
@@ -26,11 +20,8 @@ namespace GUI
         public InspeccionDevolucionForm()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvPrendas);
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -62,7 +53,6 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        /// <summary>Renombra el HeaderText de las columnas de dgvPrendas según el idioma activo.</summary>
         private void TraducirHeadersGrilla(IDictionary<string, Traduccion> t)
         {
             void RH(string col, string clave)
@@ -117,8 +107,6 @@ namespace GUI
                 lblConteo.Text = string.Format(
                     tCnt.ContainsKey("insp.conteo") ? tCnt["insp.conteo"].Texto : "{0} prenda(s) pendiente(s) de inspección.",
                     _prendas.Count);
-                // Sin selección tras recargar: si no, la primera fila queda seleccionada con
-                // los botones deshabilitados (estado inconsistente).
                 dgvPrendas.ClearSelection();
                 DeshabilitarBotones();
             }
@@ -145,8 +133,6 @@ namespace GUI
             return _prendas.Find(p => p.IdPrenda == id);
         }
 
-        // Camino A: reingresa sin cargo (BLL.InspeccionDevolucion.AprobarReingreso), sin
-        // aprobación de nadie (Nuuly: desgaste normal cubierto por la cuota).
         private void BtnAprobarReingreso_Click(object sender, EventArgs e)
         {
             var prenda = ObtenerSeleccionada();
@@ -166,10 +152,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // Camino B: se da de baja y se cobra el precio de reposición completo, sin aprobación
-        // de nadie (Nuuly: dañada sin reparación posible = cobro directo). Cargo y baja se
-        // persisten en UNA transacción dentro de BLL.InspeccionDevolucion.DarDeBajaConCargo
-        // (antes eran dos llamadas sueltas desde acá, sin transacción).
         private void BtnDarDeBajaConCargo_Click(object sender, EventArgs e)
         {
             var prenda = ObtenerSeleccionada();

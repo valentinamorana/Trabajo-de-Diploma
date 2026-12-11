@@ -2,17 +2,8 @@ using System;
 
 namespace BLL.Manejadores
 {
-    /// <summary>
-    /// Tercer eslabón: atiende el caso en que el cobro falló Y el cliente todavía tiene
-    /// margen (no está en gracia, o está en gracia pero el plazo no venció). Si la
-    /// decisión pedida no es PagoFallido, delega al siguiente eslabón. Si YA venció el
-    /// plazo de gracia otorgado, tampoco atiende: delega a SuspenderHandler; el mismo
-    /// criterio de "cada eslabón evalúa inline si le corresponde" que CambioPlanHandler
-    /// usa para su propia decisión.
-    /// </summary>
     public sealed class AplicarGraciaHandler : ManejadorCobro
     {
-        /// <summary>Días de margen otorgados desde el primer cobro fallido de un ciclo.</summary>
         public const int DiasDeGracia = 5;
 
         private readonly DAL.Interfaces.IClienteDAL dalCliente;
@@ -31,13 +22,9 @@ namespace BLL.Manejadores
 
             var cliente = contexto.Cliente;
 
-            // El plazo de gracia ya otorgado venció sin que se haya regularizado: no
-            // corresponde reabrir un nuevo plazo, es el último eslabón el que atiende.
             if (cliente.EstaSuspendidoPorPago)
                 return DelegarASucesor(contexto);
 
-            // Primer cobro fallido del ciclo (o todavía dentro del plazo ya otorgado):
-            // fija (o mantiene) la fecha límite sin extenderla en cada reintento.
             bool abreGracia = !cliente.EstaEnGracia;
             if (abreGracia)
                 cliente.FechaLimiteGracia = DateTime.Today.AddDays(DiasDeGracia);
@@ -56,8 +43,6 @@ namespace BLL.Manejadores
             int idCobro = 0;
             if (abreGracia)
             {
-                // Reabre gracia: UPDATE de Cliente + INSERT del historial en una única
-                // transacción (ver IntentarRenovarHandler para el porqué); el DV se recalcula adentro.
                 dalCliente.EjecutarTransaccion((conexion, tx) =>
                 {
                     dalCliente.ModificarEnTx(conexion, tx, cliente);
@@ -66,8 +51,6 @@ namespace BLL.Manejadores
             }
             else
             {
-                // Ya estaba en gracia: no hay UPDATE de Cliente que acompañar, solo se
-                // registra el intento en el historial.
                 idCobro = dalCobro.Alta(cobro);
             }
 

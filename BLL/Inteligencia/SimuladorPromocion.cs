@@ -2,24 +2,6 @@ using System;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>
-    /// PN03 «Simular»: "¿Qué pasa si…?": costo, beneficio, ROI y retención de equilibrio de una
-    /// promoción de retención. Matemática pura (probada en Tests/SimuladorPromocionTests), con la misma
-    /// base mensual que usa Contabilidad en "Analizar margen e impacto":
-    ///
-    ///   meses               = duración (días) / 30
-    ///   costo del descuento = clientes del plan × precio × descuento % × meses
-    ///                         (el descuento lo reciben TODOS los clientes activos del plan)
-    ///   clientes retenidos  = clientes objetivo × retención %
-    ///   ingreso retenido    = clientes retenidos × precio × horizonte (meses que sigue pagando)
-    ///   beneficio neto      = ingreso retenido − costo del descuento
-    ///   ROI                 = beneficio neto / costo × 100
-    ///   retención de equilibrio = costo / (clientes objetivo × precio × horizonte) × 100
-    ///                         → "la promoción conviene si retiene al menos X %"
-    ///
-    /// Veredicto: No conviene si pierde plata; Riesgoso si gana pero con ROI menor al mínimo o con un
-    /// margen de seguridad (retención supuesta − equilibrio) menor al configurado; Conviene en otro caso.
-    /// </summary>
     public static class SimuladorPromocion
     {
         public const int PasoCurva = 5;
@@ -41,12 +23,10 @@ namespace BLL.Inteligencia
                 throw new BE.AppException("err.bll.simulador.horizonte", "El horizonte de retención debe ser de al menos 1 mes.");
         }
 
-        /// <summary>Costo del descuento durante la promoción.</summary>
         public static decimal CostoDescuento(BE.EscenarioPromocion e) =>
             Math.Round(Math.Max(e.ClientesPlan, e.ClientesObjetivo) * e.PrecioPlan * e.DescuentoPorcentaje / 100m
                        * (e.DuracionDias / 30m), 2);
 
-        /// <summary>Beneficio neto con una tasa de retención dada (para la curva de sensibilidad).</summary>
         public static decimal BeneficioNeto(BE.EscenarioPromocion e, decimal tasaRetencion) =>
             Math.Round(e.ClientesObjetivo * tasaRetencion / 100m * e.PrecioPlan * e.HorizonteMeses, 2) - CostoDescuento(e);
 
@@ -105,7 +85,6 @@ namespace BLL.Inteligencia
             string roiTexto = r.Roi.HasValue ? r.Roi.Value.ToString("0.#") + " %" : "-";
             if (roiBajo || margenChico)
             {
-                // La explicación dice la causa real: ROI bajo el mínimo, margen de seguridad chico o ambas.
                 r.Veredicto = BE.VeredictoSimulacion.Riesgoso;
                 if (roiBajo && margenChico)
                     r.Explicacion = new BE.TextoTraducible("sim.ver.riesgoso.ambos",

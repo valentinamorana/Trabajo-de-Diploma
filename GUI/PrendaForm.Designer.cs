@@ -32,9 +32,6 @@ namespace GUI
             this.btnCancelar = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numPrecioReposicion)).BeginInit();
             this.SuspendLayout();
-            // 
-            // lblNombre
-            // 
             this.lblNombre.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblNombre.Location = new System.Drawing.Point(16, 16);
             this.lblNombre.Name = "lblNombre";
@@ -42,18 +39,12 @@ namespace GUI
             this.lblNombre.TabIndex = 0;
             this.lblNombre.Tag = "lbl.prenda.nombre";
             this.lblNombre.Text = "Nombre *";
-            // 
-            // txtNombre
-            // 
             this.txtNombre.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtNombre.Location = new System.Drawing.Point(16, 36);
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.MaxLength = 50;
             this.txtNombre.Size = new System.Drawing.Size(360, 24);
             this.txtNombre.TabIndex = 1;
-            // 
-            // lblDescripcion
-            // 
             this.lblDescripcion.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblDescripcion.Location = new System.Drawing.Point(16, 70);
             this.lblDescripcion.Name = "lblDescripcion";
@@ -61,9 +52,6 @@ namespace GUI
             this.lblDescripcion.TabIndex = 2;
             this.lblDescripcion.Tag = "lbl.prenda.descrip";
             this.lblDescripcion.Text = "Descripción";
-            // 
-            // txtDescripcion
-            // 
             this.txtDescripcion.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtDescripcion.Location = new System.Drawing.Point(16, 90);
             this.txtDescripcion.Multiline = true;
@@ -72,9 +60,6 @@ namespace GUI
             this.txtDescripcion.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.txtDescripcion.Size = new System.Drawing.Size(360, 56);
             this.txtDescripcion.TabIndex = 3;
-            // 
-            // lblTalle
-            // 
             this.lblTalle.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblTalle.Location = new System.Drawing.Point(16, 150);
             this.lblTalle.Name = "lblTalle";
@@ -82,9 +67,6 @@ namespace GUI
             this.lblTalle.TabIndex = 4;
             this.lblTalle.Tag = "lbl.prenda.talle";
             this.lblTalle.Text = "Talle *";
-            // 
-            // cmbTalle
-            // 
             this.cmbTalle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbTalle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbTalle.Items.AddRange(new object[] {
@@ -106,9 +88,6 @@ namespace GUI
             this.cmbTalle.Name = "cmbTalle";
             this.cmbTalle.Size = new System.Drawing.Size(160, 25);
             this.cmbTalle.TabIndex = 5;
-            // 
-            // lblColor
-            // 
             this.lblColor.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblColor.Location = new System.Drawing.Point(196, 150);
             this.lblColor.Name = "lblColor";
@@ -116,18 +95,12 @@ namespace GUI
             this.lblColor.TabIndex = 6;
             this.lblColor.Tag = "lbl.prenda.color";
             this.lblColor.Text = "Color";
-            // 
-            // txtColor
-            // 
             this.txtColor.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.txtColor.Location = new System.Drawing.Point(196, 170);
             this.txtColor.Name = "txtColor";
             this.txtColor.MaxLength = 50;
             this.txtColor.Size = new System.Drawing.Size(180, 24);
             this.txtColor.TabIndex = 7;
-            // 
-            // lblCategoria
-            // 
             this.lblCategoria.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblCategoria.Location = new System.Drawing.Point(16, 204);
             this.lblCategoria.Name = "lblCategoria";
@@ -135,18 +108,12 @@ namespace GUI
             this.lblCategoria.TabIndex = 8;
             this.lblCategoria.Tag = "lbl.prenda.categoria";
             this.lblCategoria.Text = "Categoría *";
-            // 
-            // cmbCategoria
-            // 
             this.cmbCategoria.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbCategoria.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.cmbCategoria.Location = new System.Drawing.Point(16, 224);
             this.cmbCategoria.Name = "cmbCategoria";
             this.cmbCategoria.Size = new System.Drawing.Size(360, 25);
             this.cmbCategoria.TabIndex = 9;
-            //
-            // lblPrecioReposicion
-            //
             this.lblPrecioReposicion.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblPrecioReposicion.Location = new System.Drawing.Point(16, 258);
             this.lblPrecioReposicion.Name = "lblPrecioReposicion";
@@ -154,9 +121,6 @@ namespace GUI
             this.lblPrecioReposicion.TabIndex = 10;
             this.lblPrecioReposicion.Tag = "lbl.prenda.preciorep";
             this.lblPrecioReposicion.Text = "Precio de Reposición (PN04, opcional)";
-            //
-            // numPrecioReposicion
-            //
             this.numPrecioReposicion.DecimalPlaces = 2;
             this.numPrecioReposicion.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.numPrecioReposicion.Location = new System.Drawing.Point(16, 278);
@@ -164,18 +128,12 @@ namespace GUI
             this.numPrecioReposicion.Name = "numPrecioReposicion";
             this.numPrecioReposicion.Size = new System.Drawing.Size(160, 24);
             this.numPrecioReposicion.TabIndex = 11;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.ForeColor = System.Drawing.Color.DarkRed;
             this.lblMensaje.Location = new System.Drawing.Point(16, 310);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(360, 34);
             this.lblMensaje.TabIndex = 12;
-            //
-            // btnGuardar
-            //
             this.btnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnGuardar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnGuardar.FlatAppearance.BorderSize = 0;
@@ -190,9 +148,6 @@ namespace GUI
             this.btnGuardar.Text = "Guardar Cambios";
             this.btnGuardar.UseVisualStyleBackColor = false;
             this.btnGuardar.Click += new System.EventHandler(this.BtnGuardar_Click);
-            //
-            // btnCancelar
-            //
             this.btnCancelar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -204,9 +159,6 @@ namespace GUI
             this.btnCancelar.Tag = "btn.cancelar";
             this.btnCancelar.Text = "Cancelar";
             this.btnCancelar.Click += new System.EventHandler(this.BtnCancelar_Click);
-            //
-            // PrendaForm
-            //
             this.AcceptButton = this.btnGuardar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -237,7 +189,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.numPrecioReposicion)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
         #endregion

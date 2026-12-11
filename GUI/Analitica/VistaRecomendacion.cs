@@ -3,11 +3,6 @@ using System.Windows.Forms;
 
 namespace GUI.Analitica
 {
-    /// <summary>
-    /// PdN13: Recomendación de Prendas para un Cliente. El Vendedor elige un cliente y genera
-    /// prendas Disponibles afines a su historial de pedidos (categoría/color más pedidos), para
-    /// ofrecerlas en el próximo pedido.
-    /// </summary>
     internal sealed class VistaRecomendacion : VistaReporteAnalitica
     {
         private readonly BLL.Interfaces.IClienteService _bllCliente = new BLL.Cliente();
@@ -43,7 +38,6 @@ namespace GUI.Analitica
                 _lblCliente.Text = Tr("renov.cliente", "Cliente:");
         }
 
-        /// <summary>Carga los clientes del selector (puede lanzar: lo muestra el formulario).</summary>
         public override void Cargar()
         {
             if (_cmbCliente == null) return;

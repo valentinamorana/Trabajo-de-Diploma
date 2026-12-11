@@ -35,7 +35,6 @@ namespace GUI
             this.grpDecision.SuspendLayout();
             this.SuspendLayout();
 
-            // ── lblTitulo ──────────────────────────────────────────────────────
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font     = new Font(this.Font, FontStyle.Bold);
             this.lblTitulo.Location = new Point(15, 12);
@@ -43,7 +42,6 @@ namespace GUI
             this.lblTitulo.Text = "Cobro de Suscripción";
             this.lblTitulo.TabIndex = 0;
 
-            // ── lblCliente / cmbCliente ──────────────────────────────────────
             this.lblCliente.AutoSize = true;
             this.lblCliente.Location = new Point(15, 50);
             this.lblCliente.Name     = "lblCliente";
@@ -57,7 +55,6 @@ namespace GUI
             this.cmbCliente.Width         = 320;
             this.cmbCliente.SelectedIndexChanged += new System.EventHandler(this.CmbCliente_SelectedIndexChanged);
 
-            // ── lblEstadoActual ───────────────────────────────────────────────
             this.lblEstadoActual.AutoSize  = false;
             this.lblEstadoActual.ForeColor = Color.DimGray;
             this.lblEstadoActual.Location  = new Point(15, 80);
@@ -65,7 +62,6 @@ namespace GUI
             this.lblEstadoActual.Size      = new Size(430, 52);
             this.lblEstadoActual.TabIndex  = 3;
 
-            // ── grpDecision ───────────────────────────────────────────────────
             this.grpDecision.Controls.Add(this.rbCobrado);
             this.grpDecision.Controls.Add(this.rbPagoFallido);
             this.grpDecision.Location = new Point(15, 138);
@@ -92,7 +88,6 @@ namespace GUI
             this.rbPagoFallido.TabIndex = 1;
             this.rbPagoFallido.UseVisualStyleBackColor = true;
 
-            // ── lblModalidad / cmbModalidad ───────────────────────────────────
             this.lblModalidad.AutoSize = true;
             this.lblModalidad.Location = new Point(15, 233);
             this.lblModalidad.Name     = "lblModalidad";
@@ -100,16 +95,12 @@ namespace GUI
             this.lblModalidad.TabIndex = 5;
 
             this.cmbModalidad.DropDownStyle = ComboBoxStyle.DropDownList;
-            // Enum.GetValues en vez de una lista hardcodeada (antes la única de las 3 pantallas
-            // que no lo hacía así: NuevaContratacionForm ya usaba este criterio): un valor nuevo
-            // en BE.Builders.ModalidadCobro se refleja acá sin tener que acordarse de tocar esta lista.
             this.cmbModalidad.Location     = new Point(120, 230);
             this.cmbModalidad.Name         = "cmbModalidad";
             this.cmbModalidad.TabIndex     = 6;
             this.cmbModalidad.Width        = 200;
             this.cmbModalidad.SelectedIndexChanged += new System.EventHandler(this.CmbModalidad_SelectedIndexChanged);
 
-            // ── lblMedioPago / cmbMedioPago (N01: con qué pagó el cliente) ──────
             this.lblMedioPago.AutoSize = true;
             this.lblMedioPago.Location = new Point(15, 263);
             this.lblMedioPago.Name     = "lblMedioPago";
@@ -122,7 +113,6 @@ namespace GUI
             this.cmbMedioPago.TabIndex      = 7;
             this.cmbMedioPago.Width         = 200;
 
-            // ── lblTotal: total a cobrar (período con descuento + cargos pendientes) ──
             this.lblTotal.AutoSize  = false;
             this.lblTotal.Font      = new Font(this.Font, FontStyle.Bold);
             this.lblTotal.Location  = new Point(15, 292);
@@ -130,7 +120,6 @@ namespace GUI
             this.lblTotal.Size      = new Size(430, 36);
             this.lblTotal.TabIndex  = 9;
 
-            // ── btnProcesar ────────────────────────────────────────────────────
             this.btnProcesar.Height   = 32;
             this.btnProcesar.Location = new Point(15, 334);
             this.btnProcesar.Name     = "btnProcesar";
@@ -140,7 +129,6 @@ namespace GUI
             this.btnProcesar.UseVisualStyleBackColor = true;
             this.btnProcesar.Click += new System.EventHandler(this.BtnProcesar_Click);
 
-            // ── lblResultado ───────────────────────────────────────────────────
             this.lblResultado.AutoSize  = false;
             this.lblResultado.ForeColor = Color.DarkGreen;
             this.lblResultado.Location  = new Point(15, 374);
@@ -148,7 +136,6 @@ namespace GUI
             this.lblResultado.Size      = new Size(430, 55);
             this.lblResultado.TabIndex  = 8;
 
-            // ── CobroSuscripcionForm ───────────────────────────────────────────
             this.ClientSize      = new Size(480, 444);
             this.Controls.Add(this.lblTitulo);
             this.Controls.Add(this.lblCliente);

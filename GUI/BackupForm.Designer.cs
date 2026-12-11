@@ -34,7 +34,6 @@ namespace GUI
             this.pnlMain.SuspendLayout();
             this.SuspendLayout();
 
-            // ── pnlMain ──────────────────────────────────────────────────────
             this.pnlMain.BackColor = System.Drawing.Color.FromArgb(252, 250, 252);
             this.pnlMain.Controls.Add(this.lblTitulo);
             this.pnlMain.Controls.Add(this.lblRutaLabel);
@@ -53,7 +52,6 @@ namespace GUI
             this.pnlMain.Name     = "pnlMain";
             this.pnlMain.TabIndex = 0;
 
-            // ── lblTitulo ────────────────────────────────────────────────────
             this.lblTitulo.Font      = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.lblTitulo.Location  = new System.Drawing.Point(20, 16);
@@ -62,7 +60,6 @@ namespace GUI
             this.lblTitulo.TabIndex  = 0;
             this.lblTitulo.Text      = "Backup y Restauración";
 
-            // ── lblRutaLabel ─────────────────────────────────────────────────
             this.lblRutaLabel.Font      = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
             this.lblRutaLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(116)))), ((int)(((byte)(128)))));
             this.lblRutaLabel.Location  = new System.Drawing.Point(20, 50);
@@ -71,7 +68,6 @@ namespace GUI
             this.lblRutaLabel.TabIndex  = 1;
             this.lblRutaLabel.Text      = "Ubicación de copias:";
 
-            // ── lblRuta ──────────────────────────────────────────────────────
             this.lblRuta.AutoEllipsis = true;
             this.lblRuta.Font         = new System.Drawing.Font("Consolas", 7.5F);
             this.lblRuta.ForeColor    = System.Drawing.Color.FromArgb(120, 100, 120);
@@ -81,7 +77,6 @@ namespace GUI
             this.lblRuta.TabIndex     = 2;
             this.lblRuta.Text         = "...";
 
-            // ── lstBackups ───────────────────────────────────────────────────
             this.lstBackups.Columns.AddRange(new System.Windows.Forms.ColumnHeader[]
                 { this.colArchivo, this.colFecha, this.colAutor, this.colTamanio });
             this.lstBackups.FullRowSelect = true;
@@ -96,24 +91,19 @@ namespace GUI
             this.lstBackups.Font          = new System.Drawing.Font("Segoe UI", 9F);
             this.lstBackups.SelectedIndexChanged += new System.EventHandler(this.lstBackups_SelectedIndexChanged);
 
-            // ── colArchivo ───────────────────────────────────────────────────
             this.colArchivo.Text  = "Archivo";
             this.colArchivo.Width = 170;
 
-            // ── colFecha ─────────────────────────────────────────────────────
             this.colFecha.Text  = "Fecha";
             this.colFecha.Width = 108;
 
-            // ── colAutor ─────────────────────────────────────────────────────
             this.colAutor.Text  = "Autor";
             this.colAutor.Width = 96;
 
-            // ── colTamanio ───────────────────────────────────────────────────
             this.colTamanio.Text      = "Tamaño";
             this.colTamanio.Width     = 82;
             this.colTamanio.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
 
-            // ── lblConteo ────────────────────────────────────────────────────
             this.lblConteo.Font      = new System.Drawing.Font("Segoe UI", 8F);
             this.lblConteo.ForeColor = System.Drawing.Color.FromArgb(120, 100, 120);
             this.lblConteo.Location  = new System.Drawing.Point(20, 284);
@@ -122,7 +112,6 @@ namespace GUI
             this.lblConteo.TabIndex  = 4;
             this.lblConteo.Text      = "";
 
-            // ── btnCrear ─────────────────────────────────────────────────────
             this.btnCrear.BackColor                         = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnCrear.FlatStyle                         = System.Windows.Forms.FlatStyle.Flat;
             this.btnCrear.FlatAppearance.BorderSize         = 0;
@@ -137,7 +126,6 @@ namespace GUI
             this.btnCrear.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCrear.Click    += new System.EventHandler(this.btnCrear_Click);
 
-            // ── btnRestaurar ─────────────────────────────────────────────────
             this.btnRestaurar.BackColor                         = System.Drawing.Color.FromArgb(((int)(((byte)(252)))), ((int)(((byte)(228)))), ((int)(((byte)(235)))));
             this.btnRestaurar.Enabled                           = false;
             this.btnRestaurar.FlatStyle                         = System.Windows.Forms.FlatStyle.Flat;
@@ -154,7 +142,6 @@ namespace GUI
             this.btnRestaurar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnRestaurar.Click    += new System.EventHandler(this.btnRestaurar_Click);
 
-            // ── btnEliminar ──────────────────────────────────────────────────
             this.btnEliminar.BackColor                         = System.Drawing.Color.FromArgb(250, 235, 235);
             this.btnEliminar.Enabled                           = false;
             this.btnEliminar.FlatStyle                         = System.Windows.Forms.FlatStyle.Flat;
@@ -171,7 +158,6 @@ namespace GUI
             this.btnEliminar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnEliminar.Click    += new System.EventHandler(this.btnEliminar_Click);
 
-            // ── btnExterno ───────────────────────────────────────────────────
             this.btnExterno.BackColor                         = System.Drawing.Color.FromArgb(230, 225, 230);
             this.btnExterno.FlatStyle                         = System.Windows.Forms.FlatStyle.Flat;
             this.btnExterno.FlatAppearance.BorderSize         = 0;
@@ -186,7 +172,6 @@ namespace GUI
             this.btnExterno.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnExterno.Click    += new System.EventHandler(this.btnExterno_Click);
 
-            // ── btnInicial: RF-06, backup de instalación limpia ────────────────
             this.btnInicial.BackColor = System.Drawing.Color.FromArgb(70, 110, 90);
             this.btnInicial.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnInicial.FlatAppearance.BorderSize = 0;
@@ -201,7 +186,6 @@ namespace GUI
             this.btnInicial.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnInicial.Click    += new System.EventHandler(this.btnInicial_Click);
 
-            // ── btnIntervalo: backup automático al iniciar sesión ───────────────
             this.btnIntervalo.BackColor                         = System.Drawing.Color.FromArgb(230, 225, 230);
             this.btnIntervalo.FlatStyle                         = System.Windows.Forms.FlatStyle.Flat;
             this.btnIntervalo.FlatAppearance.BorderSize         = 0;
@@ -216,7 +200,6 @@ namespace GUI
             this.btnIntervalo.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnIntervalo.Click    += new System.EventHandler(this.btnIntervalo_Click);
 
-            // ── btnRestablecerDemo: borra los datos de negocio y recarga la demo ──
             this.btnRestablecerDemo.BackColor                         = System.Drawing.Color.FromArgb(250, 235, 235);
             this.btnRestablecerDemo.FlatStyle                         = System.Windows.Forms.FlatStyle.Flat;
             this.btnRestablecerDemo.FlatAppearance.BorderSize         = 1;
@@ -232,7 +215,6 @@ namespace GUI
             this.btnRestablecerDemo.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnRestablecerDemo.Click    += new System.EventHandler(this.btnRestablecerDemo_Click);
 
-            // ── lblInfo ──────────────────────────────────────────────────────
             this.lblInfo.Font      = new System.Drawing.Font("Segoe UI", 8F);
             this.lblInfo.ForeColor = System.Drawing.Color.FromArgb(140, 110, 130);
             this.lblInfo.Location  = new System.Drawing.Point(20, 530);
@@ -241,7 +223,6 @@ namespace GUI
             this.lblInfo.TabIndex  = 12;
             this.lblInfo.Text      = "Nota: la restauración cierra las conexiones activas y reinicia la aplicación.";
 
-            // ── BackupForm ───────────────────────────────────────────────────
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode       = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor           = System.Drawing.Color.FromArgb(252, 250, 252);

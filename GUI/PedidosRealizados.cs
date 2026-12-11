@@ -8,74 +8,44 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Módulo de Pedidos Realizados (Deposito).
-    ///
-    /// Permite al Deposito gestionar el ciclo de vida post-venta:
-    ///   Ver todos los pedidos con su estado actual
-    ///   Filtrar por estado (Todos / Pendiente / Despachado / Entregado / Cancelado)
-    ///   Despachar un pedido Pendiente → estado Despachado
-    ///   Marcar Entregado un pedido Despachado → estado Entregado
-    ///   Ver el detalle de prendas de cada pedido
-    ///   Ver notificación de despacho (resumen para comunicar al cliente)
-    ///
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarOk() y MostrarError() → heredados, no se redeclaran
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    ///
-    /// Accesible desde Menú → Ventas → Pedidos Realizados (permiso mnuPedidosRealizados).
-    /// </summary>
     public partial class PedidosRealizados : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
 
         private readonly BLL.Interfaces.IPedidoService pedidoBLL = new BLL.Pedido();
-        // Patrón Command: despachar, entregar y registrar la devolución pasan por el mismo invocador.
         private readonly BLL.Comandos.InvocadorPedido _invocador = new BLL.Comandos.InvocadorPedido();
         private readonly BLL.InspeccionDevolucion inspeccionBLL = new BLL.InspeccionDevolucion();
 
         private List<BE.Pedido> _pedidos = new List<BE.Pedido>();
 
-        // PN04, CU06-DEP Reportar Prenda Perdida: prendas del pedido actualmente mostrado
-        // en dgvDetalle, para resolver la selección sin agregar una columna ID visible.
         private List<BE.Prenda> _prendasDetalleActual = new List<BE.Prenda>();
         private BE.Pedido _pedidoDetalleActual;
 
-        // Idioma activo: se actualiza en UpdateLanguage para poder usarlo
-        // en los helpers EstadoLabel() y ComputarUrgencia() que no reciben parámetro.
         private Idioma _idioma = GestorIdioma.IdiomaActual;
 
         public PedidosRealizados()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvPedidos);
             Estilos.EstiloFormulario.Grilla(dgvDetalle);
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
-            // Re-aplicar después de que el combo queda correctamente inicializado
-            // (el Designer no fija SelectedIndex=0, por eso AplicarFiltro del Load
-            //  veía estadoIdx=-1 y mostraba 0 filas)
             AplicarFiltro();
         }
 
         public void UpdateLanguage(Idioma idioma)
         {
             Traducir(idioma);
-            // Re-aplicar filtro para que las celdas (Urgencia, Estado) se re-generen
-            // con las etiquetas del nuevo idioma.
             AplicarFiltro();
         }
 
         private void Traducir(Idioma idioma)
         {
-            _idioma = idioma;  // centralizado aquí para que EstadoLabel/ComputarUrgencia estén siempre sincronizados
+            _idioma = idioma;
             var t = Traductor.ObtenerTraducciones(idioma);
             btnRefrescar.Text = Tr("tip.actualizar", "Actualizar");
             if (this.Tag != null && t.ContainsKey(this.Tag.ToString()))
@@ -93,18 +63,12 @@ namespace GUI
             RellenarComboEstado();
         }
 
-        /// <summary>
-        /// Rellena el combo de filtro de estado con valores traducidos.
-        /// Mantiene el orden fijo (índice 0–5) para que el filtro por índice siga funcionando.
-        /// El 5 no es un estado: son los Entregados atrasados (PN04, compra tácita sin devolución).
-        /// </summary>
         private void RellenarComboEstado()
         {
             int idx = cmbFiltroEstado.SelectedIndex;
             cmbFiltroEstado.SelectedIndexChanged -= CmbFiltroEstado_SelectedIndexChanged;
             cmbFiltroEstado.Items.Clear();
             cmbFiltroEstado.Items.Add(Tr("combo.prenda.todos", "Todos"));
-            // Mismas etiquetas que la grilla (EstadosPedido es la única fuente).
             cmbFiltroEstado.Items.Add(EstadosPedido.Etiqueta(BE.EstadoPedido.Pendiente));
             cmbFiltroEstado.Items.Add(EstadosPedido.Etiqueta(BE.EstadoPedido.Despachado));
             cmbFiltroEstado.Items.Add(EstadosPedido.Etiqueta(BE.EstadoPedido.Entregado));
@@ -120,11 +84,8 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // ── Eventos del Designer ──────────────────────────────────────────────
-
         private void PedidosRealizados_Load(object sender, EventArgs e)
         {
-            // CU06-DEP: sin la patente de edición de stock (p. ej. el Operador Logístico) el botón ni se ve.
             btnReportarPerdida.Visible = BLL.PermisosAccion.Puede(BE.Patentes.StockEditar);
             CargarPedidos();
         }
@@ -144,14 +105,10 @@ namespace GUI
             CargarPedidos();
         }
 
-        // Carga y filtrado
         private void CargarPedidos()
         {
             try
             {
-                // Despacho trabaja solo con pedidos formalizados (y su ciclo posterior). Los que
-                // están en el armado (control de stock, con faltantes, separados) o desistidos
-                // todavía no son pedidos para despachar (PN01).
                 _pedidos = pedidoBLL.ObtenerTodos().FindAll(p => p.EsDelCicloLogistico());
                 AplicarFiltro();
                 MostrarOk(Tr("msg.ped.ensistema", "{0} pedido(s) en el sistema.", new object[] { _pedidos.Count }));
@@ -193,10 +150,8 @@ namespace GUI
             tabla.Columns.Add("Estado",     typeof(string));
             tabla.Columns.Add("Despacho",   typeof(string));
             tabla.Columns.Add("Entrega",    typeof(string));
-            // Columna interna: almacena el int del enum para colorear sin depender del idioma
             tabla.Columns.Add("_EstadoKey", typeof(int));
             tabla.Columns.Add("_UrgenciaKey", typeof(int));
-            // PN04: entregado hace 30 días o más sin devolución (se resalta como urgente).
             tabla.Columns.Add("_Atrasado",    typeof(bool));
 
             foreach (var p in lista)
@@ -224,14 +179,12 @@ namespace GUI
             if (dgvPedidos.Columns.Contains("Urgencia"))
                 dgvPedidos.Columns["Urgencia"].Width = 90;
 
-            // Una sola llamada a ObtenerTraducciones para headers + conteo
             var t = Traductor.ObtenerTraducciones(_idioma);
             TraducirHeadersGrilla(t);
 
             string urgLabel = t.ContainsKey("urg.urgente") ? t["urg.urgente"].Texto : "Urgentes";
             string norLabel = t.ContainsKey("urg.normal")  ? t["urg.normal"].Texto  : "Normales";
             string fmtMostr = t.ContainsKey("msg.ped.mostrando") ? t["msg.ped.mostrando"].Texto : "Mostrando {0} de {1}";
-            // Conteo de urgentes/normales segÃºn el nivel calculado en la BLL (independiente del idioma)
             int nUrgentes = lista.Count(p => pedidoBLL.CalcularNivelUrgencia(p) == BE.NivelUrgencia.Urgente);
             int nNormales = lista.Count(p => pedidoBLL.CalcularNivelUrgencia(p) == BE.NivelUrgencia.Normal);
             lblConteo.Text = string.Format(fmtMostr, lista.Count, _pedidos.Count) +
@@ -239,10 +192,6 @@ namespace GUI
             LimpiarDetalle();
         }
 
-        /// <summary>
-        /// Mapea el NivelUrgencia (calculado en BLL) al texto traducido.
-        /// El color de la fila lo decide ColorearFilas con el nivel (columna interna _UrgenciaKey), no con el texto.
-        /// </summary>
         private string ComputarUrgencia(BE.Pedido p)
         {
             var nivel = pedidoBLL.CalcularNivelUrgencia(p);
@@ -262,11 +211,6 @@ namespace GUI
             }
         }
 
-        /// <summary>
-        /// Renombra el HeaderText de las columnas de dgvPedidos según el idioma activo.
-        /// Recibe el diccionario ya obtenido para evitar una llamada redundante a ObtenerTraducciones.
-        /// Los nombres internos del DataTable no cambian (se usan como índices en ColorearFilas).
-        /// </summary>
         private void TraducirHeadersGrilla(IDictionary<string, Traduccion> t)
         {
             void RH(string col, string clave)
@@ -284,7 +228,6 @@ namespace GUI
             RH("Despacho", "col.ped.despacho");
             RH("Entrega",  "col.ped.entrega");
 
-            // Ocultar la columna interna de clave de estado
             if (dgvPedidos.Columns.Contains("_EstadoKey"))
                 dgvPedidos.Columns["_EstadoKey"].Visible = false;
             if (dgvPedidos.Columns.Contains("_UrgenciaKey"))
@@ -298,24 +241,18 @@ namespace GUI
             foreach (DataGridViewRow row in dgvPedidos.Rows)
             {
                 int.TryParse(row.Cells["_UrgenciaKey"].Value?.ToString(), out int urgenciaKey);
-                // El nivel (int del enum) es independiente del idioma de la etiqueta visible.
                 if (urgenciaKey == (int)BE.NivelUrgencia.Urgente)
                     row.DefaultCellStyle.BackColor = Tema.FondoError;
                 else if (urgenciaKey == (int)BE.NivelUrgencia.Normal)
                     row.DefaultCellStyle.BackColor = Tema.FondoAlerta;
-                // PN04: pedido atrasado (compra tácita cumplida sin devolución).
                 if (dgvPedidos.Columns.Contains("_Atrasado") && row.Cells["_Atrasado"].Value is bool atrasado && atrasado)
                     row.DefaultCellStyle.BackColor = Tema.FondoError;
 
-                // Coloreado por estado usando la columna interna _EstadoKey (int enum)
-                // para ser independiente del idioma de la etiqueta visible.
                 if (!dgvPedidos.Columns.Contains("_EstadoKey")) continue;
                 if (!int.TryParse(row.Cells["_EstadoKey"].Value?.ToString(), out int estadoKey)) continue;
                 row.DefaultCellStyle.ForeColor = EstadosPedido.Color((BE.EstadoPedido)estadoKey);
             }
         }
-
-        // ── Selección ─────────────────────────────────────────────────────────
 
         private void DgvPedidos_SelectionChanged(object sender, EventArgs e)
         {
@@ -371,24 +308,16 @@ namespace GUI
                         EstadoPrendaLabel(p.Estado));
 
                 dgvDetalle.DataSource = tabla;
-                // Columna técnica, no se muestra: ObtenerPrendaDetalleSeleccionada() la usa
-                // para resolver la fila seleccionada aunque el usuario ordene la grilla por
-                // columna (el orden de _prendasDetalleActual no se toca).
                 if (dgvDetalle.Columns.Contains("IdPrenda"))
                     dgvDetalle.Columns["IdPrenda"].Visible = false;
                 TraducirHeadersDetalle();
             }
             catch (Exception ex)
             {
-                // Antes solo trazaba (Trace.TraceError): el usuario veía la grilla de detalle
-                // vacía sin ningún mensaje, sin poder distinguir "no hay prendas" de "falló la
-                // consulta", y tampoco quedaba auditado en bitácora. MostrarError(ex), heredado
-                // de FormBase, cubre ambas cosas.
                 MostrarError(ex);
             }
         }
 
-        /// <summary>Traduce los HeaderText de la grilla de detalle de prendas según el idioma activo.</summary>
         private void TraducirHeadersDetalle()
         {
             var t = Traductor.ObtenerTraducciones(_idioma);
@@ -406,19 +335,12 @@ namespace GUI
             RH("Estado",    "col.prenda.estado",    "Estado");
         }
 
-        // PN04, CU06-DEP Reportar Prenda Perdida: solo tiene sentido sobre una prenda
-        // EnUso (la única transición manual habilitada desde ese estado, ver
-        // BE.Estados.EstadoEnUso).
         private void DgvDetalle_SelectionChanged(object sender, EventArgs e)
         {
             var prenda = ObtenerPrendaDetalleSeleccionada();
-            // Compra tácita (PN04): solo con el pedido Entregado hace 30 días o más.
             btnReportarPerdida.Enabled = inspeccionBLL.PuedeReportarPerdida(prenda, _pedidoDetalleActual);
         }
 
-        // Resuelve por IdPrenda (columna oculta), no por índice de fila: dgvDetalle permite
-        // ordenar por columna (comportamiento default de WinForms), lo que reordenaría las
-        // filas sin tocar el orden de _prendasDetalleActual.
         private BE.Prenda ObtenerPrendaDetalleSeleccionada()
         {
             if (dgvDetalle.SelectedRows.Count == 0) return null;
@@ -426,16 +348,11 @@ namespace GUI
             return _prendasDetalleActual.Find(p => p.IdPrenda == id);
         }
 
-        // ── Acciones ──────────────────────────────────────────────────────────
-
         private void BtnDespachar_Click(object sender, EventArgs e)
         {
             var seleccionado = ObtenerPedidoSeleccionado();
             if (seleccionado == null) return;
 
-            // Releer el estado ACTUAL desde BD antes de actuar: `seleccionado` viene de la grilla
-            // cacheada en memoria, que puede estar desactualizada si otro operador ya cambió este
-            // pedido: mismo criterio que ya usa BtnDevolucion_Click acá abajo.
             BE.Pedido pedido;
             try { pedido = pedidoBLL.ObtenerPorId(seleccionado.IdPedido); }
             catch (Exception ex) { MostrarError(ex); return; }
@@ -471,7 +388,6 @@ namespace GUI
             var seleccionado = ObtenerPedidoSeleccionado();
             if (seleccionado == null) return;
 
-            // Releer el estado ACTUAL desde BD antes de actuar (ver comentario en BtnDespachar_Click).
             BE.Pedido pedido;
             try { pedido = pedidoBLL.ObtenerPorId(seleccionado.IdPedido); }
             catch (Exception ex) { MostrarError(ex); return; }
@@ -524,24 +440,16 @@ namespace GUI
 
             try
             {
-                // Patrón Command (PdN3): la GUI arma el pedido de devolución y se lo entrega
-                // al invocador: no decide nada, solo empaqueta la petición. La decisión y la
-                // ejecución real siguen 100% en BLL.Pedido.RegistrarDevolucion, adentro del Command.
                 var devolucion = new BLL.Comandos.DevolucionCommand(pedidoBLL, pedidoCompleto, this.Text);
                 _invocador.TomarOrden(devolucion);
                 _invocador.ProcesarOrdenes();
 
-                // Las que volvieron de verdad: las reportadas como perdidas ya están de baja y no cuentan.
                 MostrarOk(string.Format(Tr("msg.ped.devolucion", "Devolución registrada: {0} prenda(s) pasan a En limpieza."), devolucion.PrendasDevueltas));
                 CargarPedidos();
             }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // PN04, CU06-DEP Reportar Prenda Perdida: una prenda EnUso que nunca vuelve
-        // físicamente no puede pasar por Inspección de Devolución (esa cola es EnLimpieza).
-        // Mismo mecanismo que CU05-DEP: CambiarEstado + RegistrarCargo, sin aprobación de
-        // nadie (Nuuly: cobro directo por reposición).
         private void BtnReportarPerdida_Click(object sender, EventArgs e)
         {
             var prenda = ObtenerPrendaDetalleSeleccionada();
@@ -553,8 +461,6 @@ namespace GUI
 
                 try
                 {
-                    // CU06-DEP: cargo de reposición + baja en UNA transacción (BLL.InspeccionDevolucion).
-                    // Antes eran dos llamadas sueltas desde acá (RegistrarCargo + CambiarEstado), sin transacción.
                     inspeccionBLL.ReportarPerdida(this.Text, prenda, dlg.Motivo, dlg.Monto);
                     var tPerd = Traductor.ObtenerTraducciones(_idioma);
                     MostrarOk(string.Format(
@@ -577,7 +483,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); return; }
             if (completo == null) return;
 
-            // Reutilizar claves de columnas existentes para las etiquetas de la notificación
             string notifTitulo   = Tr("notif.titulo",   "NOTIFICACIÓN DE PEDIDO");
             string notifNumero   = Tr("notif.numero",   "Pedido #:");
             string notifCliente  = Tr("col.ped.cliente","Cliente")  + ":";
@@ -601,8 +506,6 @@ namespace GUI
             MessageBox.Show(texto, tituloMsgBox,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-
-        // ── Helpers ───────────────────────────────────────────────────────────
 
         private void DeshabilitarBotones()
         {
@@ -629,11 +532,6 @@ namespace GUI
 
         private string EstadoLabel(BE.EstadoPedido estado) => EstadosPedido.Etiqueta(estado);
 
-        /// <summary>
-        /// PN04: texto del estado con el detalle de la devolución: un Entregado se muestra como
-        /// "Entregado (devuelto el dd/mm)" o "Entregado: en poder del cliente (N días)". El estado
-        /// del pedido no cambia (sigue Entregado); lo distingue Pedido.FechaDevolucion.
-        /// </summary>
         private string EstadoTexto(BE.Pedido p)
         {
             if (p.Estado == BE.EstadoPedido.Entregado)
@@ -664,8 +562,6 @@ namespace GUI
                 default: return estado.ToString();
             }
         }
-
-        // ── Historial de cambios ──────────────────────────────────────────────
 
         private void BtnHistorial_Click(object sender, EventArgs e)
         {

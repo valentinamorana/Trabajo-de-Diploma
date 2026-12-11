@@ -2,7 +2,6 @@ using System;
 
 namespace BE.Builders
 {
-    /// <summary>Resuelve el SuscripcionBuilder concreto para una modalidad de cobro.</summary>
     public static class SuscripcionBuilderFactory
     {
         public static SuscripcionBuilder Crear(ModalidadCobro modalidad)

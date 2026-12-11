@@ -3,11 +3,6 @@ using System.Collections.Generic;
 
 namespace BLL
 {
-    /// <summary>
-    /// Bloque 1: Lógica de negocio de Cargo por daño/pérdida de prenda. Se registra desde
-    /// el mismo flujo que da de baja una prenda (GUI.Prendas → BLL.Prenda.CambiarEstado),
-    /// por eso comparte su permiso (StockEditar/Stock): no hay una aprobación separada.
-    /// </summary>
     public class CargoPrenda : Interfaces.ICargoPrendaService
     {
         private readonly DAL.Interfaces.ICargoPrendaDAL dalCargoPrenda;
@@ -20,9 +15,6 @@ namespace BLL
             this.dalCargoPrenda = dalCargoPrenda ?? throw new ArgumentNullException(nameof(dalCargoPrenda));
         }
 
-        // Reglas de los datos de un cargo: motivo obligatorio y monto mayor a cero. Las usa
-        // RegistrarCargo y también CargoPrendaDialog, para avisar antes de cerrar el diálogo
-        // (antes el diálogo repetía estas reglas por su cuenta). Lanza AppException.
         public void ValidarDatos(string motivo, decimal monto)
         {
             if (string.IsNullOrWhiteSpace(motivo))
@@ -53,7 +45,7 @@ namespace BLL
                 Motivo = motivo,
                 Monto = monto,
                 FechaRegistro = DateTime.Now,
-                Actor = Sesion.Actor   // lo resuelve la BLL desde la sesión, no la GUI
+                Actor = Sesion.Actor
             };
             int idNuevo = dalCargoPrenda.Alta(cargo);
             cargo.IdCargo = idNuevo;
@@ -69,6 +61,5 @@ namespace BLL
 
         public List<BE.CargoPrenda> ObtenerPendientesPorCliente(int idCliente) =>
             dalCargoPrenda.ObtenerPendientesPorCliente(idCliente);
-
     }
 }

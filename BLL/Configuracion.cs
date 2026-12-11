@@ -5,7 +5,6 @@ using System.Text;
 
 namespace BLL
 {
-    // Resultado estructurado de la verificación de integridad: permite formatear el mensaje en cualquier idioma.
     public class ResultadoIntegridad
     {
         public List<string> FilasCorruptas { get; set; } = new List<string>();
@@ -15,7 +14,6 @@ namespace BLL
         public bool HayDvvInvalido { get; set; }
         public string ErrorTecnico { get; set; }
 
-        // Fallback en español para la sobrecarga legacy (out string).
         public string MensajeES
         {
             get
@@ -49,40 +47,26 @@ namespace BLL
         }
     }
 
-    // Resultado para diagnóstico granular (ObtenerDiagnostico).
+    public static class OrigenVerificacion
+    {
+        public const string Arranque       = "Arranque";
+        public const string Operacion      = "Operacion";
+        public const string Manual         = "Manual";
+        public const string Timer          = "Timer";
+        public const string Inicializacion = "Inicializacion";
+    }
+
     public class ResultadoDiagnostico
     {
         public bool   Integro          { get; set; }
         public int?   DVVAlmacenado    { get; set; }
         public int    DVVCalculado     { get; set; }
         public List<BE.FilaUsuarioDV> FilasRotas { get; set; } = new List<BE.FilaUsuarioDV>();
-        // Tablas adicionales protegidas (Cliente, Empleado, Pedido) cuyo DV no coincide.
-        // Antes el diagnóstico solo miraba Usuario, así que una corrupción en Cliente
-        // nunca aparecía ni habilitaba "Recalcular Todo".
         public List<string> TablasAdicionalesCorruptas { get; set; } = new List<string>();
     }
 
-    /// <summary>
-    /// Capa de Lógica de Negocio: Configuración del Sistema.
-    ///
-    /// Responsabilidades de arranque (Program.Main):
-    ///   1. VerificarConexionDAL(): confirma que SQL Server responde antes del Login.
-    ///   2. VerificarIntegridadDV(): T07: controla DVH/DVV de las tablas protegidas. Se ejecuta
-    ///      ANTES de mostrar la ventana de Login (requisito de cátedra). Retorna false si detecta
-    ///      manipulación externa; Program deja constancia en bitácora y, tras autenticarse,
-    ///      reserva el detalle y la reparación al Administrador.
-    /// </summary>
     public class Configuracion
     {
-        /// <summary>
-        /// Verifica la conexión a SQL Server usando DAL.Acceso.VerificarConexion().
-        /// Retorna false y un mensaje de error si la conexión falla. El mensaje explica la causa concreta
-        /// (número de SqlException → <see cref="ClasificarErrorConexion"/>): base inexistente, sin permiso,
-        /// servidor que no responde o servicio detenido, u otra; siempre con el servidor configurado y dónde
-        /// está la cadena de conexión. Se muestra ANTES de que haya base: los textos salen del corpus
-        /// embebido (traducciones.tsv) en el idioma de Windows (<see cref="IdiomaPrevioALaConexion"/>).
-        /// Se invoca desde Program.Main() antes de mostrar cualquier formulario.
-        /// </summary>
         public static bool VerificarConexionDAL(out string mensajeError)
         {
             mensajeError = null;
@@ -91,7 +75,7 @@ namespace BLL
             {
                 if (DAL.Acceso.GetInstance().VerificarConexion(out error)) return true;
             }
-            catch (Exception ex) { error = ex; }   // p. ej. falta la cadena 'WardrobeFlowDB' en el .config
+            catch (Exception ex) { error = ex; }
 
             int? numero = NumeroErrorSql(error);
             var causa = ClasificarErrorConexion(numero, error);
@@ -103,10 +87,8 @@ namespace BLL
             return false;
         }
 
-        /// <summary>Título del cuadro del error de conexión, en el idioma de Windows (corpus embebido).</summary>
         public static string TituloErrorConexion() => TextoPrevioALaConexion("conexion.error.titulo", "Error de conexión");
 
-        // Texto del corpus embebido (traducciones.tsv) en el idioma de Windows: todavía no hay tabla Traduccion.
         private static string TextoPrevioALaConexion(string clave, string respaldo)
         {
             try
@@ -121,30 +103,18 @@ namespace BLL
             }
         }
 
-        /// <summary>Causa de una falla de conexión, según el número de SqlException.</summary>
         public enum CausaConexion
         {
-            /// <summary>4060: la base WardrobeFlowDB no existe en el servidor (o no se puede abrir).</summary>
             BaseInexistente,
-            /// <summary>18456 / 18452: el login fue rechazado o el usuario de Windows no tiene permiso.</summary>
             SinPermiso,
-            /// <summary>-2, -1, 2, 53, 258, 26: servidor no encontrado, no responde o tiempo agotado (servicio detenido).</summary>
             ServidorNoResponde,
-            /// <summary>Cualquier otro error (se muestra el número).</summary>
             Otra
         }
 
-        /// <summary>Números de SqlException que significan «el servidor no responde» (incluye -2, tiempo de espera agotado).</summary>
         public static readonly IReadOnlyCollection<int> NumerosServidorNoResponde = new[] { -2, -1, 2, 53, 258, 26 };
 
-        /// <summary>
-        /// Decisión PURA: número de SqlException → causa. Si la falla no es de SQL Server (sin número: falta
-        /// la cadena de conexión, cadena mal formada), es <see cref="CausaConexion.Otra"/>.
-        /// </summary>
         public static CausaConexion ClasificarErrorConexion(int? numeroSql, Exception error = null)
         {
-            // Una SqlException puede traer varios errores (4060 y 18456 juntos cuando la base no existe):
-            // manda el más específico.
             var numeros = new List<int>();
             if (numeroSql.HasValue) numeros.Add(numeroSql.Value);
             numeros.AddRange(NumerosErrorSql(error));
@@ -155,7 +125,6 @@ namespace BLL
             return CausaConexion.Otra;
         }
 
-        /// <summary>Número del primer error de la SqlException (buscada también en las excepciones internas).</summary>
         public static int? NumeroErrorSql(Exception error)
         {
             foreach (int n in NumerosErrorSql(error)) return n;
@@ -173,14 +142,9 @@ namespace BLL
                 }
         }
 
-        /// <summary>¿El servidor configurado es una instancia de SQL Server Express LocalDB?</summary>
         public static bool EsLocalDb(string servidor) =>
             !string.IsNullOrEmpty(servidor) && servidor.IndexOf("(localdb)", StringComparison.OrdinalIgnoreCase) >= 0;
 
-        /// <summary>
-        /// Arma el mensaje (PURO) para la causa: qué pasó, qué hacer, el servidor configurado y dónde está la
-        /// cadena de conexión. <paramref name="T"/> resuelve clave → texto (con su respaldo en español).
-        /// </summary>
         public static string MensajeErrorConexion(CausaConexion causa, int? numero, string detalle, string servidor, string baseDatos,
                                                   string rutaConfiguracion, Func<string, string, string> T)
         {
@@ -225,10 +189,6 @@ namespace BLL
             catch (FormatException) { return plantilla; }
         }
 
-        /// <summary>
-        /// Idioma de los mensajes previos a la conexión: el de Windows si es uno de los 4 del sistema (ES, EN,
-        /// RU, PT); si no, el idioma por defecto (ES). Todavía no hay base para leer la preferencia guardada.
-        /// </summary>
         public static Servicios.Multiidioma.Idioma IdiomaPrevioALaConexion(System.Globalization.CultureInfo cultura = null)
         {
             string codigo = (cultura ?? System.Globalization.CultureInfo.CurrentUICulture).TwoLetterISOLanguageName;
@@ -237,15 +197,8 @@ namespace BLL
             return Servicios.Multiidioma.Traductor.ObtenerIdiomaDefault();
         }
 
-        // En una instalación la cadena no está en "App.config" sino en GUI.exe.config, al lado del
-        // ejecutable (el instalador la escribe con el servidor elegido): se indica la ruta real.
         private static string RutaConfiguracion() => AppDomain.CurrentDomain.SetupInformation.ConfigurationFile;
 
-        /// <summary>
-        /// Servidor (Data Source) de la cadena de conexión configurada ('WardrobeFlowDB', la misma que
-        /// usa DAL.Acceso), para mostrarlo en el error de conexión y en «Acerca de WardrobeFlow».
-        /// Devuelve "?" si no se puede leer. Nunca lanza.
-        /// </summary>
         public static string ServidorConfigurado()
         {
             try
@@ -256,11 +209,6 @@ namespace BLL
             catch { return "?"; }
         }
 
-        /// <summary>
-        /// Base de datos (Initial Catalog) de la cadena de conexión configurada ('WardrobeFlowDB'), para
-        /// «Acerca de WardrobeFlow». Devuelve "?" si no se puede leer y "" si la cadena no la indica.
-        /// Nunca lanza.
-        /// </summary>
         public static string BaseDeDatosConfigurada()
         {
             try
@@ -271,28 +219,8 @@ namespace BLL
             catch { return "?"; }
         }
 
-
-        // ── T07: Dígitos verificadores ────────────────────────────────────────────
-        //
-        // REGLAS DE VERIFICACIÓN (formato 2):
-        //   • El script de instalación deja en ParametroSistema la versión del formato ('FormatoDV')
-        //     y, cuando instala o actualiza el formato, la marca 'DVInicializacionPendiente' = 1 con
-        //     las tablas protegidas "sin calcular" (sin fila en DVVertical y DVH = 0).
-        //   • Solo en ese caso la app INICIALIZA los dígitos de una tabla (y lo deja asentado en la
-        //     bitácora y en el historial de integridad). Al terminar, baja la marca.
-        //   • Cualquier otra anomalía (DVV ausente sin marca, DVH en cero, formato distinto, error al
-        //     leer) es "NO íntegro" y va a la consola de recuperación. Ya no se recalcula solo nada
-        //     por heurística (antes, poner todos los DVH en 0, o todos < 10, o borrar el marcador de
-        //     formato, hacía que la app "sellara" en silencio una base manipulada).
-
-        /// <summary>
-        /// true si la última verificación de integridad (la de arranque) detectó una base no íntegra.
-        /// Con la integridad comprometida, el login se valida contra el espejo de integridad
-        /// (BLL.Usuario.Login), no contra la tabla Usuario, que pudo haber sido alterada.
-        /// </summary>
         public static bool IntegridadComprometida { get; internal set; }
 
-        // Descriptor de una tabla protegida además de Usuario.
         private sealed class TablaProtegida
         {
             public string Nombre;
@@ -300,7 +228,6 @@ namespace BLL
             public Action RecalcularTodo;
         }
 
-        // Tablas protegidas además de Usuario (fuente única para verificar, diagnosticar y recalcular).
         private static List<TablaProtegida> TablasAdicionales()
         {
             var dv = new DAL.DigitoVerificador();
@@ -317,24 +244,15 @@ namespace BLL
                 new TablaProtegida { Nombre = DAL.Contratacion.DV_Tabla,
                     ObtenerFilas   = () => dv.ObtenerFilas(DAL.Contratacion.DV_Tabla, DAL.Contratacion.DV_Pk, DAL.Contratacion.DV_Columnas),
                     RecalcularTodo = () => dv.RecalcularTabla(DAL.Contratacion.DV_Tabla, DAL.Contratacion.DV_Pk, DAL.Contratacion.DV_Columnas) },
-                // Pedido: objeto MULTI-TABLA (pedido + líneas PedidoPrenda).
                 new TablaProtegida { Nombre = DAL.Pedido.DV_Tabla,
                     ObtenerFilas   = () => pedido.ObtenerFilasDV(),
                     RecalcularTodo = () => pedido.RecalcularDV() },
-                // PermisoRelacion: árbol de roles y patentes (clave compuesta).
                 new TablaProtegida { Nombre = DAL.Permiso.DV_TablaRelacion,
                     ObtenerFilas   = () => permiso.ObtenerFilasDVRelacion(),
                     RecalcularTodo = () => permiso.RecalcularDVRelaciones() },
             };
         }
 
-        // Las filas y el DVV se leen en dos consultas. Una escritura legítima (fila + DVV en la misma
-        // transacción) que confirma JUSTO entre las dos deja una lectura que no cierra aunque la base
-        // esté sana; con el reloj de backup y el timer de integridad corriendo en otro hilo eso puede
-        // pasar. Si no cierra, se vuelve a leer y comparar (hasta 3 veces, con una pausa corta): la
-        // carrera desaparece al releer, una manipulación real persiste y se informa igual que antes.
-        // Se relee sin bloquear las escrituras a propósito: tomar el bloqueo del DV mientras se lee
-        // desde otras conexiones podría trabar una escritura que toca dos tablas protegidas.
         internal const int LecturasVerificacion = 3;
         internal static int PausaEntreLecturasMs = 250;
 
@@ -351,7 +269,6 @@ namespace BLL
             return cmp;
         }
 
-        // Pura (testeable): resultado de comparar los DVH almacenados con los recalculados y el DVV.
         internal static (List<int> Rotas, int DvvCalculado, bool DvvOk) Comparar(
             IList<string[]> campos, IList<int?> dvhAlmacenados, int? dvvAlmacenado, Seguridad.ICalculadorDV svc)
         {
@@ -369,8 +286,6 @@ namespace BLL
 
         private static int? dvhAlmacenado(IList<int?> l, int i) => l[i];
 
-        // Pura (testeable): ¿corresponde inicializar la tabla? Solo si el instalador dejó la marca
-        // de inicialización pendiente, la tabla no tiene DVV y ninguna fila tiene DVH calculado.
         internal static bool CorrespondeInicializar(bool pendiente, int? dvvAlmacenado, IEnumerable<int?> dvhs)
         {
             if (!pendiente || dvvAlmacenado.HasValue) return false;
@@ -378,12 +293,8 @@ namespace BLL
             return true;
         }
 
-        /// <summary>
-        /// T07: Verifica la integridad de TODAS las tablas protegidas (Usuario, Cliente, Empleado,
-        /// Contratacion, Pedido, PermisoRelacion) mediante DVH y DVV. Inicializa solo las tablas que
-        /// el instalador dejó pendientes. Ante cualquier error, la base se considera NO íntegra.
-        /// </summary>
-        public static bool VerificarIntegridadDV(out ResultadoIntegridad resultado)
+        public static bool VerificarIntegridadDV(out ResultadoIntegridad resultado,
+                                                 string origen = OrigenVerificacion.Arranque)
         {
             resultado = null;
             try
@@ -404,7 +315,7 @@ namespace BLL
                             "Ejecute el instalador (script de la base) antes de usar el sistema."
                         }
                     };
-                    LogearVerificacion("Formato DV", null, 0, false, 1, "Arranque");
+                    LogearVerificacion("Formato DV", null, 0, false, 1, origen);
                     IntegridadComprometida = true;
                     return false;
                 }
@@ -413,7 +324,6 @@ namespace BLL
                 var corruptas = new List<string>();
                 var inicializadas = new List<string>();
 
-                // ── Usuario ──
                 var filas = dvDAL.ObtenerFilasUsuario();
                 int? dvvUsuario = dvDAL.ObtenerDVV("Usuario");
                 int dvvUsuarioCalc = 0;
@@ -422,7 +332,7 @@ namespace BLL
                 {
                     RecalcularTodoDV(dvDAL, svc, filas);
                     inicializadas.Add("Usuario");
-                    LogearVerificacion("Usuario", dvDAL.ObtenerDVV("Usuario"), dvDAL.ObtenerDVV("Usuario") ?? 0, true, 0, "Inicialización");
+                    LogearVerificacion("Usuario", dvDAL.ObtenerDVV("Usuario"), dvDAL.ObtenerDVV("Usuario") ?? 0, true, 0, OrigenVerificacion.Inicializacion);
                 }
                 else
                 {
@@ -435,14 +345,12 @@ namespace BLL
                     dvvUsuarioOk   = cmp.DvvOk;
                     if (!dvvUsuarioOk) corruptas.Add(dvvUsuario.HasValue ? "Usuario (DVV)" : "Usuario (DVV ausente)");
                     LogearVerificacion("Usuario", dvvUsuario, dvvUsuarioCalc, dvhUsuarioOk && dvvUsuarioOk,
-                                       cmp.Rotas.Count, "Arranque");
-                    // Base sana pero sin espejo todavía → sembrarlo desde estas filas íntegras.
+                                       cmp.Rotas.Count, origen);
                     if (dvhUsuarioOk && dvvUsuarioOk) SeedEspejoSiVacio(filas);
                 }
 
-                // ── Tablas adicionales ──
                 foreach (var t in TablasAdicionales())
-                    VerificarUnaTabla(dvDAL, svc, t, pendiente, corruptas, inicializadas);
+                    VerificarUnaTabla(dvDAL, svc, t, pendiente, corruptas, inicializadas, origen);
 
                 if (inicializadas.Count > 0)
                     RegistrarInicializacion(inicializadas);
@@ -469,8 +377,6 @@ namespace BLL
             }
             catch (Exception ex)
             {
-                // FAIL-SAFE: ante CUALQUIER error (incluida una columna DVH o la tabla DVVertical
-                // ausente) NO se asume integridad: se bloquea el acceso y se informa al administrador.
                 System.Diagnostics.Trace.TraceError($"[Configuracion.VerificarIntegridadDV] {ex.Message}");
                 resultado = new ResultadoIntegridad
                 {
@@ -486,9 +392,9 @@ namespace BLL
         }
 
         private static void VerificarUnaTabla(DAL.DigitoVerificador dvDAL, Seguridad.ICalculadorDV svc,
-            TablaProtegida t, bool pendiente, List<string> corruptas, List<string> inicializadas)
+            TablaProtegida t, bool pendiente, List<string> corruptas, List<string> inicializadas, string origen)
         {
-            var filas = t.ObtenerFilas();   // un error de lectura se propaga: NO íntegro
+            var filas = t.ObtenerFilas();
             int? dvvAlm = dvDAL.ObtenerDVV(t.Nombre);
 
             if (CorrespondeInicializar(pendiente, dvvAlm, filas.ConvertAll(f => f.DVHAlmacenado)))
@@ -496,7 +402,7 @@ namespace BLL
                 t.RecalcularTodo();
                 inicializadas.Add(t.Nombre);
                 int? dvvNuevo = dvDAL.ObtenerDVV(t.Nombre);
-                LogearVerificacion(t.Nombre, dvvNuevo, dvvNuevo ?? 0, true, 0, "Inicialización");
+                LogearVerificacion(t.Nombre, dvvNuevo, dvvNuevo ?? 0, true, 0, OrigenVerificacion.Inicializacion);
                 return;
             }
 
@@ -506,12 +412,9 @@ namespace BLL
             foreach (int i in cmp.Rotas) corruptas.Add(filas[i].Descripcion + " (DVH)");
             if (!cmp.DvvOk) corruptas.Add(t.Nombre + (dvvAlm.HasValue ? " (DVV)" : " (DVV ausente)"));
             int rotas = cmp.Rotas.Count + (cmp.DvvOk ? 0 : 1);
-            LogearVerificacion(t.Nombre, dvvAlm, cmp.DvvCalculado, rotas == 0, rotas, "Arranque");
+            LogearVerificacion(t.Nombre, dvvAlm, cmp.DvvCalculado, rotas == 0, rotas, origen);
         }
 
-        // Deja constancia (bitácora, criticidad Alta) de que se inicializaron dígitos verificadores
-        // tras una instalación o actualización del formato: si alguien forzara una
-        // "inicialización" para sellar datos manipulados, queda el rastro.
         private static void RegistrarInicializacion(List<string> tablas)
         {
             try
@@ -529,31 +432,17 @@ namespace BLL
 
         private static Servicios.IRegistroBitacora FabricaBitacora() => Servicios.FabricaBitacora.CrearSistema();
 
-        /// <summary>
-        /// T07: Asegura la integridad de las tablas protegidas ANTES de una operación sensible
-        /// (alta/reset/desbloqueo de usuarios). Lanza AppException si la base fue manipulada,
-        /// de modo que la operación no se ejecute sobre datos corruptos.
-        /// </summary>
         public static void AsegurarIntegridadUsuarios()
         {
-            if (!VerificarIntegridadDV(out ResultadoIntegridad _))
+            if (!VerificarIntegridadDV(out ResultadoIntegridad _, OrigenVerificacion.Operacion))
                 throw new BE.AppException("err.bll.integridad",
                     "Operación cancelada: se detectó una posible manipulación de los datos de usuarios " +
                     "(dígito verificador inválido). Reinicie el sistema para reparar la integridad antes de continuar.");
         }
 
-        // ── Siembra inicial (primer arranque) ───────────────────────────────────────
-        // Marcas persistentes (ParametroSistema): se siembra UNA sola vez en la vida de la base.
-        // Antes se sembraba cada vez que faltaba admin2 o no había claves, así que quien borrara
-        // admin2 o las claves y abriera la app recibía credenciales nuevas en texto plano.
         internal const string MarcaAdmin2   = "SeedAdmin2";
         internal const string MarcaClaves   = "SeedClavesEmergencia";
 
-        // Garantiza que exista un segundo Administrador ("admin2") en una instalación nueva, para
-        // que si admin1 queda bloqueado haya otro admin que pueda desbloquearlo. Solo corre si la
-        // marca de siembra no existe (nunca se sembró) y admin2 no existe; deja la marca y lo
-        // registra en la bitácora. El archivo de credenciales queda accesible solo para el usuario
-        // de Windows actual. Retorna la ruta del archivo, o null si no sembró nada.
         public static string SeedAdminSecundario()
         {
             const string Username = "admin2";
@@ -565,7 +454,6 @@ namespace BLL
                 var usuarioDAL = new DAL.Usuario();
                 if (usuarioDAL.ObtenerPorUsername(Username) != null)
                 {
-                    // Base actualizada que ya tenía admin2: solo se deja la marca.
                     dv.GuardarParametro(MarcaAdmin2, "existente");
                     return null;
                 }
@@ -591,9 +479,6 @@ namespace BLL
             }
         }
 
-        // RF-10: Genera el set inicial de claves de emergencia (10) una sola vez en la vida de la
-        // base (marca persistente), lo registra en la bitácora y exporta el .txt con acceso solo
-        // para el usuario actual. Devuelve la ruta del .txt, o null si no generó nada.
         public static string SeedClavesEmergencia()
         {
             try
@@ -624,9 +509,6 @@ namespace BLL
             }
         }
 
-        // ── Métodos de diagnóstico y reparación granular ──────────────────────
-
-        // Diagnóstico SOLO LECTURA (sin inicializar ni escribir) de todas las tablas protegidas.
         public static ResultadoDiagnostico ObtenerDiagnostico()
         {
             var dvDAL = new DAL.DigitoVerificador();
@@ -647,7 +529,7 @@ namespace BLL
             {
                 List<BE.FilaDV> ft;
                 try { ft = t.ObtenerFilas(); }
-                catch { adicionales.Add(t.Nombre); continue; }   // no se pudo leer → no íntegra
+                catch { adicionales.Add(t.Nombre); continue; }
                 int? dvv = dvDAL.ObtenerDVV(t.Nombre);
                 if (CorrespondeInicializar(pendiente, dvv, ft.ConvertAll(f => f.DVHAlmacenado))) continue;
                 (List<int> Rotas, int DvvCalculado, bool DvvOk) c;
@@ -657,7 +539,7 @@ namespace BLL
                         () => { ft = t.ObtenerFilas(); dvv = dvDAL.ObtenerDVV(t.Nombre); },
                         () => Comparar(ft.ConvertAll(f => f.Campos), ft.ConvertAll(f => f.DVHAlmacenado), dvv, svc));
                 }
-                catch { adicionales.Add(t.Nombre); continue; }   // no se pudo releer → no íntegra
+                catch { adicionales.Add(t.Nombre); continue; }
                 if (c.Rotas.Count > 0 || !c.DvvOk) adicionales.Add(t.Nombre);
             }
 
@@ -674,11 +556,6 @@ namespace BLL
             };
         }
 
-        // #5: Guard fail-closed para operaciones sobre Dígitos Verificadores: exige una sesión
-        // de Administrador. Un usuario autenticado sin permiso queda BLOQUEADO y el intento se
-        // REGISTRA en bitácora (criticidad Alta). Antes, sin sesión se permitía todo ("break-glass
-        // de arranque"); hoy la consola de recuperación solo se abre después de un login de
-        // Administrador validado contra el espejo de integridad, así que no hace falta esa excepción.
         private static void ExigirAdminParaDV(string operacion)
         {
             if (!Seguridad.SessionManager.IsLoggedIn)
@@ -688,7 +565,6 @@ namespace BLL
             var u = Seguridad.SessionManager.GetInstance().Usuario;
             if (u != null && u.EsAdministrador) return;
 
-            // Acceso no autorizado: registrar el evento para que el administrador lo vea.
             try
             {
                 FabricaBitacora().RegistrarSinSesion(
@@ -699,16 +575,13 @@ namespace BLL
                     detalle:    $"El usuario '{u?.Username ?? "?"}' (rol '{u?.Perfil ?? "?"}') intentó ejecutar " +
                                 $"'{operacion}' sin permiso de Administrador a las {DateTime.Now:HH:mm:ss}.");
             }
-            catch { /* el fallo del log no debe ocultar el bloqueo */ }
+            catch { }
 
             throw new BE.AppException("err.bll.dv.sin_permiso",
                 "No tiene permiso para ejecutar operaciones sobre los Dígitos Verificadores. " +
                 "Esta acción es exclusiva del Administrador y quedó registrada.");
         }
 
-        // "Recalcular todo": acepta los datos ACTUALES de todas las tablas protegidas como
-        // legítimos, recalcula sus DVH/DVV, sella el formato vigente y baja la marca de
-        // inicialización pendiente. Exclusivo de un Administrador con sesión (recuperación).
         public static void RecalcularIntegridadDV()
         {
             ExigirAdminParaDV("Recalcular DV");
@@ -736,21 +609,15 @@ namespace BLL
                             $"a las {DateTime.Now:HH:mm:ss}.");
         }
 
-        // Helper compartido entre la inicialización y RecalcularIntegridadDV: recalcula TODOS los
-        // DVH de Usuario y su DVV (con el bloqueo del DV tomado) y reconstruye el espejo.
         private static void RecalcularTodoDV(DAL.DigitoVerificador dvDAL,
                                               Seguridad.ICalculadorDV svc,
                                               List<BE.FilaUsuarioDV> filas)
         {
             filas.Clear();
             filas.AddRange(dvDAL.RecalcularTablaUsuario());
-            // T07: Reconstruir el espejo de integridad para que refleje el estado recién
-            // aceptado como legítimo (inicialización o "Asumir pérdida"/"Recalcular Todo").
             new DAL.EspejoUsuario().Reconstruir(filas);
         }
 
-        // T07: Recalcula DVH/DVV SOLO de la tabla Usuario y reconstruye su espejo de integridad.
-        // Lo usa la recuperación asistida tras restaurar valores desde el espejo. Exige Administrador.
         public static void RecalcularUsuario()
         {
             ExigirAdminParaDV("Recalcular Usuario (DV)");
@@ -758,11 +625,8 @@ namespace BLL
             RecalcularTodoDV(dvDAL, Seguridad.CalculadorDV.Crear(), dvDAL.ObtenerFilasUsuario());
         }
 
-        // Expone el guard de autorización de DV para la recuperación asistida (mismo fail-closed).
         public static void ExigirAdminDV(string operacion) => ExigirAdminParaDV(operacion);
 
-        // T07: Siembra el espejo de integridad SOLO si está vacío, a partir de filas ya verificadas
-        // como íntegras. Nunca siembra desde datos corruptos (se llama solo en el camino OK).
         private static void SeedEspejoSiVacio(List<BE.FilaUsuarioDV> filas)
         {
             try
@@ -777,27 +641,18 @@ namespace BLL
             }
         }
 
-        /// <summary>
-        /// Detalle de las tablas protegidas ADICIONALES a Usuario cuyo dígito verificador no cierra
-        /// (solo lectura). Lista vacía si están íntegras. Lo usa la consola de recuperación.
-        /// </summary>
         public static List<string> ObtenerTablasAdicionalesCorruptas()
         {
             return ObtenerDiagnostico().TablasAdicionalesCorruptas;
         }
 
-        // Devuelve los últimos N registros del historial de verificaciones DV.
-        // Encapsula el acceso a DAL para que la GUI no dependa de DAL.HistorialIntegridad.
         public static List<BE.HistorialIntegridad> ObtenerHistorialIntegridad(int n)
         {
             return new DAL.HistorialIntegridad().ObtenerUltimos(n);
         }
 
-        // Registra una verificación periódica (Timer del Menu) en el historial.
-        // Centraliza el acceso a DAL para que Menu.cs no dependa de DAL directamente.
         public static void RegistrarVerificacionPeriodica(ResultadoDiagnostico diag)
         {
-            // Solo con una sesión iniciada (lo dispara el Timer del menú).
             if (!Seguridad.SessionManager.IsLoggedIn)
                 throw new BE.AppException("err.bll.sesion_expirada", "La sesión expiró. Vuelva a iniciar sesión.");
             try
@@ -809,13 +664,11 @@ namespace BLL
                     DVVCalculado   = diag.DVVCalculado,
                     Resultado      = diag.Integro,
                     FilasCorruptas = diag.FilasRotas.Count + diag.TablasAdicionalesCorruptas.Count,
-                    DisparadoPor   = "Timer"
+                    DisparadoPor   = OrigenVerificacion.Timer
                 });
             }
-            catch { /* tabla aún no existe */ }
+            catch { }
         }
-
-        // ── Recordatorio de backup ────────────────────────────────────────────
 
         private static readonly string RutaConfigRecordatorio =
             Path.Combine(Backup.CarpetaBackups, "recordatorio.cfg");
@@ -847,11 +700,6 @@ namespace BLL
             catch (Exception ex) { System.Diagnostics.Trace.TraceError("[Configuracion.GuardarDiasRecordatorio] " + ex.Message); }
         }
 
-        // ── Intervalo del backup al iniciar sesión ────────────────────────────
-        // Minutos que tienen que pasar desde el último backup para que el login haga otro.
-        // 0 = backup en todos los logins; máximo 1440 (un día). Mismo esquema de archivo que el
-        // recordatorio, en la carpeta de backups.
-
         private static readonly string RutaConfigIntervaloBackup =
             Path.Combine(Backup.CarpetaBackups, "intervalo_backup_login.cfg");
 
@@ -881,13 +729,10 @@ namespace BLL
             int anterior = ObtenerIntervaloBackupLoginMinutos();
             Directory.CreateDirectory(Path.GetDirectoryName(RutaConfigIntervaloBackup));
             File.WriteAllText(RutaConfigIntervaloBackup, minutos.ToString());
-            // Cambiar la política de backup es una acción de administración: queda en la bitácora.
             Servicios.FabricaBitacora.CrearSistema().Registrar("Backup",
                 $"Intervalo del backup al iniciar sesión: {anterior} → {minutos} minutos", BE.Criticidad.Media);
         }
 
-        // Registra silenciosamente cada verificación en HistorialIntegridad.
-        // Falla silenciosamente si la tabla aún no existe (antes de la migración).
         private static void LogearVerificacion(string tabla, int? dvvAlm, int dvvCalc, bool resultado, int filasRotas, string origen)
         {
             try
@@ -902,7 +747,7 @@ namespace BLL
                     DisparadoPor   = origen
                 });
             }
-            catch { /* tabla aún no existe: ignorar */ }
+            catch { }
         }
     }
 }

@@ -2,42 +2,26 @@ using System;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>
-    /// PN03 «Analizar»: Cálculo puro de los KPI y de su variación contra el período anterior de igual
-    /// duración. Reglas de la variación:
-    ///   · Porcentajes (% de bajas, ocupación): la variación se expresa en puntos porcentuales (pp) y se
-    ///     considera estable si es menor a 0,5 pp.
-    ///   · Montos y cantidades: variación relativa (%) = (actual − anterior) / |anterior| × 100; estable si
-    ///     es menor al 1 %. Si el anterior es 0 no hay variación relativa (se informa "desde cero").
-    ///   · Favorable: sube y "subir es bueno" (ingresos), o baja y "subir es malo" (bajas, descuentos).
-    /// </summary>
     public static class CalculoKpi
     {
         public const decimal ToleranciaPp = 0.5m;
         public const decimal ToleranciaRelativaPct = 1m;
 
-        /// <summary>% de bajas = bajas / clientes al inicio × 100 (2 decimales); null si no había clientes.</summary>
         public static decimal? TasaBajas(int bajas, int clientesInicio) =>
             clientesInicio > 0 ? Math.Round(bajas * 100m / clientesInicio, 2) : (decimal?)null;
 
-        /// <summary>Clientes al inicio del período reconstruidos: activos al final − altas + bajas.</summary>
         public static int ClientesAlInicio(int activosAlFinal, int altas, int bajas) =>
             Math.Max(0, activosAlFinal - altas + bajas);
 
-        /// <summary>Clientes al FIN del período reconstruidos desde hoy: activos hoy − altas posteriores al
-        /// período + bajas posteriores al período (si el período termina hoy, no hay posteriores).</summary>
         public static int ClientesAlFinal(int activosHoy, int altasPosteriores, int bajasPosteriores) =>
             Math.Max(0, activosHoy - altasPosteriores + bajasPosteriores);
 
-        /// <summary>MRR al FIN del período: MRR de hoy − MRR de las altas posteriores + MRR de las bajas posteriores.</summary>
         public static decimal MrrAlFinal(decimal mrrHoy, decimal mrrAltasPosteriores, decimal mrrBajasPosteriores) =>
             Math.Max(0m, mrrHoy - mrrAltasPosteriores + mrrBajasPosteriores);
 
-        /// <summary>MRR al inicio: MRR al final − MRR de las altas + MRR de las bajas (no negativo).</summary>
         public static decimal MrrAlInicio(decimal mrrFinal, decimal mrrAltas, decimal mrrBajas) =>
             Math.Max(0m, mrrFinal - mrrAltas + mrrBajas);
 
-        /// <summary>Porcentaje parte / total × 100 (2 decimales); 0 si el total es 0.</summary>
         public static decimal Porcentaje(decimal parte, decimal total) =>
             total > 0 ? Math.Round(parte * 100m / total, 2) : 0m;
 

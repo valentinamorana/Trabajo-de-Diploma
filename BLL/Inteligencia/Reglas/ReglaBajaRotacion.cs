@@ -4,16 +4,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Prendas de baja rotación» → darlas de baja para liquidarlas (capital inmovilizado).
-    ///
-    /// Una prenda es de baja rotación si está Disponible, no tuvo pedidos en el período, nadie la espera y
-    /// lleva al menos DiasSinRotacion días en el catálogo. Se recomienda recién con MinPrendasLiquidar o más.
-    ///   capital inmovilizado = Σ precio de reposición (o el promedio del catálogo si falta)
-    ///   impacto              = capital × RecuperoLiquidacionPct / 100
-    /// Al aceptarla, las prendas pasan de Disponible a Baja con la operación existente del catálogo
-    /// (BLL.Prenda.CambiarEstado: patente de edición de stock, bitácora); la GUI confirma la lista antes.
-    /// </summary>
     public class ReglaBajaRotacion : ReglaBase
     {
         public const string Codigo = "BajaRotacion";

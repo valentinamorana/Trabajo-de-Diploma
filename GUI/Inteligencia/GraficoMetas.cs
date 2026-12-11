@@ -5,11 +5,6 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Gráfico "real contra meta" de la pestaña Metas (MSChart): columnas con el valor real de cada mes,
-    /// la línea del objetivo y, en el mes en curso, la proyección al cierre (rombo). Solo presentación:
-    /// la serie la arma BLL.Inteligencia.MetasComerciales.Seguir.
-    /// </summary>
     internal static class GraficoMetas
     {
         public static void Dibujar(Chart chart, BE.SeguimientoMeta s)
@@ -22,12 +17,11 @@ namespace GUI.Inteligencia
             area.BackColor = Color.White;
             area.AxisX.MajorGrid.LineColor = Tema.Borde;
             area.AxisY.MajorGrid.LineColor = Tema.Borde;
-            area.AxisX.LabelStyle.Font = Tema.FuentePequena;
-            area.AxisY.LabelStyle.Font = Tema.FuentePequena;
+            GraficosComerciales.Ejes(area);
             area.AxisX.Interval = 1;
-            if (chart.Legends.Count == 0) chart.Legends.Add(new Legend("leyenda"));
-            chart.Legends[0].Docking = Docking.Bottom;
-            chart.Legends[0].Font = Tema.FuentePequena;
+            GraficosComerciales.Leyenda(chart);
+            chart.FormatNumber -= GraficosComerciales.FormatoAbreviado;
+            chart.FormatNumber += GraficosComerciales.FormatoAbreviado;
 
             if (s == null || s.Serie.Count == 0)
             {
@@ -42,7 +36,7 @@ namespace GUI.Inteligencia
             string nombre = R(s.NombreIndicador);
             chart.Titles.Add(new Title(Tr("cdc.meta.grafico.titulo", "{0}: real contra objetivo", nombre), Docking.Top, Tema.FuenteSubtitulo, Tema.RosaOscuro));
             bool moneda = s.Unidad == BE.UnidadKpi.Moneda;
-            area.AxisY.LabelStyle.Format = moneda ? "C0" : "0.#";
+            area.AxisY.LabelStyle.Format = moneda ? GraficosComerciales.FormatoMontoAbreviado : "0.#";
             string formato = moneda ? "C0" : "0.#";
 
             var real = new Series(Tr("cdc.meta.col.real", "Real")) { ChartType = SeriesChartType.Column, Color = Tema.RosaPrimario, Font = Tema.FuentePequena };
@@ -57,7 +51,6 @@ namespace GUI.Inteligencia
             };
             foreach (var p in s.Serie.OrderBy(x => x.Mes))
             {
-                // "yyyy-MM" neutro (como las cohortes): la cultura es-AR daría el nombre del mes en español en EN/PT/RU.
                 string etiqueta = Mes(p.Mes) + (p.EsMesEnCurso ? " *" : "");
                 int i = real.Points.AddXY(etiqueta, (double)(p.Real ?? 0m));
                 if (!p.Real.HasValue) real.Points[i].IsEmpty = true;

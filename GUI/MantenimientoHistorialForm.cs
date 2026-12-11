@@ -7,10 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Muestra el historial de registros de mantenimiento/limpieza de una prenda.
-    /// Solo lectura. Accesible desde el módulo Prendas (btnMantenimiento).
-    /// </summary>
     public partial class MantenimientoHistorialForm : FormBase, IIdiomaObserver
     {
         private readonly BE.Prenda              _prenda;
@@ -20,31 +16,22 @@ namespace GUI
         public MantenimientoHistorialForm(BE.Prenda prenda, BLL.Interfaces.IPrendaService prendaBLL)
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvHistorial);
             _prenda    = prenda;
             _prendaBLL = prendaBLL;
         }
 
-        // ── Ciclo de vida ─────────────────────────────────────────────────────
-        // A diferencia de PedidoHistorialForm/VersionHistorialForm (sus 2 pantallas "hermanas"
-        // de Historial), esta cargaba en el constructor y no se suscribía a cambios de idioma:
-        // quedaba con los textos del idioma anterior si el usuario lo cambiaba con la ventana
-        // abierta. Unificado al mismo patrón OnLoad/OnFormClosing + IIdiomaObserver.
-
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
             AplicarIdioma(_idioma);
             CargarHistorial();
         }
 
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
-
         public void UpdateLanguage(Idioma idioma)
         {
             AplicarIdioma(idioma);
-            CargarHistorial();   // los textos de estado ("En limpieza"/etc.) se arman ya traducidos
+            CargarHistorial();
         }
 
         private void AplicarIdioma(Idioma idioma)
@@ -93,8 +80,6 @@ namespace GUI
                 string abierto  = Tr("mant.abierto",  "En limpieza");
                 string cerrado  = Tr("mant.cerrado",  "Finalizado");
                 string sinFecha = "-";
-                // Origen del mantenimiento (MantenimientoPrenda.Origen): los de una devolución son los
-                // que pasan por la Inspección de Devolución (PN04).
                 string origenDevolucion = Tr("mant.origen.devolucion", "Devolución de pedido");
                 string origenManual     = Tr("mant.origen.manual",     "Manual");
 
@@ -120,7 +105,6 @@ namespace GUI
                 dgvHistorial.DataSource = tabla;
                 TraducirHeadersGrilla();
 
-                // Colorear filas abiertas
                 foreach (DataGridViewRow row in dgvHistorial.Rows)
                 {
                     if (row.Cells["Estado"].Value?.ToString() == abierto)

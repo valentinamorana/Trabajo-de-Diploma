@@ -30,9 +30,6 @@ namespace GUI
             this.panelStatus.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvListaEspera)).BeginInit();
             this.SuspendLayout();
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelTop.Controls.Add(this.lblEstado);
             this.panelTop.Controls.Add(this.cmbFiltroEstado);
@@ -45,9 +42,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 6, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(900, 48);
             this.panelTop.TabIndex = 0;
-            //
-            // lblEstado
-            //
             this.lblEstado.Location = new System.Drawing.Point(8, 12);
             this.lblEstado.Name = "lblEstado";
             this.lblEstado.Size = new System.Drawing.Size(50, 23);
@@ -55,18 +49,12 @@ namespace GUI
             this.lblEstado.Tag = "lbl.estado";
             this.lblEstado.Text = "Estado:";
             this.lblEstado.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // cmbFiltroEstado
-            //
             this.cmbFiltroEstado.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbFiltroEstado.Location = new System.Drawing.Point(60, 10);
             this.cmbFiltroEstado.Name = "cmbFiltroEstado";
             this.cmbFiltroEstado.Size = new System.Drawing.Size(140, 21);
             this.cmbFiltroEstado.TabIndex = 1;
             this.cmbFiltroEstado.SelectedIndexChanged += new System.EventHandler(this.CmbFiltroEstado_SelectedIndexChanged);
-            //
-            // lblConteo
-            //
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Location = new System.Drawing.Point(212, 12);
@@ -74,9 +62,6 @@ namespace GUI
             this.lblConteo.Size = new System.Drawing.Size(340, 23);
             this.lblConteo.TabIndex = 2;
             this.lblConteo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // btnCancelar
-            //
             this.btnCancelar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(180)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
             this.btnCancelar.Enabled = false;
             this.btnCancelar.FlatAppearance.BorderSize = 0;
@@ -90,9 +75,6 @@ namespace GUI
             this.btnCancelar.Text = "Cancelar";
             this.btnCancelar.UseVisualStyleBackColor = false;
             this.btnCancelar.Click += new System.EventHandler(this.BtnCancelar_Click);
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(778, 8);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -100,9 +82,6 @@ namespace GUI
             this.btnRefrescar.TabIndex = 4;
             this.btnRefrescar.Text = "Actualizar";
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -111,18 +90,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(900, 26);
             this.panelStatus.TabIndex = 2;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(884, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // dgvListaEspera
-            //
             this.dgvListaEspera.AllowUserToAddRows = false;
             this.dgvListaEspera.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -144,15 +117,10 @@ namespace GUI
             this.dgvListaEspera.ReadOnly = true;
             this.dgvListaEspera.RowHeadersVisible = false;
             this.dgvListaEspera.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            // Pantalla de acción sobre UNA fila a la vez: sin esto, Ctrl/Shift-click permite
-            // seleccionar varias filas y las acciones solo actúan sobre la primera, sin avisar.
             this.dgvListaEspera.MultiSelect = false;
             this.dgvListaEspera.Size = new System.Drawing.Size(900, 504);
             this.dgvListaEspera.TabIndex = 1;
             this.dgvListaEspera.SelectionChanged += new System.EventHandler(this.DgvListaEspera_SelectionChanged);
-            //
-            // ListaEsperaForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(900, 578);
@@ -160,7 +128,7 @@ namespace GUI
             this.Controls.Add(this.panelStatus);
             this.Controls.Add(this.panelTop);
             this.MinimumSize = new System.Drawing.Size(700, 420);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);   // escala tipográfica de Tema (antes: Microsoft Sans Serif por defecto)
+            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.Name = "ListaEsperaForm";
             this.Tag = "frm.listaespera";
             this.Text = "Lista de Espera";
@@ -168,7 +136,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvListaEspera)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

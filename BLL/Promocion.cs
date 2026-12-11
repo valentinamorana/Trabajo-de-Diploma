@@ -4,37 +4,6 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio para PN03: Evaluar y aplicar promociones comerciales.
-    ///
-    /// Cada método público corresponde a una actividad del diagrama de actividad aprobado de PN03
-    /// (carriles Gerencia, Administración, Contabilidad y Vendedor) y cada decisión tiene su guarda:
-    ///
-    ///   Gerencia        Analizar métricas («Reporte de métricas») ........ AnalisisPromociones.AnalizarMetricas
-    ///                   ¿Hay oportunidad? (No → fin "Sin promoción") ..... AnalisisPromociones.HayOportunidad
-    ///                   Registrar sugerencia («Sugerencia de promoción») . SugerenciaPromocion.RegistrarSugerencia
-    ///   Administración  ¿Acepta la sugerencia? (guarda: Pendiente) ....... BE.SugerenciaPromocion.PuedeEvaluarse
-    ///                     No → Descartar sugerencia ...................... SugerenciaPromocion.DescartarSugerencia
-    ///                     Sí → Crear promoción desde la sugerencia ....... CrearDesdeSugerencia
-    ///                   Crear promoción manual ........................... CrearManual
-    ///   Sistema         Validar → EnRevisionContable («Ficha») ........... ValidarPromocion
-    ///   Contabilidad    Analizar margen e impacto (margen proyectado) .... AnalizarMargenEImpacto
-    ///                   ¿Aprueba? (guarda: el creador no dictamina) ...... PuedeDictaminar
-    ///                     Sí → Vigente («Dictamen contable») ............. AprobarContable
-    ///                     No → RechazadaContabilidad («Dictamen») ........ RechazarContable
-    ///   Administración  ¿Reformular? (guarda: RechazadaContabilidad) ..... BE.Promocion.PuedeReformularse
-    ///                     Sí → Reformular (vuelve a Validar) ............. Reformular
-    ///                     No → Dar de baja («Constancia de baja») ........ DarDeBaja
-    ///   Vigencia        (a) Vendedor solicita la baja («Solicitud») ...... SolicitarBaja (no cambia el estado)
-    ///                       Atender la solicitud («Respuesta») ........... AtenderSolicitud
-    ///                         de acuerdo → Dar de baja ................... DarDeBaja
-    ///                   (b) Administración da de baja directamente ....... DarDeBaja
-    ///                   (c) Llega la FechaFin → Vencida .................. CerrarVencidas
-    ///
-    /// Cada transición es un claim atómico en el DAL (UPDATE ... WHERE Estado = esperado) que inserta,
-    /// en la misma transacción, su fila de PromocionHistorial. Quien crea la promoción no puede
-    /// dictaminarla (separación de funciones), salvo el Administrador, que puede hacer todo.
-    /// </summary>
     public class Promocion : Interfaces.IPromocionService
     {
         private readonly DAL.Interfaces.IPromocionDAL           dalPromocion;
@@ -43,9 +12,6 @@ namespace BLL
         private readonly Servicios.IRegistroBitacora        bitacora    = Servicios.FabricaBitacora.CrearSistema();
         private readonly Servicios.IRegistroBitacoraNegocio bitacoraNeg = Servicios.FabricaBitacora.CrearNegocio();
 
-        // "Analizar margen e impacto": clientes activos del plan destino. ContarClientesActivosPorPlan
-        // no forma parte de IClienteDAL (mismo criterio que BLL.PlanSuscripcion): por defecto se usa
-        // el DAL concreto, creado recién al analizar; las pruebas inyectan el conteo.
         private readonly Func<int, int> contarClientesActivosPorPlan;
 
         private const string ModuloPromociones = "Promociones";
@@ -62,17 +28,12 @@ namespace BLL
                 ?? (idPlan => new DAL.Cliente().ContarClientesActivosPorPlan(idPlan));
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Consultas (antes de listar se cierran las vencidas: evento (c))
-        // ══════════════════════════════════════════════════════════════════════
-
         public List<BE.Promocion> ObtenerTodas()
         {
             CerrarVencidasSinFallar();
             return dalPromocion.ObtenerTodas();
         }
 
-        // Pantalla de Ventas: las Vigentes (con la marca de si ya tienen una solicitud de baja pendiente).
         public List<BE.Promocion> ObtenerParaVentas()
         {
             CerrarVencidasSinFallar();
@@ -84,7 +45,6 @@ namespace BLL
         public List<BE.Promocion> ObtenerPendientesRevisionContable() => dalPromocion.ObtenerPendientesRevisionContable();
         public List<BE.PromocionHistorial> ObtenerHistorial(int idPromocion) => dalPromocion.ObtenerHistorial(idPromocion);
 
-        // Bandeja de Administración: «Solicitudes de baja» que todavía no atendió.
         public List<BE.SolicitudBajaPromocion> ObtenerSolicitudesBajaPendientes() => dalPromocion.ObtenerSolicitudesBajaPendientes();
 
         public BE.DictamenContable ObtenerUltimoDictamen(int idPromocion) =>
@@ -93,15 +53,9 @@ namespace BLL
         public BE.SolicitudBajaPromocion ObtenerUltimaSolicitudBaja(int idPromocion) =>
             dalPromocion.ObtenerSolicitudesBaja(idPromocion).OrderBy(s => s.FechaSolicitud).ThenBy(s => s.IdSolicitud).LastOrDefault();
 
-        // Transición a DadaDeBaja (motivo y quién): base de la «Constancia de baja».
         public BE.PromocionHistorial ObtenerBaja(int idPromocion) =>
             dalPromocion.ObtenerHistorial(idPromocion).LastOrDefault(h => h.EstadoNuevo == BE.EstadoPromocion.DadaDeBaja);
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Administración: Crear promoción (desde sugerencia / manual) → Validar
-        // ══════════════════════════════════════════════════════════════════════
-
-        // "¿Acepta la sugerencia? Sí → Crear promoción" desde la sugerencia de Gerencia.
         public int CrearDesdeSugerencia(string modulo, int idSugerencia, string nombre, string descripcion,
                                          BE.TipoDescuento tipo, decimal valor, DateTime fechaInicio, DateTime fechaFin,
                                          decimal margenEstimado, string impactoEconomico)
@@ -112,12 +66,10 @@ namespace BLL
                 ?? throw new BE.AppException("err.bll.promocion.sugerencia_inexistente",
                     "La sugerencia seleccionada no existe.");
 
-            // Guarda de "¿Acepta la sugerencia?": solo una sugerencia Pendiente se acepta o descarta.
             if (!sugerencia.PuedeEvaluarse() || !sugerencia.TransicionValida(BE.EstadoSugerencia.Evaluada))
                 throw new BE.AppException("err.bll.promocion.sugerencia_evaluada",
                     "La sugerencia seleccionada ya fue evaluada. Actualice la lista de sugerencias.");
 
-            // Las sugerencias por categoría (versión anterior) se cerraron al discontinuarlas.
             if (!sugerencia.AplicaAPlan())
                 throw new BE.AppException("err.bll.promocion.sugerencia_sin_plan",
                     "La sugerencia no indica un plan: las promociones se crean siempre para un plan.");
@@ -127,8 +79,6 @@ namespace BLL
             promocion.IdSugerenciaOrigen = idSugerencia;
             ValidarPromocion(promocion);
 
-            // Claim atómico de la sugerencia: dos administradores no crean dos promociones con ella.
-            // Si el alta falla, se compensa devolviéndola a Pendiente para que pueda reintentarse.
             if (!dalSugerencia.MarcarEvaluada(idSugerencia, DateTime.Now))
                 throw new BE.AppException("err.bll.promocion.sugerencia_evaluada",
                     "La sugerencia seleccionada ya fue evaluada. Actualice la lista de sugerencias.");
@@ -144,7 +94,6 @@ namespace BLL
             }
         }
 
-        // "Crear promoción" manual, sin sugerencia previa.
         public int CrearManual(string modulo, string nombre, string descripcion, BE.TipoDescuento tipo, decimal valor,
                                 DateTime fechaInicio, DateTime fechaFin, int idPlan,
                                 decimal margenEstimado, string impactoEconomico)
@@ -156,7 +105,6 @@ namespace BLL
             return Registrar(modulo, promocion, "Alta manual");
         }
 
-        // "Validar": plan obligatorio y existente, valor y fechas. No muta nada.
         public void ValidarPromocion(BE.Promocion promocion)
         {
             if (promocion == null) throw new ArgumentNullException(nameof(promocion));
@@ -185,7 +133,6 @@ namespace BLL
                 throw new BE.AppException("err.bll.promocion.rango_fechas_invalido",
                     "La fecha de fin no puede ser anterior a la fecha de inicio.");
 
-            // Una promoción que ya terminó nunca llegaría a aplicarse: se vencería al aprobarla.
             if (promocion.FechaFin.Date < DateTime.Today)
                 throw new BE.AppException("err.bll.promocion.fecha_fin_pasada",
                     "La fecha de fin ({0:dd/MM/yyyy}) ya pasó. Elija una fecha de hoy en adelante.",
@@ -211,7 +158,6 @@ namespace BLL
             };
         }
 
-        // Alta validada → EnRevisionContable («Ficha de promoción») + historial (sin estado anterior).
         private int Registrar(string modulo, BE.Promocion promocion, string observacion)
         {
             int idUsuario = BLLHelper.ResolverUsuarioActivo();
@@ -227,13 +173,6 @@ namespace BLL
             return idNuevo;
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Contabilidad: Analizar margen e impacto → ¿Aprueba?
-        // ══════════════════════════════════════════════════════════════════════
-
-        // "Analizar margen e impacto": beneficio estimado de la sugerencia (si la hay), las otras
-        // promociones Vigentes del mismo plan que se superponen en fechas (advertencia) y el margen
-        // proyectado = beneficio estimado − costo del descuento (ver BE.AnalisisImpactoPromocion).
         public BE.AnalisisImpactoPromocion AnalizarMargenEImpacto(int idPromocion)
         {
             PermisosAccion.Exigir(BE.Patentes.PromocionesContable, BE.Patentes.PromocionesContable);
@@ -259,31 +198,24 @@ namespace BLL
             return analisis;
         }
 
-        // Costo mensual proyectado del descuento: lo que la promoción descuenta sobre el precio
-        // mensual del plan (la misma regla que el cobro, PoliticaDescuento.DescuentoDe) por la
-        // cantidad de clientes activos del plan.
         private void ProyectarCostoDelDescuento(BE.AnalisisImpactoPromocion analisis)
         {
             var promocion = analisis.Promocion;
             var plan = dalPlan.ObtenerPorId(promocion.IdPlan);
-            if (plan == null) return;   // el plan ya no existe: sin datos para calcular el margen
+            if (plan == null) return;
 
             analisis.PrecioPlan = plan.Precio;
             analisis.DescuentoPorCliente = Politicas.PoliticaDescuento.DescuentoDe(promocion, plan.Precio);
             analisis.ClientesActivosPlan = Math.Max(0, contarClientesActivosPorPlan(plan.IdPlan));
         }
 
-        // Guarda de "¿Aprueba?": quien creó la promoción no puede dictaminarla (separación de
-        // funciones). Excepción: el Administrador sí puede (decisión de la alumna, 05/10).
         public bool PuedeDictaminar(BE.Promocion promocion)
         {
             if (promocion == null || !Seguridad.SessionManager.IsLoggedIn) return false;
             var usuario = Seguridad.SessionManager.GetInstance().Usuario;
-            // El Administrador puede dictaminar aunque la haya creado él (decisión de la alumna).
             return usuario.EsAdministrador || promocion.PuedeDictaminarla(usuario.Id);
         }
 
-        // "¿Aprueba? Sí" → Vigente + «Dictamen contable».
         public int AprobarContable(string modulo, BE.Promocion promocion, string observacion)
         {
             int id = Dictaminar(promocion, observacion, aprobada: true);
@@ -293,7 +225,6 @@ namespace BLL
             return id;
         }
 
-        // "¿Aprueba? No" → RechazadaContabilidad + «Dictamen contable» (vuelve a Administración).
         public int RechazarContable(string modulo, BE.Promocion promocion, string observacion)
         {
             int id = Dictaminar(promocion, observacion, aprobada: false);
@@ -312,8 +243,6 @@ namespace BLL
                 throw new BE.AppException("err.bll.promocion.revisioncontable_estado",
                     "Solo se pueden aprobar o rechazar promociones En Revisión Contable. Esta promoción está '{0}'.",
                     promocion.Estado);
-            // Mientras esperaba la revisión contable llegó su fecha de fin: aprobarla la dejaría
-            // Vigente un instante y se vencería sola. Se rechaza para que Administración la reformule.
             if (aprobada && promocion.FechaFin.Date < DateTime.Today)
                 throw new BE.AppException("err.bll.promocion.aprobar_vencida",
                     "La promoción terminó el {0:dd/MM/yyyy}: no se puede aprobar. Recházela para que Administración la reformule con fechas nuevas.",
@@ -340,11 +269,6 @@ namespace BLL
             return idDictamen;
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Administración: ¿Reformular?
-        // ══════════════════════════════════════════════════════════════════════
-
-        // "¿Reformular? Sí": se corrigen las condiciones y vuelve a Validar → EnRevisionContable.
         public void Reformular(string modulo, BE.Promocion promocion)
         {
             PermisosAccion.Exigir(BE.Patentes.PromocionesAdminEditar, BE.Patentes.PromocionesAdmin);
@@ -370,10 +294,6 @@ namespace BLL
                 $"Promoción #{promocion.IdPromocion} '{promocion.Nombre}' reformulada por Administración: vuelve a revisión contable");
         }
 
-        // "Dar de baja" (motivo obligatorio) → DadaDeBaja (fin) + «Constancia de baja». Vale para
-        // una Vigente (Administración la da de baja directamente o porque atendió una solicitud de
-        // Ventas) y para una Rechazada por Contabilidad que no se reformula. En la misma transacción
-        // se cierran las solicitudes de baja pendientes de la promoción.
         public void DarDeBaja(string modulo, BE.Promocion promocion, string motivo)
         {
             ExigirTexto(motivo, "err.bll.promocion.motivobaja_admin_requerido",
@@ -398,7 +318,7 @@ namespace BLL
                     respuestaSolicitudes))
                 throw EstadoConcurrente();
             promocion.Estado = BE.EstadoPromocion.DadaDeBaja;
-            promocion.MotivoBaja = null;   // las solicitudes pendientes quedaron atendidas
+            promocion.MotivoBaja = null;
 
             bitacora.Registrar(modulo, $"Dar de baja Promoción #{promocion.IdPromocion}: {promocion.Nombre}; Motivo: {motivo}",
                 BE.Criticidad.Media);
@@ -406,13 +326,6 @@ namespace BLL
                 $"Promoción #{promocion.IdPromocion} '{promocion.Nombre}' dada de baja por Administración: {motivo}");
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Vigencia: región interrumpible
-        // ══════════════════════════════════════════════════════════════════════
-
-        // (a) "Vendedor solicita la baja" (motivo obligatorio) → «Solicitud de baja» Pendiente.
-        // No cambia el estado: la promoción sigue Vigente (y aplicándose) hasta que Administración
-        // atiende la solicitud. Una sola solicitud pendiente por promoción.
         public int SolicitarBaja(string modulo, BE.Promocion promocion, string motivo)
         {
             PermisosAccion.Exigir(BE.Patentes.PromocionesVigentesEditar, BE.Patentes.PromocionesVigentes);
@@ -433,7 +346,6 @@ namespace BLL
                 FechaSolicitud = DateTime.Now,
                 Estado = BE.EstadoSolicitudBaja.Pendiente
             };
-            // 0: la promoción dejó de estar Vigente o ya tiene otra solicitud pendiente (otra sesión).
             int idSolicitud = dalPromocion.SolicitarBaja(solicitud);
             if (idSolicitud <= 0)
                 throw new BE.AppException("err.bll.promocion.solicitud_concurrente",
@@ -446,9 +358,6 @@ namespace BLL
             return idSolicitud;
         }
 
-        // "Atender la solicitud" (respuesta obligatoria) → «Respuesta a la solicitud». Si
-        // Administración está de acuerdo, da de baja la promoción (DarDeBaja cierra la solicitud);
-        // si no, la solicitud queda Atendida y la promoción sigue Vigente.
         public void AtenderSolicitud(string modulo, BE.SolicitudBajaPromocion solicitud, string respuesta, bool darDeBaja)
         {
             PermisosAccion.Exigir(BE.Patentes.PromocionesAdminEditar, BE.Patentes.PromocionesAdmin);
@@ -482,7 +391,6 @@ namespace BLL
                 IdUsuarioResuelve = BLLHelper.ResolverUsuarioActivo(),
                 FechaResolucion = DateTime.Now
             };
-            // Claim atómico (UPDATE ... WHERE Estado = Pendiente): otra sesión pudo atenderla antes.
             if (!dalPromocion.AtenderSolicitud(atendida))
                 throw new BE.AppException("err.bll.promocion.solicitud_atendida",
                     "La solicitud de baja ya fue atendida. Actualice la lista de solicitudes.");
@@ -498,12 +406,8 @@ namespace BLL
                 $"Administración atendió la solicitud de baja #{solicitud.IdSolicitud}: la Promoción #{solicitud.IdPromocion} sigue Vigente. {texto}");
         }
 
-        // (c) "Llega la FechaFin" → Vencida. Se ejecuta al consultar las promociones; cada una se
-        // cierra con su propio claim, así dos sesiones que consultan a la vez no duplican el historial.
         public int CerrarVencidas()
         {
-            // El vencimiento lo hace el sistema (llegó la fecha), no quien abrió la pantalla: el
-            // historial queda sin usuario.
             int? idUsuario = null;
             DateTime hoy = DateTime.Today;
             int cerradas = 0;
@@ -512,7 +416,7 @@ namespace BLL
                 if (!dalPromocion.CambiarEstado(p.IdPromocion, BE.EstadoPromocion.Vigente,
                         Historial(p.IdPromocion, BE.EstadoPromocion.Vigente, BE.EstadoPromocion.Vencida, idUsuario,
                                   $"Llegó la fecha de fin ({p.FechaFin:dd/MM/yyyy})")))
-                    continue;   // otra sesión la cerró (o cambió de estado) primero
+                    continue;
                 cerradas++;
                 bitacoraNeg.Registrar(BE.TipoEventoNegocio.Cancelacion,
                     $"Promoción #{p.IdPromocion} '{p.Nombre}' vencida: terminó el {p.FechaFin:dd/MM/yyyy}");
@@ -522,14 +426,11 @@ namespace BLL
             return cerradas;
         }
 
-        // Las consultas no deben fallar porque no se pudo cerrar una vencida (se reintenta en la próxima).
         private void CerrarVencidasSinFallar()
         {
             try { CerrarVencidas(); }
             catch (Exception ex) { System.Diagnostics.Trace.TraceError($"[BLL.Promocion] CerrarVencidas: {ex.Message}"); }
         }
-
-        // ── Auxiliares ─────────────────────────────────────────────────────────
 
         private static BE.PromocionHistorial Historial(int idPromocion, BE.EstadoPromocion? anterior, BE.EstadoPromocion nuevo,
                                                        int? idUsuario, string observacion) =>

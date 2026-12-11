@@ -10,14 +10,6 @@ using static GUI.Inteligencia.TextosMetas;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// PN03 «Metas comerciales»: Pestaña "Metas" del Centro de decisiones: Gerencia fija el objetivo del mes
-    /// para cada indicador (MRR, % de bajas, ocupación del stock) y ve el real contra el objetivo, el avance,
-    /// la proyección al cierre, el semáforo y el gráfico de los últimos meses. Toda la lógica (validación,
-    /// medición, proyección, semáforo) es de BLL.Inteligencia.MetasComerciales; este control solo pide y dibuja.
-    /// Al guardar o eliminar una meta avisa (MetasCambiaron): el Centro vuelve a analizar, porque una meta
-    /// en riesgo sube la prioridad de las recomendaciones que la mueven.
-    /// </summary>
     public partial class PanelMetasComerciales : UserControl, IIdiomaObserver
     {
         public event EventHandler MetasCambiaron;
@@ -26,7 +18,6 @@ namespace GUI.Inteligencia
         private string _modulo;
         private List<BE.SeguimientoMeta> _seguimiento = new List<BE.SeguimientoMeta>();
         private bool _cargando;
-        // Generación de la carga: si el mes cambia mientras se calcula, el resultado viejo se ignora.
         private int _generacion;
 
         private sealed class ItemIndicador
@@ -38,7 +29,6 @@ namespace GUI.Inteligencia
         public PanelMetasComerciales()
         {
             InitializeComponent();
-            // Un objetivo ambiguo ("2.5") no se lee como 25: vuelve al valor anterior y se explica.
             numObjetivo.EntradaInvalida += (s, mensaje) => Mensaje(mensaje, true);
             Estilos.EstiloFormulario.Grilla(dgvMetas);
             Estilos.EstiloFormulario.BotonSecundario(btnActualizar);
@@ -50,10 +40,8 @@ namespace GUI.Inteligencia
             _cargando = false;
         }
 
-        /// <summary>true cuando ya se mostró al menos una vez (el Informe usa lo que se ve).</summary>
         public bool Cargado { get; private set; }
 
-        /// <summary>Lo que muestra la pestaña (copia).</summary>
         public List<BE.SeguimientoMeta> Seguimiento => _seguimiento.ToList();
 
         public void Inicializar(BLL.Inteligencia.InteligenciaComercial bll, string modulo)
@@ -67,8 +55,6 @@ namespace GUI.Inteligencia
         {
             if (!Cargado) _ = CargarAsync();
         }
-
-        // ── Idioma ─────────────────────────────────────────────────────────────
 
         protected override void OnHandleCreated(EventArgs e)
         {
@@ -110,8 +96,6 @@ namespace GUI.Inteligencia
             SeleccionarIndicador(elegido ?? BE.IndicadorMeta.Mrr);
         }
 
-        // ── Carga ──────────────────────────────────────────────────────────────
-
         private DateTime MesElegido => BE.MetaComercial.InicioDeMes(dtpMes.Value);
 
         private void DtpMes_ValueChanged(object sender, EventArgs e)
@@ -133,7 +117,7 @@ namespace GUI.Inteligencia
             try
             {
                 var lista = await Task.Run(() => _bll.SeguirMetas(mes));
-                if (IsDisposed || generacion != _generacion) return;   // llegó tarde: ya se pidió otro mes
+                if (IsDisposed || generacion != _generacion) return;
                 _seguimiento = lista ?? new List<BE.SeguimientoMeta>();
                 Cargado = true;
                 Mostrar();
@@ -219,15 +203,12 @@ namespace GUI.Inteligencia
             e.CellStyle.Font = Tema.FuenteSubtitulo;
         }
 
-        // ── Editor ─────────────────────────────────────────────────────────────
-
         private void SeleccionarIndicador(BE.IndicadorMeta indicador)
         {
             var item = cmbIndicador.Items.Cast<ItemIndicador>().FirstOrDefault(x => x.Valor == indicador);
             if (item != null && !ReferenceEquals(cmbIndicador.SelectedItem, item)) cmbIndicador.SelectedItem = item;
         }
 
-        // Rango y decimales según el indicador (el rango válido es de la BLL: CatalogoIndicadores).
         private void CmbIndicador_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!(cmbIndicador.SelectedItem is ItemIndicador item)) return;
@@ -278,16 +259,12 @@ namespace GUI.Inteligencia
             MetasCambiaron?.Invoke(this, EventArgs.Empty);
         }
 
-        // ── Mensajes y exportación ─────────────────────────────────────────────
-
         private void Mensaje(string texto, bool esError)
         {
             lblMensaje.Text = texto ?? string.Empty;
             lblMensaje.ForeColor = esError ? Tema.Error : Tema.Exito;
         }
 
-        // Mismo criterio que FormBase.MensajeDeError: el error de negocio, traducido; cualquier otro, un
-        // mensaje genérico (el detalle técnico va al registro de seguimiento, no a la pantalla).
         private static string Error(Exception ex)
         {
             if (ex is BE.AppException app)
@@ -296,7 +273,6 @@ namespace GUI.Inteligencia
             return Tr("msg.error.inesperado", "Ha ocurrido un error inesperado. Por favor, contacte al administrador del sistema.");
         }
 
-        /// <summary>El gráfico como PNG para el Informe ejecutivo.</summary>
         public byte[] GraficoPng() => _seguimiento.Count == 0 ? null : GraficosComerciales.Png(chartMetas);
     }
 }

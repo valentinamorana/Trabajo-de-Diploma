@@ -7,36 +7,17 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Módulo de Pedidos de Venta.
-    ///
-    /// Permite al Vendedor:
-    ///   Ver todos los pedidos realizados con su estado actual
-    ///   Crear un nuevo pedido (abre NuevoPedidoForm)
-    ///   Cancelar un pedido pendiente (libera prendas)
-    ///   Ver detalle de prendas de cada pedido al seleccionarlo
-    ///
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarOk() y MostrarError() → heredados, no se redeclaran
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    ///
-    /// Accesible desde Menú → Ventas → Pedidos de Venta (permiso mnuPedidosVenta).
-    /// </summary>
     public partial class PedidosVenta : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
 
         private readonly BLL.Interfaces.IPedidoService pedidoBLL = new BLL.Pedido();
-        // Patrón Command: el invocador vive con la pantalla y guarda el historial para poder deshacer
-        // una cancelación (Reactivar).
         private readonly BLL.Comandos.InvocadorPedido _invocador = new BLL.Comandos.InvocadorPedido();
 
         private List<BE.Pedido> _pedidos = new List<BE.Pedido>();
 
-        // Idioma activo: se actualiza en Traducir() para usarlo en EstadoLabel() y ColorearFilasPedidos()
         private Idioma _idioma = GestorIdioma.IdiomaActual;
 
-        // "Documentos ▾": los documentos del pedido se imprimen a pedido, no tras cada acción.
         private readonly MenuDocumentosPedido menuDocumentos;
 
         public PedidosVenta()
@@ -44,12 +25,18 @@ namespace GUI
             InitializeComponent();
             menuDocumentos = new MenuDocumentosPedido(pedidoBLL, new BLL.Cliente(), ObtenerPedidoSeleccionado,
                 () => this.Text, this, ex => MostrarError(ex), (k, f) => Tr(k, f));
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvPedidos);
             Estilos.EstiloFormulario.Grilla(dgvDetallePrendas);
+            Estilos.EstiloFormulario.BarraDeBotones(btnNuevoPedido, btnCancelar, btnDesCancelar, btnVerFaltantes, btnAjustar,
+                btnDesistirPedido, btnFormalizar, btnHistorial, btnConfirmacion, btnRefrescar);
+            Estilos.EstiloFormulario.BotonPrimario(btnNuevoPedido);
+            Estilos.EstiloFormulario.BotonPrimario(btnFormalizar);
+            Estilos.EstiloFormulario.BotonPrimario(btnAjustar);
+            Estilos.EstiloFormulario.BotonPeligro(btnCancelar);
+            Estilos.EstiloFormulario.BotonPeligro(btnDesistirPedido);
+            Estilos.EstiloFormulario.BotonNeutro(btnDesCancelar, btnVerFaltantes, btnHistorial, btnConfirmacion, btnRefrescar);
+            HabilitarAcciones(null);
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -60,13 +47,12 @@ namespace GUI
         public void UpdateLanguage(Idioma idioma)
         {
             Traducir(idioma);
-            // Recargar la grilla para que EstadoLabel() y los headers usen el nuevo idioma
             CargarPedidos();
         }
 
         private void Traducir(Idioma idioma)
         {
-            _idioma = idioma;  // mantener sincronizado para EstadoLabel y ColorearFilasPedidos
+            _idioma = idioma;
             var t = Traductor.ObtenerTraducciones(idioma);
             btnRefrescar.Text = Tr("tip.actualizar", "Actualizar");
             if (this.Tag != null && t.ContainsKey(this.Tag.ToString()))
@@ -91,8 +77,6 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // ── Eventos del Designer ──────────────────────────────────────────────
-
         private void PedidosVenta_Load(object sender, EventArgs e)
         {
             CargarPedidos();
@@ -102,8 +86,6 @@ namespace GUI
         {
             CargarPedidos();
         }
-
-        // ── Carga ─────────────────────────────────────────────────────────────
 
         private void CargarPedidos()
         {
@@ -120,7 +102,6 @@ namespace GUI
                 tabla.Columns.Add("Despacho",   typeof(string));
                 tabla.Columns.Add("Entrega",    typeof(string));
                 tabla.Columns.Add("Motivo",     typeof(string));
-                // Columna interna: int del enum para colorear sin depender del idioma activo
                 tabla.Columns.Add("_EstadoKey", typeof(int));
 
                 foreach (var p in _pedidos)
@@ -144,14 +125,12 @@ namespace GUI
                 if (dgvPedidos.Columns.Contains("ID"))
                     dgvPedidos.Columns["ID"].Width = 44;
 
-                // Ocultar la columna interna y traducir headers
                 if (dgvPedidos.Columns.Contains("_EstadoKey"))
                     dgvPedidos.Columns["_EstadoKey"].Visible = false;
                 TraducirHeadersGrilla();
 
                 lblConteo.Text = Tr("msg.ped.conteo", "{0} pedido(s)", new object[] { _pedidos.Count });
                 dgvDetallePrendas.DataSource = null;
-                // lblDetalleTitulo se traduce via Tag en Traducir(); no hardcodear aquí
                 Aplicar(lblDetalleTitulo, Traductor.ObtenerTraducciones(_idioma));
 
                 MostrarCarga(Tr("msg.ped.cargados", "{0} pedido(s) cargado(s).", new object[] { _pedidos.Count }));
@@ -162,8 +141,6 @@ namespace GUI
             }
         }
 
-        // ── Buscador ──────────────────────────────────────────────────────────
-        // Filtra la grilla mientras se escribe: número de pedido, cliente, vendedor o estado.
         private void TxtBuscar_TextChanged(object sender, EventArgs e) => AplicarFiltro();
 
         private void AplicarFiltro()
@@ -171,7 +148,6 @@ namespace GUI
             if (dgvPedidos.DataSource is DataTable tabla)
             {
                 string texto = (txtBuscar.Text ?? "").Trim();
-                // Escapa los caracteres especiales de RowFilter (comillas y comodines).
                 string v = texto.Replace("'", "''").Replace("[", "[[]").Replace("*", "[*]").Replace("%", "[%]");
                 tabla.DefaultView.RowFilter = texto.Length == 0 ? "" :
                     $"Convert(ID, 'System.String') LIKE '%{v}%' OR Cliente LIKE '%{v}%' " +
@@ -184,18 +160,12 @@ namespace GUI
         {
             foreach (DataGridViewRow row in dgvPedidos.Rows)
             {
-                // Usar _EstadoKey (int del enum) en lugar del texto visible,
-                // así el coloreado funciona independientemente del idioma activo.
                 if (!dgvPedidos.Columns.Contains("_EstadoKey")) continue;
                 if (!int.TryParse(row.Cells["_EstadoKey"].Value?.ToString(), out int estadoKey)) continue;
                 row.DefaultCellStyle.ForeColor = EstadosPedido.Color((BE.EstadoPedido)estadoKey);
             }
         }
 
-        /// <summary>
-        /// Renombra los HeaderText de las columnas de dgvPedidos según el idioma activo.
-        /// Los nombres internos del DataTable no cambian (se usan en ObtenerPedidoSeleccionado).
-        /// </summary>
         private void TraducirHeadersGrilla()
         {
             var t = Traductor.ObtenerTraducciones(_idioma);
@@ -225,7 +195,6 @@ namespace GUI
             HabilitarAcciones(pedido);
             if (pedido == null) return;
 
-            // Cargar detalle de prendas del pedido seleccionado
             CargarDetallePrendas(pedido.IdPedido);
 
             string motivoLabel = Tr("lbl.motivo", "Motivo:");
@@ -235,19 +204,21 @@ namespace GUI
                     ? $"  |  {motivoLabel} {pedido.MotivoCancelacion ?? pedido.MotivoDesistimiento}" : "");
         }
 
-        // Acciones habilitadas según el estado del pedido (PN01 + ciclo posterior).
         private void HabilitarAcciones(BE.Pedido pedido)
         {
             btnCancelar.Enabled       = pedido != null && pedido.PuedeCancelarse();
+            btnCancelar.Visible       = btnCancelar.Enabled;
             btnDesCancelar.Enabled    = pedido != null && pedido.PuedeDesCancelarse();
+            btnDesCancelar.Visible    = btnDesCancelar.Enabled;
             btnHistorial.Enabled      = pedido != null;
-            // "Comunicar faltantes" → el cliente ajusta la selección o desiste.
             btnVerFaltantes.Enabled   = pedido != null && pedido.TieneFaltantesInformados();
+            btnVerFaltantes.Visible   = btnVerFaltantes.Enabled;
             btnAjustar.Enabled        = pedido != null && pedido.PuedeAjustarse();
+            btnAjustar.Visible        = btnAjustar.Enabled;
             btnDesistirPedido.Enabled = pedido != null && pedido.PuedeDesistirse();
-            // "Formalizar el pedido" (prendas ya separadas por Depósito).
+            btnDesistirPedido.Visible = btnDesistirPedido.Enabled;
             btnFormalizar.Enabled     = pedido != null && pedido.PuedeFormalizarse();
-            // "Documentos ▾": el menú habilita cada documento según el estado del pedido.
+            btnFormalizar.Visible     = btnFormalizar.Enabled;
             btnConfirmacion.Enabled   = pedido != null;
         }
 
@@ -273,10 +244,6 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                // Antes solo trazaba (Trace.TraceError): el usuario veía la grilla de detalle
-                // vacía sin ningún mensaje, sin poder distinguir "no hay prendas" de "falló la
-                // consulta", y tampoco quedaba auditado en bitácora. MostrarError(ex), heredado
-                // de FormBase, cubre ambas cosas.
                 MostrarError(ex);
             }
         }
@@ -292,8 +259,6 @@ namespace GUI
                 default: return estado.ToString();
             }
         }
-
-        // ── Eventos ───────────────────────────────────────────────────────────
 
         private void BtnNuevoPedido_Click(object sender, EventArgs e)
         {
@@ -314,10 +279,6 @@ namespace GUI
             var seleccionado = ObtenerPedidoSeleccionado();
             if (seleccionado == null) return;
 
-            // Releer el estado ACTUAL desde BD antes de actuar: `seleccionado` viene de la grilla
-            // cacheada en memoria (última vez que se llamó CargarPedidos()), que puede estar
-            // desactualizada si otro operador ya cambió este pedido. Mismo criterio que ya usa
-            // BtnDevolucion_Click en PedidosRealizados.
             var pedido = pedidoBLL.ObtenerPorId(seleccionado.IdPedido);
             if (pedido == null)
             {
@@ -326,7 +287,6 @@ namespace GUI
                 return;
             }
 
-            // Pedir motivo de cancelación con un dialog inline
             string motivo = PedirTexto(
                 $"{Tr("dlg.cancelped.titulo", "Motivo de Cancelación")}: Pedido #{pedido.IdPedido} ({pedido.NombreCliente}):",
                 Tr("dlg.cancelped.titulo", "Motivo de Cancelación"));
@@ -337,7 +297,6 @@ namespace GUI
                 return;
             }
 
-            // En control de stock o con faltantes todavía no hay prendas separadas: no hay nada que liberar.
             bool sinReserva = pedido.TodaviaSinPrendasSeparadas();
             string bodyCanc = string.Format(sinReserva
                     ? Tr("conf.cancelped.body.sinreserva", "¿Cancelar el Pedido #{0} de {1}?\n\nMotivo: {2}\n\nTodavía no tiene prendas separadas.")
@@ -348,9 +307,6 @@ namespace GUI
 
             try
             {
-                // Patrón Command (PdN3): la GUI arma el pedido de cancelación y se lo entrega
-                // al invocador: no decide nada, solo empaqueta la petición. La decisión y la
-                // ejecución real siguen 100% en BLL.Pedido.Cancelar, adentro del Command.
                 _invocador.TomarOrden(new BLL.Comandos.CancelacionCommand(pedidoBLL, pedido, this.Text, motivo));
                 _invocador.ProcesarOrdenes();
 
@@ -370,8 +326,6 @@ namespace GUI
             var seleccionado = ObtenerPedidoSeleccionado();
             if (seleccionado == null) return;
 
-            // Releer el estado ACTUAL desde BD antes de actuar (ver comentario en
-            // BtnCancelarPedido_Click).
             var pedido = pedidoBLL.ObtenerPorId(seleccionado.IdPedido);
             if (pedido == null)
             {
@@ -388,8 +342,6 @@ namespace GUI
 
             try
             {
-                // Si la cancelación se hizo en esta pantalla, se deshace el comando (Command con
-                // deshacer); si viene de antes o de otra sesión, se reactiva directamente.
                 if (_invocador.PuedeDeshacer(pedido.IdPedido))
                     _invocador.DeshacerUltima(pedido.IdPedido);
                 else
@@ -404,8 +356,6 @@ namespace GUI
             }
         }
 
-        // ── Helpers ───────────────────────────────────────────────────────────
-
         private BE.Pedido ObtenerPedidoSeleccionado()
         {
             if (dgvPedidos.SelectedRows.Count == 0) return null;
@@ -415,16 +365,10 @@ namespace GUI
 
         private string EstadoLabel(BE.EstadoPedido estado) => EstadosPedido.Etiqueta(estado);
 
-        // ── PN01: acciones del Vendedor sobre el armado del pedido ──────────
-
-        // Relee el pedido desde la base (la grilla puede estar desactualizada si Depósito u otra
-        // sesión ya lo movió). Null si ya no existe.
         private BE.Pedido PedidoActual()
         {
             var seleccionado = ObtenerPedidoSeleccionado();
             if (seleccionado == null) return null;
-            // La relectura toca la BD: si falla se informa acá (antes la excepción escapaba
-            // al manejador global porque los callers llaman a este método fuera de su try).
             BE.Pedido pedido;
             try { pedido = pedidoBLL.ObtenerPorId(seleccionado.IdPedido); }
             catch (Exception ex) { MostrarError(ex); return null; }
@@ -436,7 +380,6 @@ namespace GUI
             return pedido;
         }
 
-        // "Comunicar faltantes": informe de disponibilidad (prendas faltantes y alternativas).
         private void BtnVerFaltantes_Click(object sender, EventArgs e)
         {
             var pedido = PedidoActual();
@@ -449,15 +392,12 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Recibir selección ajustada por disponibilidad".
         private void BtnAjustar_Click(object sender, EventArgs e)
         {
             var pedido = PedidoActual();
             if (pedido == null) return;
             try
             {
-                // Con la suscripción vencida no se puede ajustar (el cupo sería 0 y todo "excedería"):
-                // se informa el motivo; el pedido se puede desistir con "Asentar desistimiento".
                 pedidoBLL.VerificarVigencia(pedido.IdCliente);
                 var faltantes = pedidoBLL.ObtenerInformeFaltantes(pedido.IdPedido);
                 using (var form = new NuevoPedidoForm(pedido, faltantes))
@@ -473,7 +413,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Comunicar desistimiento" → "Asentar desistimiento" (no ajusta por disponibilidad).
         private void BtnDesistirPedido_Click(object sender, EventArgs e)
         {
             var pedido = PedidoActual();
@@ -493,12 +432,11 @@ namespace GUI
             {
                 pedidoBLL.AsentarDesistimiento(this.Text, pedido, motivo, BE.EtapaDesistimiento.Disponibilidad);
                 MostrarOk(Tr("msg.ped.desistido", "Pedido #{0}: desistimiento asentado.", new object[] { pedido.IdPedido }));
-                CargarPedidos();   // el aviso de desistimiento se imprime desde "Documentos ▾"
+                CargarPedidos();
             }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Formalizar el pedido" → "Preparar la confirmación".
         private void BtnFormalizar_Click(object sender, EventArgs e)
         {
             var pedido = PedidoActual();
@@ -514,7 +452,6 @@ namespace GUI
             try
             {
                 pedidoBLL.FormalizarPedido(this.Text, pedido);
-                // La «Confirmación y constancia del pedido» ya no se abre sola: está en "Documentos ▾".
                 MostrarOk(Tr("msg.ped.formalizado.doc",
                     "Pedido #{0} formalizado. Queda pendiente de despacho. La confirmación para el cliente está en \"Documentos\".",
                     new object[] { pedido.IdPedido }));
@@ -523,21 +460,13 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Documentos ▾": planilla, faltantes, separación, confirmación del pedido, aviso de desistimiento.
         private void BtnConfirmacion_Click(object sender, EventArgs e) => menuDocumentos.Mostrar(btnConfirmacion);
 
-        /// <summary>
-        /// Muestra un dialog simple para pedir texto al usuario.
-        /// Devuelve null si cancela o deja vacío.
-        /// </summary>
         private string PedirTexto(string prompt, string titulo)
         {
-            // InputDialog: el cuadro de texto genérico hecho con el Diseñador.
             using (var dlg = new InputDialog(titulo, prompt, false))
                 return dlg.ShowDialog(this) == DialogResult.OK ? dlg.InputText.Trim() : null;
         }
-
-        // ── Historial de cambios ──────────────────────────────────────────────
 
         private void BtnHistorial_Click(object sender, EventArgs e)
         {

@@ -5,13 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: BitacoraNegocio.
-    /// Opera sobre la tabla [BitacoraNegocio] de WardrobeFlowDB.
-    /// </summary>
     public class BitacoraNegocio : BaseDAL
     {
-        // Registra un evento de negocio en la bitácora.
         public void Registrar(BE.BitacoraNegocio evento)
         {
             SqlParameter[] p =
@@ -24,10 +19,6 @@ namespace DAL
                 new SqlParameter("@IdCliente", (object)evento.IdCliente ?? DBNull.Value),
                 new SqlParameter("@Descripcion", evento.Descripcion)
             };
-            // Mismo criterio que DAL.Bitacora.Registrar (antes esta clase no tenía try/catch acá y
-            // una falla del INSERT de auditoría se propagaba, a diferencia de la otra bitácora del
-            // sistema para el mismo tipo de operación): no debe abortar la operación de negocio que
-            // dispara el registro por un fallo de logging.
             try
             {
                 acceso.Escribir(
@@ -41,7 +32,6 @@ namespace DAL
             }
         }
 
-        // Devuelve todos los eventos ordenados por fecha descendente.
         public DataTable ObtenerTodos()
         {
             try
@@ -64,7 +54,6 @@ namespace DAL
             }
         }
 
-        // Devuelve eventos filtrados por tipo, rango de fechas y entidades opcionales.
         public DataTable BuscarPorFiltros(
             DateTime? desde, DateTime? hasta,
             string tipo, int? idCliente, int? idPedido)

@@ -17,11 +17,6 @@ namespace GUI
 
         private bool _esComparacion = false;
 
-        // Mismo criterio de visibilidad que GUI.DashboardForm para estos 3 KPIs: "Días sin
-        // backup" es exclusivo de Administrador (mnuUsuarios); Prendas/Clientes requieren su
-        // propio permiso de módulo. El parámetro `permisos` se recibía pero no se usaba:
-        // este reporte mostraba esos datos a cualquier rol con acceso a Auditoría (mnuAuditoria),
-        // aunque no tuviera el permiso que el propio Dashboard exige para lo mismo.
         private readonly bool _verPrendas, _verClientes, _verBackup;
 
         public ReporteJornadaForm(List<BE.Permiso> permisos)
@@ -44,8 +39,6 @@ namespace GUI
 
         private void ReporteJornadaForm_Load(object sender, EventArgs e)
         {
-            // El ícono ahora lo aplica FormBase.OnLoad (esta clase no lo sobreescribe, así que
-            // corre alrededor de este handler del Load del Designer): no hace falta duplicarlo acá.
             Traducir(GestorIdioma.IdiomaActual);
 
             dtpJornada.Value  = DateTime.Today;
@@ -55,7 +48,6 @@ namespace GUI
             GenerarReporte();
         }
 
-        // Degradado del panel superior.
         private void PanelTop_Paint(object sender, PaintEventArgs e)
         {
             using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(
@@ -66,7 +58,6 @@ namespace GUI
                 e.Graphics.FillRectangle(br, panelTop.ClientRectangle);
         }
 
-        // Línea inferior + separadores verticales del banner de KPIs.
         private void PanelKpiBanner_Paint(object sender, PaintEventArgs e)
         {
             const int panelH = 66;
@@ -80,8 +71,6 @@ namespace GUI
                     e.Graphics.DrawLine(pen, i * cellW, 8, i * cellW, panelH - 10);
         }
 
-        // Reparte las 4 celdas del banner en partes iguales al cambiar el ancho (pantalla completa o
-        // dividida), para que coincidan con los separadores que dibuja PanelKpiBanner_Paint.
         private void PanelKpiBanner_Resize(object sender, EventArgs e)
         {
             Label[] valores   = { kpiPrendasVal, kpiClientesVal, kpiEventosVal, kpiBackupVal };
@@ -96,8 +85,6 @@ namespace GUI
         }
 
         private void BtnTendencia_Click(object sender, EventArgs e) => MostrarTendencia();
-
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
 
         public void UpdateLanguage(Idioma idioma)
         {
@@ -134,8 +121,6 @@ namespace GUI
             mnuImprimirComp.Text = Tr("rpt.menu.imprimir",   "Imprimir / Exportar PDF");
         }
 
-        // ── KPI Banner ────────────────────────────────────────────────────────
-
         private void ActualizarKPIs(DateTime fecha)
         {
             try
@@ -150,10 +135,8 @@ namespace GUI
                     kpiBackupVal.Text = dias < 0 ? "!" : dias.ToString();
                 }
             }
-            catch { /* no interrumpir el reporte */ }
+            catch { }
         }
-
-        // ── Menús de exportación ──────────────────────────────────────────────
 
         private void MnuGuardarTxt_Click(object sender, EventArgs e) => ExportarContenido(esComparacion: false);
 
@@ -179,7 +162,6 @@ namespace GUI
                     TextoPlano    = rtbReporte.Text
                 };
 
-                // Creator → Factory Method → Product (Exportador concreto a .TXT)
                 Exportacion.GeneradorReporte generador  = new Exportacion.GeneradorJornada();
                 Exportacion.Exportador       exportador = generador.CrearExportador("txt");
                 string ruta = exportador.Exportar(reporte, this);
@@ -204,7 +186,6 @@ namespace GUI
                     TextoPlano    = rtbReporte.Text
                 };
 
-                // Creator → Factory Method → Product (Exportador concreto a PDF)
                 Exportacion.GeneradorReporte generador  = new Exportacion.GeneradorJornada();
                 Exportacion.Exportador       exportador = generador.CrearExportador("pdf");
                 exportador.Exportar(reporte, this);
@@ -215,8 +196,6 @@ namespace GUI
             }
         }
 
-        // Genera la TENDENCIA de actividad en el rango [Comparar con … Jornada].
-        // La agregación por día vive en BLL.ReporteJornada; la GUI solo la muestra.
         private void MostrarTendencia()
         {
             try
@@ -234,8 +213,6 @@ namespace GUI
             }
         }
 
-        // Exporta los eventos de negocio de la jornada como CSV tabular (Factory Method).
-        // Los datos los provee BLL.ReporteJornada; acá solo se arma el reporte y se exporta.
         private void ExportarEventosCsv()
         {
             try
@@ -273,8 +250,6 @@ namespace GUI
                 MostrarError(ex, "err.exportar.titulo", "Error al exportar");
             }
         }
-
-        // ── Handlers ─────────────────────────────────────────────────────────
 
         private void btnGenerar_Click(object sender, EventArgs e) => GenerarReporte();
 
@@ -348,13 +323,6 @@ namespace GUI
             };
         }
 
-        // Variante de FormBase.MostrarError(Exception) con título de MessageBox personalizado
-        // (ej. "Error al exportar" vs. "Error al imprimir"): este form no tiene lblMensaje
-        // propio, así que ambas formas terminan en MessageBox igual, pero acá el título importa
-        // para distinguir en qué paso falló. Mismo criterio que la base: AppException se traduce
-        // y se muestra tal cual; una excepción inesperada se audita en bitácora (heredado de
-        // FormBase.RegistrarExcepcion) y al usuario solo se le muestra un mensaje genérico, sin
-        // exponer detalle técnico.
         private void MostrarError(Exception ex, string claveTitulo, string tituloFallback)
         {
             string titulo = Traductor.Resolver(claveTitulo, tituloFallback, null, GestorIdioma.IdiomaActual);

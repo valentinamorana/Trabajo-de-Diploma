@@ -6,12 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// PdN6: Cobro de suscripción. Caja intenta cobrar (fuera del sistema:
-    /// efectivo/transferencia, sin pasarela) y carga acá el resultado; el patrón Chain
-    /// of Responsibility (BLL.Manejadores) resuelve el resto: confirma la renovación,
-    /// aplica un período de gracia, o suspende nuevos pedidos.
-    /// </summary>
     public partial class CobroSuscripcionForm : FormBase, IIdiomaObserver
     {
         private readonly BLL.Interfaces.IClienteService _bllCliente = new BLL.Cliente();
@@ -23,7 +17,6 @@ namespace GUI
         {
             InitializeComponent();
             cmbModalidad.Items.AddRange(Enum.GetValues(typeof(BE.Builders.ModalidadCobro)).Cast<object>().ToArray());
-            // Se muestra traducida ("Trimestral"); el ítem sigue siendo el enum.
             cmbModalidad.FormattingEnabled = true;
             cmbModalidad.Format += (s, e) =>
             {
@@ -41,14 +34,13 @@ namespace GUI
             CargarClientes();
         }
 
-        // N01: medios de pago vigentes (el mismo catálogo que Caja usa en PN02).
         private void CargarMediosPago()
         {
             try
             {
                 cmbMedioPago.Items.Clear();
                 foreach (var m in _bllCobro.ObtenerMediosPago()) cmbMedioPago.Items.Add(m);
-                cmbMedioPago.SelectedIndex = -1;   // que Caja lo elija: no se asume efectivo
+                cmbMedioPago.SelectedIndex = -1;
             }
             catch (Exception ex) { MostrarError(ex); }
         }
@@ -66,12 +58,11 @@ namespace GUI
             lblModalidad.Text  = Tr("cobro.modalidad", "Modalidad de cobro:");
             lblMedioPago.Text  = Tr("contratacion.mediopago", "Medio de pago:");
             btnProcesar.Text   = Tr("cobro.procesar", "Procesar");
+            Estilos.EstiloFormulario.AlinearFilas((lblCliente, cmbCliente), (lblModalidad, cmbModalidad), (lblMedioPago, cmbMedioPago));
         }
 
         private void CmbCliente_SelectedIndexChanged(object sender, EventArgs e) => MostrarEstadoActual();
 
-        // El cobro solo usa la modalidad cuando el resultado extiende la vigencia.
-        // El medio de pago también: un pago fallido no se cobró con ningún medio.
         private void RbCobrado_CheckedChanged(object sender, EventArgs e) =>
             cmbModalidad.Enabled = cmbMedioPago.Enabled = rbCobrado.Checked;
 
@@ -80,7 +71,6 @@ namespace GUI
             try
             {
                 cmbCliente.Items.Clear();
-                // Qué clientes son elegibles lo decide la BLL (BLL.Cobro.ObtenerElegibles).
                 foreach (var c in _bllCobro.ObtenerElegibles())
                     cmbCliente.Items.Add(new ClienteItem(c));
                 btnProcesar.Enabled = cmbCliente.Items.Count > 0;
@@ -98,8 +88,6 @@ namespace GUI
             if (!(cmbCliente.SelectedItem is ClienteItem item)) { lblEstadoActual.Text = string.Empty; return; }
             var c = item.Cliente;
 
-            // Un solo fetch del diccionario mergeado (BD + corpus) para las 5 sub-resoluciones,
-            // en vez de que cada Tr(...) lo reconstruya desde cero (Traductor.ObtenerTraducciones).
             var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
             string Tr(string clave, string fallback, object[] args = null) => Traductor.Resolver(clave, fallback, args, t);
 
@@ -113,11 +101,8 @@ namespace GUI
             MostrarTotal();
         }
 
-        // La modalidad cambia los meses que se cobran: se recalcula el total.
         private void CmbModalidad_SelectedIndexChanged(object sender, EventArgs e) => MostrarTotal();
 
-        // "Total a cobrar" ANTES de procesar, con la misma cuenta que el cobro (BLL.Cobro.PrevisualizarCobro):
-        // período con el único descuento del ciclo + cargos por daño/pérdida pendientes.
         private void MostrarTotal()
         {
             lblTotal.Text = string.Empty;
@@ -141,6 +126,21 @@ namespace GUI
             }
         }
 
+        private string PreguntaPagoFallido(BE.Cliente c)
+        {
+            if (c.EstaSuspendidoPorPago)
+                return Tr("conf.cobro.fallido.suspende",
+                    "¿Registrar el pago fallido de {0}? El período de gracia ya venció: la suscripción queda suspendida y no podrá hacer pedidos hasta que se registre un cobro.",
+                    new object[] { c.NombreCompleto });
+            if (c.EstaEnGracia && c.FechaLimiteGracia.HasValue)
+                return Tr("conf.cobro.fallido.engracia",
+                    "¿Registrar otro pago fallido de {0}? Sigue en período de gracia hasta el {1} (la fecha no se extiende).",
+                    new object[] { c.NombreCompleto, c.FechaLimiteGracia.Value.ToString("d") });
+            return Tr("conf.cobro.fallido.gracia",
+                "¿Registrar el pago fallido de {0}? Pasa al período de gracia hasta el {1}.",
+                new object[] { c.NombreCompleto, DateTime.Today.AddDays(BLL.Manejadores.AplicarGraciaHandler.DiasDeGracia).ToString("d") });
+        }
+
         private void BtnProcesar_Click(object sender, EventArgs e)
         {
             lblResultado.ForeColor = Color.DarkGreen;
@@ -161,34 +161,38 @@ namespace GUI
                 return;
             }
 
-            // Confirmación antes de procesar: antes se ejecutaba sin ninguna, en la pantalla que
-            // efectivamente mueve dinero (mismo criterio que ya aplican Planes/Promociones/
-            // Contrataciones para acciones sensibles).
-            string pregunta = Tr("conf.cobro.procesar.msg", "¿Procesar este cobro para {0}?", new object[] { item.Cliente.NombreCompleto });
-            if (decision == BLL.Manejadores.DecisionCobro.Cobrado && !string.IsNullOrEmpty(lblTotal.Text))
-                pregunta += "\n\n" + lblTotal.Text;   // el total que se va a cobrar
+            string pregunta, titulo;
+            if (decision == BLL.Manejadores.DecisionCobro.Cobrado)
+            {
+                pregunta = Tr("conf.cobro.procesar.msg", "¿Procesar este cobro para {0}?", new object[] { item.Cliente.NombreCompleto });
+                if (!string.IsNullOrEmpty(lblTotal.Text))
+                    pregunta += "\n\n" + lblTotal.Text;
+                titulo = Tr("conf.cobro.procesar.tit", "Confirmar Cobro");
+            }
+            else
+            {
+                pregunta = PreguntaPagoFallido(item.Cliente);
+                titulo = Tr("conf.cobro.fallido.tit", "Confirmar Pago Fallido");
+            }
             var confirmar = (FormBase.MostrarConfirmacionSiNo(this,
-                pregunta,
-                Tr("conf.cobro.procesar.tit", "Confirmar Cobro"), porDefectoNo: false) ? DialogResult.Yes : DialogResult.No);
+                pregunta, titulo, porDefectoNo: false) ? DialogResult.Yes : DialogResult.No);
             if (confirmar != DialogResult.Yes) return;
 
             try
             {
                 var cliente = _bllCliente.ObtenerPorId(item.Cliente.IdCliente);
-                // El actor (quién cobra) lo resuelve la BLL desde la sesión.
                 var resultado = _bllCobro.Procesar(this.Text, cliente, decision, modalidad, idMedioPago);
 
                 lblResultado.ForeColor = resultado.Estado == BE.EstadoCobro.Pendiente ? Color.DarkOrange
                                          : resultado.Estado == BE.EstadoCobro.Suspendido ? Color.DarkRed
                                          : resultado.Estado == BE.EstadoCobro.Gracia ? Color.DarkOrange
                                          : Color.DarkGreen;
-                lblResultado.Text = Tr(resultado.Clave, resultado.Mensaje, resultado.Args);
+                lblResultado.Text = item.Cliente.NombreCompleto + ": " + Tr(resultado.Clave, resultado.Mensaje, resultado.Args);
                 if (resultado.NumeroComprobante != null)
                     lblResultado.Text += " " + Tr("cobro.comprobante", "Comprobante {0}.", new object[] { resultado.NumeroComprobante });
 
                 CargarClientes();
 
-                // Igual que en Caja (PN02): la única impresión que se ofrece es el comprobante para el cliente.
                 if (resultado.Estado == BE.EstadoCobro.Cobrado && resultado.IdCobro > 0 &&
                     ConfirmarSiNo(Tr("conf.contr.imprimircomprobante", "¿Imprimir el comprobante para el cliente?"), this.Text, porDefectoNo: true))
                 {
@@ -202,9 +206,6 @@ namespace GUI
             }
             catch (Exception ex)
             {
-                // Si la falla ocurrió después de una escritura parcial, refrescar igual: mejor
-                // mostrar el estado real (aunque haya cambiado) que dejar la pantalla congelada
-                // con datos de antes del intento.
                 MostrarError(ex);
                 CargarClientes();
             }

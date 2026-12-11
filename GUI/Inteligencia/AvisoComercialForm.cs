@@ -6,12 +6,6 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// PN03: Aviso no modal al iniciar sesión (Gerencia): cuántas recomendaciones de prioridad alta hay,
-    /// cuántas decisiones pospuestas llegaron a su fecha y cuántas metas del mes están en riesgo, con un botón
-    /// que abre el Centro de decisiones. "No mostrar hoy" lo recuerda por usuario (BLL.AvisosComerciales).
-    /// Se muestra con Show (no ShowDialog): no frena el menú ni ningún otro flujo.
-    /// </summary>
     public partial class AvisoComercialForm : Form
     {
         private readonly BE.ResumenAvisosComerciales _resumen;
@@ -50,7 +44,6 @@ namespace GUI.Inteligencia
             btnCerrar.Text = Tr("btn.cerrar", "Cerrar");
         }
 
-        /// <summary>Muestra el aviso, sin modal, en la esquina inferior derecha del menú.</summary>
         public void MostrarEnEsquina(Form duenio)
         {
             var area = duenio.RectangleToScreen(duenio.ClientRectangle);
@@ -74,7 +67,6 @@ namespace GUI.Inteligencia
 
         private void BtnCerrar_Click(object sender, EventArgs e) => Close();
 
-        // D02: F1 abre la ayuda del aviso (no hereda de FormBase: es una ventana liviana y no modal).
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == Keys.F1)

@@ -64,6 +64,7 @@ namespace Tests.Fakes
         public BE.EstadoComercialCliente ObtenerEstadoComercial(BE.Cliente cliente, int prendasSolicitadas) => null;
         public void ReanudarPausa(string modulo, BE.Cliente cliente) { }
         public int AplicarCambiosDePlanProgramados(System.DateTime hoy) => 0;
+        public string Exportar(string modulo, List<BE.Cliente> clientes, string ruta) => "XML";
         public List<BE.Cliente> Filtrar(IEnumerable<BE.Cliente> clientes, string texto) => new List<BE.Cliente>(clientes ?? new List<BE.Cliente>());
         public List<BE.MedioPago> ObtenerMetodosPago(int? idMedioActual = null) => new List<BE.MedioPago>();
     }

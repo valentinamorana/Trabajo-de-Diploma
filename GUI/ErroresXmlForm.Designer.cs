@@ -13,10 +13,6 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.lblTitulo = new System.Windows.Forms.Label();
@@ -30,9 +26,6 @@ namespace GUI
             this.btnCerrar = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvErrores)).BeginInit();
             this.SuspendLayout();
-            // 
-            // lblTitulo
-            // 
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.lblTitulo.Location = new System.Drawing.Point(16, 12);
@@ -40,9 +33,6 @@ namespace GUI
             this.lblTitulo.Size = new System.Drawing.Size(860, 28);
             this.lblTitulo.TabIndex = 0;
             this.lblTitulo.Text = "Errores inesperados serializados (XML/JSON)";
-            // 
-            // lblOrigen
-            // 
             this.lblOrigen.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             this.lblOrigen.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(116)))), ((int)(((byte)(128)))));
             this.lblOrigen.Location = new System.Drawing.Point(16, 42);
@@ -50,9 +40,6 @@ namespace GUI
             this.lblOrigen.Size = new System.Drawing.Size(860, 20);
             this.lblOrigen.TabIndex = 1;
             this.lblOrigen.Text = "Errores registrados en esta PC: 0";
-            // 
-            // dgvErrores
-            // 
             this.dgvErrores.AllowUserToAddRows = false;
             this.dgvErrores.AllowUserToDeleteRows = false;
             this.dgvErrores.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
@@ -69,9 +56,6 @@ namespace GUI
             this.dgvErrores.Size = new System.Drawing.Size(868, 300);
             this.dgvErrores.TabIndex = 2;
             this.dgvErrores.SelectionChanged += new System.EventHandler(this.DgvErrores_SelectionChanged);
-            // 
-            // txtDetalle
-            // 
             this.txtDetalle.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             this.txtDetalle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.txtDetalle.Location = new System.Drawing.Point(16, 376);
@@ -81,17 +65,11 @@ namespace GUI
             this.txtDetalle.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             this.txtDetalle.Size = new System.Drawing.Size(868, 110);
             this.txtDetalle.TabIndex = 3;
-            // 
-            // lblMensaje
-            // 
             this.lblMensaje.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             this.lblMensaje.Location = new System.Drawing.Point(16, 492);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(868, 20);
             this.lblMensaje.TabIndex = 4;
-            // 
-            // btnRecargar
-            // 
             this.btnRecargar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
             this.btnRecargar.Location = new System.Drawing.Point(16, 516);
             this.btnRecargar.Name = "btnRecargar";
@@ -104,9 +82,6 @@ namespace GUI
             this.btnRecargar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnRecargar.UseVisualStyleBackColor = false;
             this.btnRecargar.Click += new System.EventHandler(this.BtnRecargar_Click);
-            // 
-            // btnImportar
-            // 
             this.btnImportar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
             this.btnImportar.Location = new System.Drawing.Point(194, 516);
             this.btnImportar.Name = "btnImportar";
@@ -119,9 +94,6 @@ namespace GUI
             this.btnImportar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnImportar.UseVisualStyleBackColor = false;
             this.btnImportar.Click += new System.EventHandler(this.BtnImportar_Click);
-            // 
-            // btnExportar
-            // 
             this.btnExportar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
             this.btnExportar.Location = new System.Drawing.Point(372, 516);
             this.btnExportar.Name = "btnExportar";
@@ -134,9 +106,6 @@ namespace GUI
             this.btnExportar.ForeColor = System.Drawing.Color.White;
             this.btnExportar.UseVisualStyleBackColor = false;
             this.btnExportar.Click += new System.EventHandler(this.BtnExportar_Click);
-            // 
-            // btnCerrar
-            // 
             this.btnCerrar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
             this.btnCerrar.Location = new System.Drawing.Point(764, 516);
             this.btnCerrar.Name = "btnCerrar";
@@ -149,9 +118,6 @@ namespace GUI
             this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnCerrar.UseVisualStyleBackColor = false;
             this.btnCerrar.Click += new System.EventHandler(this.BtnCerrar_Click);
-            // 
-            // ErroresXmlForm
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;

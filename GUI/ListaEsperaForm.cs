@@ -7,15 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Lista de Espera de prendas (mejora opcional, no requerida
-    /// por la cátedra: ver README, sección "Módulos"). Permite ver y cancelar las
-    /// anotaciones; el alta se hace desde <see cref="Prendas"/> (botón "Anotar en Lista
-    /// de Espera" sobre una prenda EnUso) y la reserva se dispara sola al liberarse la
-    /// prenda (BLL.Prenda.CambiarEstado).
-    ///
-    /// Accesible desde Menú → Inventario → Lista de Espera (permiso mnuListaEspera).
-    /// </summary>
     public partial class ListaEsperaForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -28,7 +19,6 @@ namespace GUI
         public ListaEsperaForm()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvListaEspera);
         }
 
@@ -79,13 +69,9 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // ── Eventos del Designer ──────────────────────────────────────────────
-
         private void CmbFiltroEstado_SelectedIndexChanged(object sender, EventArgs e) => AplicarFiltro();
 
         private void BtnRefrescar_Click(object sender, EventArgs e) => CargarFilas();
-
-        // ── Carga y filtrado ──────────────────────────────────────────────────
 
         private void CargarFilas()
         {
@@ -105,7 +91,7 @@ namespace GUI
 
         private void AplicarFiltro()
         {
-            int idx = cmbFiltroEstado.SelectedIndex;  // 0=Todos 1=Pendiente 2=Reservada 3=Convertida 4=Cancelada
+            int idx = cmbFiltroEstado.SelectedIndex;
 
             var lista = _filas.FindAll(f =>
                 idx == 0
@@ -207,8 +193,6 @@ namespace GUI
                 default: return estado.ToString();
             }
         }
-
-        // ── Acciones ──────────────────────────────────────────────────────────
 
         private void BtnCancelar_Click(object sender, EventArgs e)
         {

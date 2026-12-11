@@ -3,22 +3,14 @@ using System.Collections.Generic;
 
 namespace BLL
 {
-    /// <summary>
-    /// Capa de Lógica de Negocio: Gestión de Planes de Suscripción.
-    /// Valida datos antes de persistir y centraliza reglas de negocio.
-    /// </summary>
     public class PlanSuscripcion : Interfaces.IPlanSuscripcionService
     {
         private readonly DAL.Interfaces.IPlanSuscripcionDAL dalPlan;
-        // Concreto: ContarClientesActivosPorPlan no forma parte de IClienteDAL. Se crea recién
-        // cuando se usa (Desactivar), así los tests con un doble de plan no lo necesitan.
         private DAL.Cliente _dalCliente;
         private DAL.Cliente dalCliente => _dalCliente ?? (_dalCliente = new DAL.Cliente());
-        // Idem para las contrataciones pendientes de pago (inyectable en tests).
         private DAL.Interfaces.IContratacionDAL _dalContratacion;
         private DAL.Interfaces.IContratacionDAL dalContratacion => _dalContratacion ?? (_dalContratacion = new DAL.Contratacion());
 
-        // DI: el constructor por defecto usa el DAL real; el otro permite inyectar un doble.
         private readonly Servicios.IRegistroBitacora bitacora;
         private const string Modulo = "Planes de Suscripción";
 
@@ -31,20 +23,16 @@ namespace BLL
             this.bitacora = bitacora ?? Servicios.FabricaBitacora.CrearSistema();
         }
 
-        // Devuelve todos los planes activos (para combos/selección).
         public List<BE.PlanSuscripcion> ObtenerActivos()
         {
             return dalPlan.ObtenerActivos();
         }
 
-        // Devuelve todos los planes (activos e inactivos) para administración.
         public List<BE.PlanSuscripcion> ObtenerTodos()
         {
             return dalPlan.ObtenerTodos();
         }
 
-        // Crea un nuevo plan de suscripción.
-        // Valida que nombre no esté vacío, límite > 0 y precio >= 0.
         public void Alta(BE.PlanSuscripcion plan)
         {
             PermisosAccion.Exigir(BE.Patentes.PlanSuscripcionesEditar, BE.Patentes.PlanSuscripciones);
@@ -56,15 +44,11 @@ namespace BLL
                 BE.Criticidad.Media);
         }
 
-        // Modifica un plan existente.
         public void Modificar(BE.PlanSuscripcion plan)
         {
             PermisosAccion.Exigir(BE.Patentes.PlanSuscripcionesEditar, BE.Patentes.PlanSuscripciones);
             Validar(plan);
 
-            // Editar nombre, límite o precio no cambia si el plan está activo: se conserva el
-            // estado guardado. Antes la pantalla mandaba siempre Estado = true y editar un plan
-            // inactivo lo reactivaba sin pasar por Activar (ni por su confirmación).
             var actual = dalPlan.ObtenerPorId(plan.IdPlan);
             if (actual != null) plan.Estado = actual.Estado;
 
@@ -75,9 +59,6 @@ namespace BLL
                 BE.Criticidad.Media);
         }
 
-        // Desactiva (baja lógica) un plan.
-        // Falla si hay clientes activos asignados a ese plan o contrataciones de ese plan pendientes
-        // de pago (Caja ya no podría cobrarlas: ConfirmarCobro rechaza un plan dado de baja).
         public void Desactivar(int idPlan)
         {
             PermisosAccion.Exigir(BE.Patentes.PlanSuscripcionesEditar, BE.Patentes.PlanSuscripciones);
@@ -98,7 +79,6 @@ namespace BLL
             bitacora.Registrar(Modulo, $"Desactivación del plan #{idPlan}", BE.Criticidad.Media);
         }
 
-        // Reactiva un plan previamente desactivado.
         public void Activar(int idPlan)
         {
             PermisosAccion.Exigir(BE.Patentes.PlanSuscripcionesEditar, BE.Patentes.PlanSuscripciones);
@@ -106,7 +86,6 @@ namespace BLL
             bitacora.Registrar(Modulo, $"Reactivación del plan #{idPlan}", BE.Criticidad.Media);
         }
 
-        // Validaciones
         private void Validar(BE.PlanSuscripcion plan)
         {
             if (plan == null)

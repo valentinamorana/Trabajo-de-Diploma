@@ -5,26 +5,12 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// Etapa 4: Aplica la seguridad a nivel de CONTROL (patrón ManejadorSeguridad de Stach).
-    /// Lee los mapeos [ControlMapeado] del formulario y muestra/oculta cada control según las
-    /// patentes efectivas del usuario en sesión.
-    ///
-    /// Decisiones adoptadas: A1 (aditivo: convive con la visibilidad de menú por NombreMenu),
-    /// B1 (el Administrador ve todo: bypass), C1 (la lista de controles se arma en runtime).
-    ///
-    /// Vive en la capa GUI porque manipula controles WinForms; evita acoplar Servicios a WinForms.
-    /// </summary>
     internal static class ManejadorSeguridad
     {
         private static readonly BLL.ControlMapeado _bll = new BLL.ControlMapeado();
 
-        // Caché en memoria de TODOS los mapeos (la app no los edita: los siembra el script de la base).
-        // Evita leer la tabla completa en cada OnLoad de formulario.
         private static List<BE.ControlMapeado> _cacheMapeos;
 
-        // Controles que ESTE manejador ocultó (clave "Form.Control"), para poder volver a mostrarlos
-        // si la patente cambia o el control deja de estar mapeado (no pisar controles ajenos).
         private static readonly HashSet<string> _ocultadosPorNosotros =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -34,18 +20,14 @@ namespace GUI
             return _cacheMapeos;
         }
 
-        /// <summary>Aplica la seguridad de permisos a los controles mapeados de un formulario.</summary>
         public static void AplicarSeguridad(Form form, BE.Usuario usuario)
         {
             if (form == null || usuario == null) return;
-            // El Menú tiene su propio gateo por NombreMenu; no se le aplican mapeos de control.
             if (string.Equals(form.Name, BLL.ControlMapeado.FormularioMenu, StringComparison.OrdinalIgnoreCase)) return;
             try
             {
-                // Reglas puras (filtro por formulario, bypass de Admin, patente exacta) en BLL.ControlMapeado.
                 List<BE.ControlMapeado> mapeos = BLL.ControlMapeado.AplicablesA(Mapeos(), form.Name);
 
-                // B1: el Administrador ve todo.
                 bool esAdmin = usuario.EsAdministrador;
 
                 var patentesUsuario = BLL.ControlMapeado.PatentesDe(usuario);
@@ -54,10 +36,6 @@ namespace GUI
 
                 foreach (var m in mapeos)
                 {
-                    // Cada mapeo se aplica en su propio try/catch: antes, si UN control fallaba al
-                    // resolverse/aplicarse, la excepción abortaba todo el foreach y los mapeos que
-                    // todavía no se habían procesado quedaban con su estado de visibilidad PREVIO
-                    // (potencialmente visibles/habilitados): un fallo parcial pasaba inadvertido.
                     try
                     {
                         object control = EncontrarControl(form, m.NombreControl);
@@ -67,10 +45,6 @@ namespace GUI
                         mapeadosAhora.Add(key);
 
                         bool tieneAcceso = BLL.ControlMapeado.TieneAcceso(m, esAdmin, patentesUsuario);
-                        // Ocultar NO es equivalente a deshabilitar: un control oculto pero todavía
-                        // Enabled podía seguir siendo disparable por un atajo de teclado, un
-                        // AcceptButton/CancelButton, u otro control que lo revelara sin pasar por
-                        // este manejador. Ahora se aplican ambos.
                         SetVisible(control, tieneAcceso);
                         SetEnabled(control, tieneAcceso);
                         if (tieneAcceso) _ocultadosPorNosotros.Remove(key);
@@ -83,8 +57,6 @@ namespace GUI
                     }
                 }
 
-                // Re-mostrar lo que NOSOTROS habíamos ocultado en este form y ya no está mapeado
-                // (p. ej. se quitó el mapeo): así no queda algo oculto para siempre.
                 string prefijo = form.Name + ".";
                 foreach (string key in _ocultadosPorNosotros.ToList())
                 {
@@ -102,15 +74,12 @@ namespace GUI
             }
         }
 
-        /// <summary>Re-aplica la seguridad a TODOS los formularios abiertos (tras un cambio de permisos).</summary>
         public static void ActualizarSeguridadFormulariosAbiertos(BE.Usuario usuario)
         {
             if (usuario == null) return;
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList())
                 AplicarSeguridad(f, usuario);
         }
-
-        // ── Helpers ────────────────────────────────────────────────────────────
 
         private static void SetVisible(object control, bool visible)
         {
@@ -124,8 +93,6 @@ namespace GUI
             else if (control is ToolStripItem tsi)  tsi.Enabled = enabled;
         }
 
-        // Busca un control por nombre: primero entre los Controls (recursivo), luego dentro de los
-        // ToolStrip (menús) y sus submenús.
         private static object EncontrarControl(Form form, string nombre)
         {
             Control[] m = form.Controls.Find(nombre, true);

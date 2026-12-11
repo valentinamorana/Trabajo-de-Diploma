@@ -7,17 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN01: Control de Stock: carril "Controlador de Stock" del diagrama de actividad de
-    /// Armar pedido, a cargo del rol Depósito (Inventario → Control de Stock, patente
-    /// mnuControlStock).
-    ///
-    ///   Revisar stock de las prendas (planilla de control de existencias) → ¿Selección disponible?
-    ///     No → Informe de prendas faltantes (faltantes y alternativas) → el Vendedor las comunica
-    ///     Sí → Confirmar prendas disponibles → Separar prendas del pedido (constancia)
-    ///
-    /// Hereda de <see cref="FormBase"/> (MostrarOk/MostrarError, Tr, MensajeLabel).
-    /// </summary>
     public partial class ControlStockForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -26,14 +15,11 @@ namespace GUI
         private readonly BLL.Interfaces.IClienteService clienteBLL = new BLL.Cliente();
 
         private List<BE.Pedido>             _cola    = new List<BE.Pedido>();
-        private BE.Pedido                   _pedido  = null;   // pedido seleccionado (releído de la base)
+        private BE.Pedido                   _pedido  = null;
         private List<BE.LineaControlStock>  _lineas  = new List<BE.LineaControlStock>();
 
-        // true mientras se recarga la cola: evita la recursión CargarCola → SelectionChanged →
-        // RevisarStock → (falla o pedido movido) → CargarCola → ...
         private bool _cargando;
 
-        // "Documentos ▾": los documentos del pedido se imprimen a pedido, no tras cada acción.
         private readonly MenuDocumentosPedido menuDocumentos;
 
         public ControlStockForm()
@@ -41,7 +27,6 @@ namespace GUI
             InitializeComponent();
             menuDocumentos = new MenuDocumentosPedido(pedidoBLL, clienteBLL, () => _pedido, () => this.Text, this,
                 ex => MostrarError(ex), (k, f) => Tr(k, f), () => _lineas);
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvCola);
             Estilos.EstiloFormulario.Grilla(dgvPlanilla);
         }
@@ -71,8 +56,6 @@ namespace GUI
         private void ControlStockForm_Load(object sender, EventArgs e) => CargarCola();
 
         private void BtnRefrescar_Click(object sender, EventArgs e) => CargarCola();
-
-        // ── Cola de pedidos enviados a control de stock (FIFO) ────────────────
 
         private void CargarCola()
         {
@@ -105,8 +88,6 @@ namespace GUI
                 });
 
                 lblConteo.Text = Tr("msg.cs.conteo", "{0} pedido(s) para controlar", new object[] { _cola.Count });
-                // Tras recargar no queda ninguna fila seleccionada: el usuario elige el pedido
-                // (antes el DataBinding seleccionaba la primera y disparaba RevisarStock solo).
                 dgvCola.ClearSelection();
                 LimpiarPlanilla();
             }
@@ -127,8 +108,6 @@ namespace GUI
             int id = Convert.ToInt32(dgvCola.SelectedRows[0].Cells["ID"].Value);
             RevisarStock(id);
         }
-
-        // ── "Revisar stock de las prendas" → ¿Selección disponible? ──────────
 
         private void RevisarStock(int idPedido)
         {
@@ -178,7 +157,6 @@ namespace GUI
                     if (!_lineas[i].Disponible)
                         dgvPlanilla.Rows[i].DefaultCellStyle.ForeColor = Tema.Error;
 
-                // "¿Selección disponible?" y las acciones habilitadas las decide la BLL.
                 var evaluacion = BLL.EvaluacionControlStock.Evaluar(_lineas, _pedido);
                 bool disponible = evaluacion.SeleccionDisponible;
                 lblPlanillaTitulo.Text = string.Format(
@@ -187,7 +165,6 @@ namespace GUI
                     _pedido.IdPedido, _pedido.NombreCliente, disponible ? si : no);
                 lblPlanillaTitulo.ForeColor = disponible ? Tema.Exito : Tema.Error;
 
-                // Decisión del diagrama: No → Informe de faltantes; Sí → Confirmar → Separar.
                 btnInformarFaltantes.Enabled = evaluacion.PuedeInformarFaltantes;
                 btnConfirmarPrendas.Enabled  = evaluacion.PuedeConfirmar;
                 btnSepararPrendas.Enabled    = evaluacion.PuedeSeparar;
@@ -210,8 +187,6 @@ namespace GUI
                 btnSepararPrendas.Enabled = btnImprimirPlanilla.Enabled = false;
         }
 
-        // ── "Informe de prendas faltantes" ────────────────────────────────────
-
         private void BtnInformarFaltantes_Click(object sender, EventArgs e)
         {
             if (_pedido == null) return;
@@ -226,13 +201,10 @@ namespace GUI
                 MostrarOk(Tr("msg.cs.faltantes",
                     "Informe de faltantes del Pedido #{0} emitido: {1} prenda(s). El Vendedor lo comunicará al cliente.",
                     new object[] { _pedido.IdPedido, faltantes.Count }));
-                // El informe se imprime desde "Documentos ▾" (aquí o en Pedidos de venta).
                 CargarCola();
             }
             catch (Exception ex) { MostrarError(ex); }
         }
-
-        // ── "Confirmar prendas disponibles" ───────────────────────────────────
 
         private void BtnConfirmarPrendas_Click(object sender, EventArgs e)
         {
@@ -250,8 +222,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ── "Separar prendas del pedido" ──────────────────────────────────────
-
         private void BtnSepararPrendas_Click(object sender, EventArgs e)
         {
             if (_pedido == null) return;
@@ -267,16 +237,11 @@ namespace GUI
                 MostrarOk(Tr("msg.cs.separadas",
                     "Pedido #{0}: prendas separadas. El Vendedor ya puede formalizar el pedido.", new object[] { id }));
             }
-            // Al separar, otra operación tomó una prenda: el pedido volvió a "¿Selección disponible? No"
-            // y ya se emitió el informe de faltantes (se imprime desde "Documentos ▾").
             catch (Exception ex) { MostrarError(ex); }
             CargarCola();
         }
 
-        // "Documentos ▾": planilla, informe de faltantes, prendas confirmadas, constancia de separación…
         private void BtnImprimirPlanilla_Click(object sender, EventArgs e) => menuDocumentos.Mostrar(btnImprimirPlanilla);
-
-        // ── Helpers ───────────────────────────────────────────────────────────
 
         private bool Preguntar(string texto) =>
             ConfirmarSiNo(texto, this.Text, porDefectoNo: true);

@@ -6,23 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Formulario de recuperación de contraseña para empleados.
-    ///
-    /// Como WardrobeFlow es un portal de escritorio de red interna (sin correo),
-    /// la recuperación se gestiona a través del administrador del sistema.
-    ///
-    /// Flujo:
-    ///   1. El empleado ingresa su username y presiona "Enviar solicitud"
-    ///   2. El sistema verifica que el username existe en la BD
-    ///   3. Muestra un mensaje indicando que debe contactar al administrador
-    ///   4. El administrador resetea la clave desde Menú → Administrar → Usuarios
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarError() → heredado, no se redeclara
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    /// </summary>
     public partial class OlvideContrasenaForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -31,8 +14,6 @@ namespace GUI
         {
             InitializeComponent();
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -60,17 +41,11 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // ── Eventos ───────────────────────────────────────────────────────────
-
         private void BtnCerrar_Click(object sender, EventArgs e)
         {
             this.Close();
         }
 
-        /// <summary>
-        /// Verifica que el username existe y muestra el mensaje de contacto al admin.
-        /// No resetea la contraseña aquí: eso lo hace el Administrador desde Usuarios.
-        /// </summary>
         private void BtnEnviar_Click(object sender, EventArgs e)
         {
             string username = txtUsername.Text.Trim();
@@ -83,12 +58,6 @@ namespace GUI
 
             try
             {
-                // Se ignora deliberadamente el valor de retorno para lo que se MUESTRA en pantalla:
-                // antes este formulario devolvía un mensaje distinto según si el username existía o
-                // no ("No se encontró..." vs "Usuario encontrado"), reintroduciendo la enumeración de
-                // usuarios que Login.cs evita a propósito (mismo mensaje exista o no la cuenta). La
-                // BLL sigue registrando la solicitud en bitácora solo cuando el usuario existe; acá
-                // no se distingue esa respuesta.
                 new BLL.Usuario().SolicitarRecuperacionClave(username);
 
                 lblMensaje.ForeColor = Tema.Exito;
@@ -102,6 +71,5 @@ namespace GUI
                 MostrarError(ex);
             }
         }
-
     }
 }

@@ -2,25 +2,10 @@ using System;
 
 namespace BLL.Politicas
 {
-    /// <summary>
-    /// PN02: Cambio a un plan superior (upgrade) durante un período ya pagado (decisión de la alumna,
-    /// 07/10): el plan nuevo rige DESDE HOY y se cobra la diferencia. Los días que le quedaban al plan
-    /// actual no se pierden: se descuentan del cobro como crédito, valuados al precio mensual del plan
-    /// actual (precio × días restantes / 30).
-    ///
-    /// Solo es upgrade si el plan nuevo es más caro que el actual. Renovar el mismo plan, o pasar a
-    /// uno igual o más barato, sigue la regla general: el período nuevo arranca al vencer el actual
-    /// (así nunca se devuelve dinero).
-    /// </summary>
     public static class PoliticaCambioPlan
     {
         public const int DiasPorMes = 30;
 
-        /// <summary>
-        /// Vencimiento real del período pagado: si la suscripción está pausada, al pausar el
-        /// vencimiento se corrió por toda la pausa; los días de pausa que todavía no pasaron no son
-        /// días pagados (misma cuenta que BLL.Cliente.DescontarPausaNoUsada).
-        /// </summary>
         public static DateTime? VencimientoPagado(BE.Cliente cliente, DateTime hoy)
         {
             if (cliente?.FechaVencimiento == null) return null;
@@ -33,14 +18,12 @@ namespace BLL.Politicas
             return vence;
         }
 
-        /// <summary>Días pagados del plan actual que todavía no se usaron (0 si ya venció).</summary>
         public static int DiasRestantes(BE.Cliente cliente, DateTime hoy)
         {
             var vence = VencimientoPagado(cliente, hoy);
             return vence.HasValue ? Math.Max(0, (vence.Value - hoy.Date).Days) : 0;
         }
 
-        /// <summary>¿Contratar <paramref name="idPlanNuevo"/> es pasar a un plan superior con período vigente?</summary>
         public static bool EsUpgrade(BE.Cliente cliente, BE.PlanSuscripcion planActual, int idPlanNuevo,
                                      decimal precioMensualNuevo, DateTime hoy)
         {
@@ -52,11 +35,6 @@ namespace BLL.Politicas
                 && DiasRestantes(cliente, hoy) > 0;
         }
 
-        /// <summary>
-        /// ¿Contratar <paramref name="idPlanNuevo"/> es pasar a un plan IGUAL O MÁS BARATO mientras el actual
-        /// sigue vigente? Entonces el plan nuevo queda PROGRAMADO: rige al vencer el período pagado (nodo a11
-        /// del diagrama de PN02) y hasta ese día sigue el plan actual (BE.Cliente.IdPlanSiguiente).
-        /// </summary>
         public static bool EsCambioProgramado(BE.Cliente cliente, BE.PlanSuscripcion planActual,
                                                                 int idPlanNuevo, decimal precioMensualNuevo, DateTime hoy)
         {
@@ -68,10 +46,6 @@ namespace BLL.Politicas
                 && DiasRestantes(cliente, hoy) > 0;
         }
 
-        /// <summary>
-        /// Crédito por los días no usados del plan actual (0 si no es upgrade). Nunca supera
-        /// <paramref name="tope"/> (lo que queda por cobrar), para que el total no sea negativo.
-        /// </summary>
         public static decimal Credito(BE.Cliente cliente, BE.PlanSuscripcion planActual, int idPlanNuevo,
                                       decimal precioMensualNuevo, DateTime hoy, decimal tope)
         {

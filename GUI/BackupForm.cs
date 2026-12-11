@@ -20,7 +20,7 @@ namespace GUI
 
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
 
             Traducir(GestorIdioma.IdiomaActual);
             lblRuta.Text = DirBackups;
@@ -52,14 +52,12 @@ namespace GUI
             btnRestablecerDemo.Text = Tr("btn.backup.restablecerdemo", "Restablecer datos de demo...");
         }
 
-        // Carga los .bak de la carpeta Backups/ ordenados por fecha descendente (más reciente primero).
         private void CargarLista()
         {
             lstBackups.Items.Clear();
             btnRestaurar.Enabled = false;
             btnEliminar.Enabled  = false;
 
-            // Incluye los backups cifrados (.wfbak) y los .bak planos legacy, del más reciente al más viejo.
             var archivos = BLL.Backup.ObtenerBackups();
 
             foreach (var fi in archivos)
@@ -82,7 +80,6 @@ namespace GUI
                 : string.Format(Tr("lbl.backup.conteo", "{0} copia(s) disponible(s). La más reciente: {1}"),
                     archivos.Count, archivos[0].LastWriteTime.ToString("g"));
 
-            // Reloj de 24 h: el próximo automático es el último backup + 24 h.
             DateTime ahora   = DateTime.Now;
             DateTime proximo = BLL.Backup.ProximoBackupProgramado(ahora);
             lblConteo.Text += "\n" + (proximo <= ahora
@@ -90,8 +87,6 @@ namespace GUI
                 : string.Format(Tr("lbl.backup.proximo", "Próximo backup automático: {0}"), proximo.ToString("g")));
         }
 
-        // Intervalo del backup al iniciar sesión: minutos desde el último backup (0 = en todos los
-        // logins, máximo 1440). Los automáticos rotan en auto_<día>.bak, sin cifrar.
         private void btnIntervalo_Click(object sender, EventArgs e)
         {
             using (var dlg = new InputDialog(
@@ -123,9 +118,6 @@ namespace GUI
             }
         }
 
-        // Restablecer datos de demo: borra los datos de negocio y vuelve a cargar los de la
-        // instalación con las fechas corridas a hoy (BLL.DatosDemo). Doble confirmación: aviso con
-        // botón "No" por defecto y escribir la palabra de confirmación. Antes hace un backup.
         private async void btnRestablecerDemo_Click(object sender, EventArgs e)
         {
             if (!FormBase.MostrarConfirmacionSiNo(this,
@@ -179,7 +171,7 @@ namespace GUI
                 BLL.Backup.AsegurarCarpetaBackups();
 
                 string clave = PedirClaveNueva();
-                if (clave == null) return;   // cancelado o inválido
+                if (clave == null) return;
 
                 string filename = await EjecutarConEsperaAsync(() => _bll.RealizarBackup(this.Text, DirBackups, clave));
                 MessageBox.Show(
@@ -244,7 +236,6 @@ namespace GUI
             }
         }
 
-        // Restaura un archivo elegido manualmente (útil para backups en USB u otra ubicación).
         private async void btnExterno_Click(object sender, EventArgs e)
         {
             using (var ofd = new OpenFileDialog())
@@ -263,11 +254,9 @@ namespace GUI
         {
             if (string.IsNullOrEmpty(ruta)) return;
 
-            // RF-08: Informar el ALCANCE de la pérdida: todo lo creado/modificado después de la
-            // fecha del backup se perderá. Se lee la fecha real del header del .bak.
             string alcance;
             DateTime? fechaBackup = null;
-            try { fechaBackup = _bll.ObtenerFechaBackup(ruta); } catch { /* header ilegible */ }
+            try { fechaBackup = _bll.ObtenerFechaBackup(ruta); } catch { }
             if (fechaBackup.HasValue)
             {
                 var antiguedad = DateTime.Now - fechaBackup.Value;
@@ -277,8 +266,6 @@ namespace GUI
                     fechaBackup.Value.ToString("g"),
                     Math.Max(0, (int)antiguedad.TotalDays));
 
-                // RF-08: Detalle a nivel REGISTRO: qué se perderá concretamente, no solo "todo lo
-                // posterior a la fecha". Se cuentan las filas de la base actual posteriores al backup.
                 alcance += ConstruirDetallePerdida(fechaBackup);
             }
             else
@@ -295,12 +282,11 @@ namespace GUI
             if (!FormBase.MostrarConfirmacionSiNo(this, msg, Tr("msg.backup.titulorestaura", "Confirmar Restauración"), porDefectoNo: true))
                 return;
 
-            // Si el backup está cifrado (.wfbak), pedir la contraseña para descifrarlo.
             string clave = null;
-            if (BLL.Backup.EsCifrado(ruta))
+            if (BLL.Backup.RequiereContrasena(ruta))
             {
                 clave = PedirClaveExistente();
-                if (clave == null) return;   // cancelado
+                if (clave == null) return;
             }
 
             try
@@ -317,9 +303,6 @@ namespace GUI
             }
         }
 
-        // RF-08: Construye el desglose de lo que se perderá al restaurar: cuántos registros de
-        // cada entidad existen en la base actual con fecha posterior a la del backup. Si no hay
-        // ninguno, lo informa explícitamente (restaurar es seguro respecto a datos posteriores).
         private string ConstruirDetallePerdida(DateTime? fechaBackup)
         {
             try
@@ -338,12 +321,10 @@ namespace GUI
             }
             catch
             {
-                // El preview es informativo; si el conteo falla no debe impedir la restauración.
                 return string.Empty;
             }
         }
 
-        // Pide una contraseña NUEVA (con confirmación) para cifrar un backup. null = cancelar/invalida.
         private string PedirClaveNueva()
         {
             using (var d1 = new InputDialog(
@@ -376,7 +357,6 @@ namespace GUI
             }
         }
 
-        // Pide la contraseña de un backup EXISTENTE para descifrarlo. null = cancelar.
         private string PedirClaveExistente()
         {
             using (var d = new InputDialog(
@@ -388,10 +368,6 @@ namespace GUI
             }
         }
 
-        // Ejecuta una operación de backup/restauración (I/O de archivos potencialmente grande)
-        // en un hilo de background, deshabilitando los controles y mostrando el cursor de espera
-        // mientras corre: antes eran síncronas en el hilo de UI y con una base grande la ventana
-        // podía marcarse "No responde".
         private async Task<T> EjecutarConEsperaAsync<T>(Func<T> operacion)
         {
             this.Cursor = Cursors.WaitCursor;

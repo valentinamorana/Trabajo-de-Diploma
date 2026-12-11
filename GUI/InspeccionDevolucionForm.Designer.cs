@@ -29,9 +29,6 @@ namespace GUI
             this.panelStatus.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPrendas)).BeginInit();
             this.SuspendLayout();
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelTop.Controls.Add(this.btnAprobarReingreso);
             this.panelTop.Controls.Add(this.btnDarDeBajaConCargo);
@@ -43,9 +40,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 6, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(960, 50);
             this.panelTop.TabIndex = 0;
-            //
-            // btnAprobarReingreso
-            //
             this.btnAprobarReingreso.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.btnAprobarReingreso.Enabled = false;
             this.btnAprobarReingreso.FlatAppearance.BorderSize = 0;
@@ -59,9 +53,6 @@ namespace GUI
             this.btnAprobarReingreso.Text = "Aprobar Reingreso";
             this.btnAprobarReingreso.UseVisualStyleBackColor = false;
             this.btnAprobarReingreso.Click += new System.EventHandler(this.BtnAprobarReingreso_Click);
-            //
-            // btnDarDeBajaConCargo
-            //
             this.btnDarDeBajaConCargo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnDarDeBajaConCargo.Enabled = false;
             this.btnDarDeBajaConCargo.FlatAppearance.BorderSize = 0;
@@ -75,9 +66,6 @@ namespace GUI
             this.btnDarDeBajaConCargo.Text = "Dar de Baja y Cobrar";
             this.btnDarDeBajaConCargo.UseVisualStyleBackColor = false;
             this.btnDarDeBajaConCargo.Click += new System.EventHandler(this.BtnDarDeBajaConCargo_Click);
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(364, 10);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -85,9 +73,6 @@ namespace GUI
             this.btnRefrescar.TabIndex = 2;
             this.btnRefrescar.Text = "Actualizar";
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // lblConteo
-            //
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Location = new System.Drawing.Point(456, 14);
@@ -95,9 +80,6 @@ namespace GUI
             this.lblConteo.Size = new System.Drawing.Size(300, 23);
             this.lblConteo.TabIndex = 3;
             this.lblConteo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -106,18 +88,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(960, 26);
             this.panelStatus.TabIndex = 2;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(944, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // dgvPrendas
-            //
             this.dgvPrendas.AllowUserToAddRows = false;
             this.dgvPrendas.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -139,15 +115,10 @@ namespace GUI
             this.dgvPrendas.ReadOnly = true;
             this.dgvPrendas.RowHeadersVisible = false;
             this.dgvPrendas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            // Pantalla de acción sobre UNA prenda a la vez: sin esto, Ctrl/Shift-click permite
-            // seleccionar varias filas y las acciones solo actúan sobre la primera, sin avisar.
             this.dgvPrendas.MultiSelect = false;
             this.dgvPrendas.Size = new System.Drawing.Size(960, 424);
             this.dgvPrendas.TabIndex = 1;
             this.dgvPrendas.SelectionChanged += new System.EventHandler(this.DgvPrendas_SelectionChanged);
-            //
-            // InspeccionDevolucionForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(960, 500);
@@ -155,7 +126,7 @@ namespace GUI
             this.Controls.Add(this.panelStatus);
             this.Controls.Add(this.panelTop);
             this.MinimumSize = new System.Drawing.Size(780, 400);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);   // escala tipográfica de Tema (antes: Microsoft Sans Serif por defecto)
+            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.Name = "InspeccionDevolucionForm";
             this.Tag = "frm.inspecciondevolucion";
             this.Text = "Inspección de Devolución";
@@ -164,7 +135,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvPrendas)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

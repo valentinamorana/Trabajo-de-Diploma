@@ -16,10 +16,6 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        // Nota: las tarjetas del Kanban (una por pedido) y el cartel "(sin tareas)" se arman
-        // en runtime en ActualizarKanban() porque su cantidad y contenido dependen de los
-        // pedidos cargados desde la BLL: no son representables como controles fijos del
-        // Diseñador. El resto del formulario es estático y vive acá.
         private void InitializeComponent()
         {
             this.panelHeader   = new Panel();
@@ -62,7 +58,6 @@ namespace GUI
             this.col3.SuspendLayout();
             this.SuspendLayout();
 
-            // ── panelHeader ────────────────────────────────────────────────────
             this.panelHeader.BackColor = Color.FromArgb(176, 62, 96);
             this.panelHeader.Controls.Add(this.lblTitulo);
             this.panelHeader.Controls.Add(this.lblSub);
@@ -109,7 +104,6 @@ namespace GUI
             this.btnRefrescar.UseVisualStyleBackColor = false;
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
 
-            // ── panelSbar ──────────────────────────────────────────────────────
             this.panelSbar.BackColor = Color.FromArgb(176, 62, 96);
             this.panelSbar.Controls.Add(this.lblSesion);
             this.panelSbar.Dock     = DockStyle.Bottom;
@@ -129,7 +123,6 @@ namespace GUI
             this.lblSesion.TabIndex  = 0;
             this.lblSesion.TextAlign = ContentAlignment.MiddleLeft;
 
-            // ── flowCards ──────────────────────────────────────────────────────
             this.flowCards.BackColor = Color.FromArgb(240, 240, 245);
             this.flowCards.Controls.Add(this.cardPend);
             this.flowCards.Controls.Add(this.cardDesp);
@@ -145,7 +138,6 @@ namespace GUI
             this.flowCards.WrapContents  = false;
             this.flowCards.Resize += new System.EventHandler(this.FlowCards_Resize);
 
-            // ── tarjetas KPI ───────────────────────────────────────────────────
             this.cardPend.BackColor = Color.FromArgb(255, 242, 200);
             this.cardPend.Controls.Add(this.numPend);
             this.cardPend.Controls.Add(this.txtPend);
@@ -242,7 +234,6 @@ namespace GUI
             this.txtEntr.TabIndex  = 1;
             this.txtEntr.TextAlign = ContentAlignment.TopCenter;
 
-            // ── wrapper / tbl / columnas ───────────────────────────────────────
             this.wrapper.BackColor = Color.FromArgb(240, 240, 245);
             this.wrapper.Controls.Add(this.tbl);
             this.wrapper.Dock     = DockStyle.Fill;
@@ -365,7 +356,6 @@ namespace GUI
             this.lblColEntr.TabIndex  = 0;
             this.lblColEntr.Text      = "Entregado";
 
-            // ── DashboardLogistica ──────────────────────────────────────────────
             this.BackColor       = Color.FromArgb(240, 240, 245);
             this.Controls.Add(this.wrapper);
             this.Controls.Add(this.flowCards);

@@ -5,7 +5,6 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>Acceso a datos de la tabla [CargoPrenda] (cargo por daño/pérdida: Bloque 1).</summary>
     public class CargoPrenda : BaseDAL<BE.CargoPrenda>, Interfaces.ICargoPrendaDAL
     {
         private const string SELECT_BASE =
@@ -72,9 +71,6 @@ namespace DAL
                 : 0;
         }
 
-        // Igual que MarcarCobrado individual, pero para todos los cargos Pendientes que
-        // ProcesarPagoHandler suma a un mismo cobro: sobre la transacción ya abierta por
-        // DAL.Cliente.EjecutarTransaccion, junto con el INSERT de HistorialCobro (ver DAL.Cobro.AltaEnTx).
         public bool MarcarCobradosEnTx(SqlConnection conexion, SqlTransaction tx, List<int> idsCargo, DateTime fechaCobro)
         {
             if (idsCargo == null || idsCargo.Count == 0) return true;

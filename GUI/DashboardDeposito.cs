@@ -16,9 +16,6 @@ namespace GUI
 
         private System.Windows.Forms.Timer _timer;
 
-        // Se reasignaba con `new Font(...)` en cada refresco (timer de 2 min) sin liberar el
-        // anterior: Font implementa IDisposable y envuelve un handle GDI; creada una sola vez
-        // acá y reutilizada evita esa fuga en sesiones largas.
         private readonly Font _fontOcupacionGrande = new Font("Segoe UI", 24f, FontStyle.Bold);
 
         public DashboardDeposito()
@@ -28,7 +25,7 @@ namespace GUI
 
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
             CargarEnBackground();
             _timer = new System.Windows.Forms.Timer { Interval = 2 * 60 * 1000 };
@@ -96,12 +93,6 @@ namespace GUI
             numDisp.Text = disponibles.Count.ToString();
 
             numMant.Text = enMant.Count.ToString();
-            // Señal INDEPENDIENTE de la del Kanban de abajo (ActualizarKanban, que colorea cada
-            // tarjeta por ANTIGÜEDAD vía BE.MantenimientoPrenda.NivelUrgencia): esta tarjeta resumen
-            // colorea por CANTIDAD total en mantenimiento. Pueden mostrar colores contradictorios
-            // (ej. tarjeta en rojo por más de 5 prendas, con las 3 columnas del Kanban en verde si
-            // todas son recientes): es intencional, no el mismo drift de umbrales que ya se corrigió
-            // entre dashboards distintos.
             Color fondo = enMant.Count == 0
                 ? Tema.FondoExito
                 : enMant.Count > 5 ? Tema.FondoError : Tema.FondoAlerta;
@@ -128,8 +119,6 @@ namespace GUI
                 string sub   = Tr("dash.dep.entrada", "Entrada: {0:d}", new object[] { m.FechaEntrada });
                 var nivel    = m.NivelUrgencia;
 
-                // Las tres columnas abren Prendas: Deposito siempre tiene ese
-                // permiso (mnuPrendas), así que no hay riesgo de exponer una pantalla sin acceso.
                 Panel card = nivel == BE.NivelUrgencia.Reciente
                     ? CrearCard(tit, sub, dias, Tema.FondoExito)
                     : nivel == BE.NivelUrgencia.Normal
@@ -162,8 +151,6 @@ namespace GUI
             }
         }
 
-        // Abre (o enfoca) Prendas. Todavía no deja seleccionada la prenda puntual dentro de la
-        // grilla: esa pantalla no tiene esa capacidad hoy.
         private void HabilitarClicAbrirPrendas(Panel card)
         {
             EventHandler abrir = (s, e) => AbrirPrendas();
@@ -184,8 +171,6 @@ namespace GUI
                 if (hijo is Prendas) { hijo.BringToFront(); return; }
             new Prendas { MdiParent = menu }.Show();
         }
-
-        // ── Handlers de eventos estáticos (wireados desde el Diseñador) ─────────
 
         private void PanelHeader_Paint(object sender, PaintEventArgs pe)
         {
@@ -220,7 +205,6 @@ namespace GUI
         private void CardOcup_Resize(object sender, EventArgs e) { numOcup.Width = cardOcup.Width; txtOcup.Width = cardOcup.Width; }
         private void CardControl_Resize(object sender, EventArgs e) { numControl.Width = cardControl.Width; txtControl.Width = cardControl.Width; }
 
-        // PN01: "Revisar stock de las prendas": la tarjeta abre (o enfoca) Control de Stock.
         private bool _clicControl;
 
         private static void HabilitarClic(Panel card, Action accion)

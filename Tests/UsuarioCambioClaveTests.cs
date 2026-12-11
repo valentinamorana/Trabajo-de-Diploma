@@ -13,6 +13,15 @@ namespace Tests
     [TestClass]
     public class UsuarioCambioClaveTests
     {
+        // MSTest v1 no trae Assert.ThrowsException: acepta T o un derivado y lo devuelve.
+        private static T Lanza<T>(System.Action accion) where T : System.Exception
+        {
+            try { accion(); }
+            catch (T ex) { return ex; }
+            Assert.Fail("Se esperaba una excepción " + typeof(T).Name + ".");
+            return null;
+        }
+
         [TestInitialize] public void Setup()   => SessionManager.Logout();
         [TestCleanup]    public void Cleanup() => SessionManager.Logout();
 
@@ -116,6 +125,50 @@ namespace Tests
             {
                 Assert.AreEqual("err.bll.usuario.clave_igual_actual", ex.Clave);
             }
+            Assert.AreEqual(0, fake.CambiarClaveVeces);
+        }
+
+        // ── CU17-SIS: cambio VOLUNTARIO (pide la contraseña actual) ──────────────
+
+        [TestMethod]
+        public void CambioVoluntario_ClaveActualIncorrecta_Rechaza_SinTocarDAL()
+        {
+            LoginCon("Actual1!");
+            var fake = new FakeUsuarioDAL();
+            var bll  = new BLL.Usuario(fake);
+            var ex = Lanza<BE.AppException>(() => bll.CambiarClavePropia("Test", "Otra9!xx", "NuevaClave1!"));
+            Assert.AreEqual("err.bll.usuario.clave_actual_incorrecta", ex.Clave);
+            Assert.AreEqual("La contraseña actual no es correcta.", ex.Message);
+            Assert.AreEqual(0, fake.CambiarClaveVeces, "Con la clave actual incorrecta no cambia nada.");
+        }
+
+        [TestMethod]
+        public void CambioVoluntario_NuevaIgualALaActual_Rechaza_SinTocarDAL()
+        {
+            LoginCon("Actual1!");
+            var fake = new FakeUsuarioDAL();
+            var bll  = new BLL.Usuario(fake);
+            var ex = Lanza<BE.AppException>(() => bll.CambiarClavePropia("Test", "Actual1!", "Actual1!"));
+            Assert.AreEqual("err.bll.usuario.clave_igual_actual", ex.Clave);
+            Assert.AreEqual(0, fake.CambiarClaveVeces);
+        }
+
+        [TestMethod]
+        public void CambioVoluntario_PoliticaNoCumplida_Rechaza_SinTocarDAL()
+        {
+            LoginCon("Actual1!");
+            var fake = new FakeUsuarioDAL();
+            var bll  = new BLL.Usuario(fake);
+            var ex = Lanza<BE.AppException>(() => bll.CambiarClavePropia("Test", "Actual1!", "ConNumero123"));
+            Assert.AreEqual("err.bll.usuario.clave_sinespecial", ex.Clave);
+            Assert.AreEqual(0, fake.CambiarClaveVeces);
+        }
+
+        [TestMethod]
+        public void CambioVoluntario_SinSesion_LanzaSesionException()
+        {
+            var fake = new FakeUsuarioDAL();
+            Lanza<BE.SesionException>(() => new BLL.Usuario(fake).CambiarClavePropia("Test", "Actual1!", "NuevaClave1!"));
             Assert.AreEqual(0, fake.CambiarClaveVeces);
         }
     }

@@ -3,11 +3,6 @@ using System.Windows.Forms;
 
 namespace GUI.Analitica
 {
-    /// <summary>
-    /// PdN10: Análisis de Abandono. El Gerente Comercial elige el criterio de riesgo
-    /// (patrón Strategy, BLL.Estrategias) y genera la lista de clientes que ese criterio
-    /// marca en riesgo, cruzando su último pedido contra el vencimiento de la suscripción.
-    /// </summary>
     internal sealed class VistaAbandono : VistaReporteAnalitica
     {
         private readonly BLL.Interfaces.IAnalisisAbandonoService _bll = new BLL.AnalisisAbandono();
@@ -44,13 +39,6 @@ namespace GUI.Analitica
             CargarEstrategias();
         }
 
-        /// <summary>
-        /// Rellena el combo de estrategias con los 3 criterios traducidos, respetando el
-        /// índice previamente seleccionado: mismo criterio que
-        /// Bitacora.RellenarComboCriticidad para que un cambio de idioma no pierda la
-        /// selección del usuario. El orden de las 3 estrategias es fijo, así que
-        /// preservar por índice (no por instancia) es seguro.
-        /// </summary>
         private void CargarEstrategias()
         {
             int idx = _cmbEstrategia.SelectedIndex;
@@ -96,8 +84,6 @@ namespace GUI.Analitica
             };
         }
 
-        // Envuelve una estrategia con un nombre amigable para el combo (igual criterio
-        // que ClienteItem/PlanItem en RenovacionSuscripcionForm).
         private sealed class EstrategiaItem
         {
             public BLL.Estrategias.EstrategiaRiesgo Estrategia { get; }

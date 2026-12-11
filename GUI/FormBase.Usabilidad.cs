@@ -5,23 +5,11 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// USABILIDAD centralizada en el formulario base (todo formulario la hereda sin escribir código):
-    ///
-    ///   • Tooltips desde las traducciones: por cada campo del formulario que sea un control (o un
-    ///     ítem de ToolStrip) se busca la clave tip.&lt;Formulario&gt;.&lt;campo&gt; (BLL.MapaNavegacion.ClaveTooltip)
-    ///     y, si existe, se asigna como tooltip. Agregar un tooltip = agregar la clave al .tsv en los
-    ///     4 idiomas. Se re-aplican al cambiar de idioma (observador propio del GestorIdioma, así no
-    ///     depende de que el hijo implemente IIdiomaObserver).
-    ///   • Barra "Usted está en" del Menú: un diálogo modal abierto desde el Menú (ShowDialog(menu))
-    ///     se informa al abrirse y al cerrarse, para que la barra muestre esa pantalla mientras dure.
-    /// </summary>
     public partial class FormBase
     {
         private ToolTip _tipControles;
         private ObservadorTooltips _observadorTooltips;
 
-        // Llamado al final de OnLoad. Nunca lanza: la usabilidad no puede impedir que se abra una pantalla.
         private void IniciarUsabilidad()
         {
             try { AplicarTooltips(); }
@@ -34,13 +22,11 @@ namespace GUI
                     _observadorTooltips = new ObservadorTooltips(this);
                     GestorIdioma.SuscribirObservador(_observadorTooltips);
                 }
-                // El Menú filtra: solo cuentan los diálogos que se abren desde el menú.
                 if (!IsMdiChild && Owner is Menu menu) menu.InformarDialogo(this, abierto: true);
             }
             catch (Exception ex) { System.Diagnostics.Trace.TraceWarning($"[FormBase] Usabilidad de {GetType().Name}: {ex.Message}"); }
         }
 
-        // Llamado en OnFormClosed (antes de base.OnFormClosed, que corre igual: try/finally en FormBase).
         private void FinalizarUsabilidad()
         {
             try
@@ -55,10 +41,6 @@ namespace GUI
             catch (Exception ex) { System.Diagnostics.Trace.TraceWarning($"[FormBase] Usabilidad de {GetType().Name}: {ex.Message}"); }
         }
 
-        /// <summary>
-        /// Asigna los tooltips tip.&lt;Formulario&gt;.&lt;campo&gt; del idioma activo. Se busca por el nombre del
-        /// CAMPO (el identificador del Designer), no por Control.Name, que varios formularios no asignan.
-        /// </summary>
         protected void AplicarTooltips()
         {
             var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
@@ -94,11 +76,6 @@ namespace GUI
             }
         }
 
-        /// <summary>
-        /// Observador del GestorIdioma solo para los tooltips. Referencia débil al formulario: si un
-        /// formulario se descarta sin cerrarse (Dispose sin Close), no queda retenido por la lista de
-        /// observadores.
-        /// </summary>
         private sealed class ObservadorTooltips : IIdiomaObserver
         {
             private readonly WeakReference<FormBase> _formulario;

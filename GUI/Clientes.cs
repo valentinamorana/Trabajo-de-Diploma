@@ -7,43 +7,21 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Módulo de Gestión de Clientes.
-    ///
-    /// Permite al Vendedor administrar los clientes suscriptores del servicio:
-    ///   Ver listado completo con plan y stock en uso
-    ///   Registrar nuevo cliente
-    ///   Editar datos de cliente existente
-    ///   Dar de baja (solo si no tiene prendas en uso)
-    ///   Filtrar por nombre/apellido/DNI
-    ///
-    /// Accesible desde Menú → Ventas → Clientes (permiso mnuClientes).
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarOk() y MostrarError() → heredados, no se redeclaran
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    /// </summary>
     public partial class Clientes : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
 
         private readonly BLL.Interfaces.IClienteService clienteBLL = new BLL.Cliente();
 
-        // Cache de la lista actual
         private List<BE.Cliente> _clientes = new List<BE.Cliente>();
 
-        // Idioma activo: sincronizado en Traducir() para usar en AplicarFiltro y CargarClientes
         private Idioma _idioma = GestorIdioma.IdiomaActual;
 
         public Clientes()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvClientes);
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -54,7 +32,6 @@ namespace GUI
         public void UpdateLanguage(Idioma idioma)
         {
             Traducir(idioma);
-            // Refrescar grilla para que los headers y "Sin plan" reflejen el nuevo idioma
             if (_clientes.Count > 0 || dgvClientes.Rows.Count > 0)
                 AplicarFiltro();
         }
@@ -69,10 +46,10 @@ namespace GUI
             Aplicar(btnNuevo,   t);
             Aplicar(btnEditar,  t);
             Aplicar(btnBaja,    t);
+            Aplicar(btnExportar, t);
             TraducirHeadersGrilla();
         }
 
-        /// <summary>Traduce los HeaderText de la grilla de clientes según el idioma activo.</summary>
         private void TraducirHeadersGrilla()
         {
             var t = Traductor.ObtenerTraducciones(_idioma);
@@ -100,14 +77,10 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // ── Eventos de carga ──────────────────────────────────────────────────
-
         private void Clientes_Load(object sender, EventArgs e)
         {
             CargarClientes();
         }
-
-        // ── Eventos del Designer ──────────────────────────────────────────────
 
         private void TxtFiltro_TextChanged(object sender, EventArgs e)
         {
@@ -131,8 +104,6 @@ namespace GUI
             BtnEditar_Click(sender, e);
         }
 
-        // ── Carga y filtrado ──────────────────────────────────────────────────
-
         private void CargarClientes()
         {
             try
@@ -154,7 +125,6 @@ namespace GUI
 
         private void AplicarFiltro()
         {
-            // El criterio de búsqueda lo define la BLL (BLL.Cliente.Filtrar).
             var lista = clienteBLL.Filtrar(_clientes, txtFiltro.Text);
 
             var t = Traductor.ObtenerTraducciones(_idioma);
@@ -181,7 +151,6 @@ namespace GUI
 
             foreach (var c in lista)
             {
-                // El estado del vencimiento lo deriva BE.Cliente; acá solo se arma el texto.
                 var estadoVenc   = c.ObtenerEstadoVencimiento();
                 bool expirado    = estadoVenc == BE.EstadoVencimiento.Vencida;
                 bool proxAVencer = estadoVenc == BE.EstadoVencimiento.ProximaAVencer;
@@ -194,7 +163,6 @@ namespace GUI
                             : c.FechaVencimiento.Value.ToString("d"))
                     : sinVenc;
 
-                // Mostrar "StockUtilizado / LimitePrendas" si tiene plan con límite
                 string capacidad = c.TieneLimiteDePrendas
                     ? $"{c.StockUtilizado} / {c.LimitePrendas}"
                     : c.StockUtilizado.ToString();
@@ -204,7 +172,7 @@ namespace GUI
                     c.Nombre,
                     c.Apellido,
                     c.DNI,
-                    c.Email ?? "-",
+                    MostrarEmail(c.Email),
                     c.NombrePlan ?? sinPlan,
                     capacidad,
                     c.MetodoPago != null ? Tr(c.ClaveTraduccionMedioPago, c.MetodoPago) : "-",
@@ -216,7 +184,6 @@ namespace GUI
 
             dgvClientes.DataSource = tabla;
 
-            // Ocultar columnas auxiliares y colorear filas
             if (dgvClientes.Columns.Contains("_Vencido"))
                 dgvClientes.Columns["_Vencido"].Visible = false;
             if (dgvClientes.Columns.Contains("_ProxVencer"))
@@ -230,7 +197,6 @@ namespace GUI
                     row.DefaultCellStyle.ForeColor = Tema.Alerta;
             }
 
-            // Ajustar columnas
             if (dgvClientes.Columns.Contains("ID"))
                 dgvClientes.Columns["ID"].Width = 40;
 
@@ -242,29 +208,19 @@ namespace GUI
             lblConteo.Text = string.Format(fmtConteo, lista.Count, _clientes.Count);
         }
 
-        // ── Eventos de botones ────────────────────────────────────────────────
-
         private void BtnNuevo_Click(object sender, EventArgs e)
         {
             using (var form = new ClienteForm())
             {
-                // El alta se hace dentro del formulario: si falla, sigue abierto con los datos.
                 form.Guardar = c => clienteBLL.Alta(this.Text, c);
                 if (form.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    // El alta solo registra los datos personales del cliente, sin plan ni
-                    // suscripción activa. Asignarle un plan y activar la suscripción es un paso
-                    // comercial aparte (PN02: Vendedor crea la Contratación en el módulo
-                    // correspondiente, Caja confirma el cobro y recién ahí se activa): así no
-                    // hay forma de que un cliente quede con una suscripción vigente sin haber
-                    // pasado por Caja.
                     var t = Traductor.ObtenerTraducciones(_idioma);
                     string fmt = t.ContainsKey("msg.cli.registrado") ? t["msg.cli.registrado"].Texto : "Cliente '{0}' registrado correctamente.";
                     MostrarOk(string.Format(fmt, form.ClienteEditado.NombreCompleto));
                     CargarClientes();
 
-                    // PN02: "Registrar cliente" → sigue en "Presentar planes" para el mismo cliente.
                     if (ConfirmarSiNo(Tr("conf.cli.contratar", "¿Continuar con la contratación de un plan para este cliente?"), this.Text))
                         using (var contratacion = new NuevaContratacionForm(form.ClienteEditado.DNI))
                             if (contratacion.ShowDialog(this) == DialogResult.OK)
@@ -286,7 +242,7 @@ namespace GUI
             {
                 form.Guardar = c =>
                 {
-                    c.StockUtilizado = cliente.StockUtilizado;   // no viene del form
+                    c.StockUtilizado = cliente.StockUtilizado;
                     clienteBLL.Modificar(this.Text, c);
                 };
                 if (form.ShowDialog(this) != DialogResult.OK) return;
@@ -328,7 +284,37 @@ namespace GUI
             }
         }
 
-        // ── Helpers ───────────────────────────────────────────────────────────
+        private void BtnExportar_Click(object sender, EventArgs e)
+        {
+            var visibles = clienteBLL.Filtrar(_clientes, txtFiltro.Text);
+            if (visibles.Count == 0)
+            {
+                MostrarError(Tr("err.bll.cliente.exportar.sin_datos", "No hay clientes para exportar."));
+                return;
+            }
+            string carpeta = null;
+            try { carpeta = BLL.Cliente.PrepararCarpetaClientes(); }
+            catch (Exception ex) { System.Diagnostics.Trace.TraceError($"[Clientes.Exportar] carpeta: {ex.Message}"); }
+
+            using (var dlg = new SaveFileDialog
+            {
+                Filter = Tr("dlg.filtro.serial.guardar", "Archivos XML (*.xml)|*.xml|Archivos JSON (*.json)|*.json"),
+                DefaultExt = "xml",
+                AddExtension = true,
+                InitialDirectory = carpeta,
+                FileName = $"clientes_{DateTime.Now:yyyyMMdd}.xml"
+            })
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    string formato = clienteBLL.Exportar(this.Text, visibles, dlg.FileName);
+                    MostrarOk(Tr("msg.cli.exportado", "Se exportaron {0} cliente(s) a {1}: {2}",
+                        new object[] { visibles.Count, formato, System.IO.Path.GetFileName(dlg.FileName) }));
+                }
+                catch (Exception ex) { MostrarError(ex); }
+            }
+        }
 
         private BE.Cliente ObtenerClienteSeleccionado()
         {
@@ -336,6 +322,5 @@ namespace GUI
             int id = Convert.ToInt32(dgvClientes.SelectedRows[0].Cells["ID"].Value);
             return _clientes.Find(c => c.IdCliente == id);
         }
-
     }
 }

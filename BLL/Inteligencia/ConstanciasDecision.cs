@@ -7,23 +7,8 @@ using Servicios.Serializacion;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>
-    /// PN03 + A02: «Constancia de la decisión» (1.6.1). Al Aceptar, Descartar o Posponer una recomendación
-    /// (DecisionesComerciales) se guarda una foto de lo que el usuario vio: la recomendación, la opción
-    /// elegida y las alternativas, el período y el plan, los indicadores, los Parámetros del análisis, los
-    /// supuestos (parámetros y fórmulas) y las advertencias del panel. Se guarda en XML en
-    /// DecisionComercial.Constancia (base compartida entre PCs) y se exporta o importa en XML o JSON con la
-    /// fábrica de serializadores existente (Servicios.Serializacion: sin DTD ni entidades externas, versión
-    /// de formato) más un tamaño máximo.
-    ///
-    /// Al abrir un archivo se verifica contra la base: si la decisión existe y tiene constancia, se compara
-    /// campo por campo (los valores normalizados de la entidad, no el texto del archivo) y se informa
-    /// «coincide» o «fue modificado» con los campos que difieren; si no existe, «sin registro».
-    /// Todo con la patente de Gerencia del Centro (mnuSugerenciaPromocion).
-    /// </summary>
     public class ConstanciasDecision
     {
-        /// <summary>Tamaño máximo de un archivo de constancia (una constancia real pesa unos pocos KB).</summary>
         public const long TamanoMaximoArchivo = 1L * 1024 * 1024;
         public const string PrefijoArchivo = "constancia_decision";
 
@@ -37,12 +22,6 @@ namespace BLL.Inteligencia
             this.dal = dal ?? throw new ArgumentNullException(nameof(dal));
         }
 
-        // ── Armado (puro) ─────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Arma la constancia de una decisión ya registrada (con IdDecision). <paramref name="indiceOpcion"/>
-        /// es la opción elegida al aceptar (0 = principal); al descartar o posponer, la principal.
-        /// </summary>
         public static BE.ConstanciaDecision Armar(BE.DecisionComercial decision, BE.Recomendacion rec, int indiceOpcion,
                                                   BE.PanelComercial panel, BE.Usuario usuario)
         {
@@ -95,7 +74,6 @@ namespace BLL.Inteligencia
                 c.Advertencias = (panel.Avisos ?? new List<BE.TextoTraducible>()).Where(a => a != null).Select(a => a.Espanol).ToList();
             }
 
-            // Supuestos: sobre qué base se decidió (fórmulas de las opciones y valores de los parámetros).
             foreach (var o in new[] { c.OpcionElegida }.Concat(c.Alternativas).Where(o => !string.IsNullOrWhiteSpace(o?.Formula)))
                 c.Supuestos.Add($"Fórmula de «{o.Descripcion}»: {o.Formula}");
             foreach (var p in c.ParametrosDelAnalisis)
@@ -118,19 +96,14 @@ namespace BLL.Inteligencia
             return nombre.Length > 0 ? nombre : u.Username;
         }
 
-        // Fechas legibles a mano: sin fracción de segundo ni zona horaria (yyyy-MM-ddTHH:mm:ss).
         private static DateTime Segundos(DateTime f) =>
             new DateTime(f.Year, f.Month, f.Day, f.Hour, f.Minute, f.Second, DateTimeKind.Unspecified);
 
         private static string Numero(decimal v) => v.ToString("0.##########", CultureInfo.InvariantCulture);
 
-        // ── Serialización (fábrica existente) ────────────────────────────────────
-
-        /// <summary>XML de la constancia (lo que se guarda en la base).</summary>
         public static string Serializar(BE.ConstanciaDecision c) =>
             FabricaSerializadores.Crear<BE.ConstanciaDecision>(FabricaSerializadores.ExtensionXml).Serializar(c);
 
-        /// <summary>Lee y valida el XML guardado en la base.</summary>
         public static BE.ConstanciaDecision Deserializar(string xml)
         {
             var c = FabricaSerializadores.Crear<BE.ConstanciaDecision>(FabricaSerializadores.ExtensionXml).Deserializar(xml);
@@ -138,7 +111,6 @@ namespace BLL.Inteligencia
             return c;
         }
 
-        /// <summary>Validación pura: versión de formato, decisión, acción y recomendación presentes.</summary>
         public static void Validar(BE.ConstanciaDecision c)
         {
             if (c == null) throw new BE.AppException("err.serial.vacio", "El archivo está vacío.");
@@ -149,9 +121,6 @@ namespace BLL.Inteligencia
                     "El archivo no es una constancia de decisión válida: le faltan la decisión, la acción o la recomendación.");
         }
 
-        // ── Comparación campo por campo (pura) ───────────────────────────────────
-
-        /// <summary>Campos normalizados de la constancia (ruta → valor invariante), en orden fijo.</summary>
         public static List<KeyValuePair<string, string>> Campos(BE.ConstanciaDecision c)
         {
             var campos = new List<KeyValuePair<string, string>>();
@@ -229,7 +198,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        /// <summary>Campos que difieren entre el archivo y lo registrado: «campo: «archivo» ≠ «registrado»».</summary>
         public static List<string> Diferencias(BE.ConstanciaDecision archivo, BE.ConstanciaDecision registrada)
         {
             var a = Campos(archivo);
@@ -249,9 +217,6 @@ namespace BLL.Inteligencia
 
         private static string Corto(string s) => s == null ? "" : (s.Length <= 80 ? s : s.Substring(0, 79) + "…");
 
-        // ── Base de datos ─────────────────────────────────────────────────────────
-
-        /// <summary>Constancia registrada de la decisión (null si no tiene: decisión anterior a la 1.6.1).</summary>
         public BE.ConstanciaDecision Obtener(int idDecision)
         {
             Exigir();
@@ -259,7 +224,6 @@ namespace BLL.Inteligencia
             return string.IsNullOrWhiteSpace(xml) ? null : Deserializar(xml);
         }
 
-        /// <summary>Guarda la constancia (la llama DecisionesComerciales al registrar la decisión).</summary>
         internal void Guardar(BE.ConstanciaDecision c)
         {
             Validar(c);
@@ -267,7 +231,6 @@ namespace BLL.Inteligencia
                 throw new BE.AppException("err.bll.decision.inexistente", "La decisión ya no existe.");
         }
 
-        /// <summary>Verifica una constancia leída de un archivo contra la registrada en esta base.</summary>
         public BE.ConstanciaVerificada Verificar(BE.ConstanciaDecision archivo)
         {
             Validar(archivo);
@@ -288,19 +251,15 @@ namespace BLL.Inteligencia
             return v;
         }
 
-        // ── Exportar / abrir desde archivo ────────────────────────────────────────
-
-        /// <summary>constancia_decision_{IdDecision}_{yyyyMMdd_HHmmss}.xml (o .json).</summary>
         public static string NombreArchivoSugerido(BE.ConstanciaDecision c, DateTime fecha, string extension = FabricaSerializadores.ExtensionXml) =>
             GestorArchivos.Instancia.NombreArchivoSugerido(PrefijoArchivo, c?.IdDecision.ToString(CultureInfo.InvariantCulture), fecha, extension);
 
-        /// <summary>Exporta la constancia registrada de la decisión a XML o JSON (según la extensión).</summary>
         public BE.ConstanciaDecision Exportar(string modulo, int idDecision, string ruta)
         {
             Exigir();
             if (string.IsNullOrWhiteSpace(ruta))
                 throw new BE.AppException("err.bll.version.xml.sin_ruta", "Indique el archivo de destino.");
-            var serializador = FabricaSerializadores.Crear<BE.ConstanciaDecision>(ruta);   // rechaza otra extensión
+            var serializador = FabricaSerializadores.Crear<BE.ConstanciaDecision>(ruta);
             var c = Obtener(idDecision)
                 ?? throw new BE.AppException("err.bll.constancia.sinconstancia",
                        "La decisión #{0} no tiene constancia: es anterior a la versión 1.6.1.", idDecision);
@@ -314,11 +273,6 @@ namespace BLL.Inteligencia
             return c;
         }
 
-        /// <summary>
-        /// Abre una constancia exportada (XML o JSON): tamaño, formato, versión y contenido validados, y la
-        /// verifica contra la base. Un archivo corrupto, adulterado en su estructura o que no es una
-        /// constancia se rechaza con un mensaje claro; si solo cambió un valor, se informa «fue modificado».
-        /// </summary>
         public BE.ConstanciaVerificada Abrir(string modulo, string ruta)
         {
             Exigir();

@@ -26,7 +26,6 @@ namespace GUI
             this.pnlBarra.SuspendLayout();
             this.SuspendLayout();
 
-            // ── header ─────────────────────────────────────────────────────────
             this.header.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.header.Controls.Add(this.lblTitulo);
             this.header.Controls.Add(this.btnActualizar);
@@ -35,7 +34,6 @@ namespace GUI
             this.header.Name     = "header";
             this.header.TabIndex = 1;
 
-            // ── lblTitulo ──────────────────────────────────────────────────────
             this.lblTitulo.AutoSize  = true;
             this.lblTitulo.Font      = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.White;
@@ -45,7 +43,6 @@ namespace GUI
             this.lblTitulo.Tag       = "frm.alertas";
             this.lblTitulo.Text      = "Centro de Alertas";
 
-            // ── btnActualizar ──────────────────────────────────────────────────
             this.btnActualizar.Anchor = ((System.Windows.Forms.AnchorStyles)(
                 System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right));
             this.btnActualizar.BackColor = System.Drawing.Color.FromArgb(150, 45, 78);
@@ -62,7 +59,6 @@ namespace GUI
             this.btnActualizar.UseVisualStyleBackColor = false;
             this.btnActualizar.Click += new System.EventHandler(this.BtnActualizar_Click);
 
-            // ── pnlBarra: leídas (1.6.1) ─────────────────────────────────────────
             this.pnlBarra.Controls.Add(this.chkMostrarLeidas);
             this.pnlBarra.Controls.Add(this.btnMarcarTodas);
             this.pnlBarra.Dock     = System.Windows.Forms.DockStyle.Top;
@@ -90,7 +86,6 @@ namespace GUI
             this.btnMarcarTodas.UseVisualStyleBackColor = true;
             this.btnMarcarTodas.Click += new System.EventHandler(this.BtnMarcarTodas_Click);
 
-            // ── flow ───────────────────────────────────────────────────────────
             this.flow.AutoScroll    = true;
             this.flow.Dock          = System.Windows.Forms.DockStyle.Fill;
             this.flow.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
@@ -99,7 +94,6 @@ namespace GUI
             this.flow.TabIndex      = 0;
             this.flow.WrapContents  = false;
 
-            // ── AlertasForm ────────────────────────────────────────────────────
             this.BackColor       = System.Drawing.Color.FromArgb(252, 240, 245);
             this.ClientSize      = new System.Drawing.Size(560, 460);
             this.Controls.Add(this.flow);

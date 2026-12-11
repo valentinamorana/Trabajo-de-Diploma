@@ -5,15 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Contratacion (PN02, Comercialización de la suscripción).
-    /// Tablas: Contratacion, ContratacionIntentoPago, MedioPago y DesistimientoContratacion.
-    /// </summary>
     public class Contratacion : BaseDAL, Interfaces.IContratacionDAL
     {
-        // T07: Dígito Verificador (formato 2): la contratación tiene el dinero cobrado, quién
-        // vendió y quién cobró. Una alteración por SQL (por ejemplo del importe o de IdCaja)
-        // queda detectada por la verificación de integridad.
         public const  string   DV_Tabla    = "Contratacion";
         public const  string   DV_Pk       = "IdContratacion";
         public static readonly string[] DV_Columnas =
@@ -24,11 +17,6 @@ namespace DAL
             "IdReferenteAcreditado", "IdPlanCuotas", "RecargoCuotas", "CreditoCambioPlan", "MotivoAnulacion"
         };
 
-        // T07: Cada escritura recalcula el DVH de la fila y el DVV en la MISMA transacción, con el
-        // bloqueo del DV tomado antes de escribir (DigitoVerificador.EscribirConDV). Si el recálculo
-        // falla se revierte también la escritura: antes el DV se recalculaba después del commit y su
-        // error se tragaba, y el arranque marcaba la base como manipulada.
-        // Orden de bloqueos si una transacción toca las dos tablas: primero Cliente, después Contratacion.
         private static T EscribirConDV<T>(Func<SqlConnection, SqlTransaction, T> escritura, Func<T, IEnumerable<int>> filasTocadas)
             => new DigitoVerificador().EscribirConDV(DV_Tabla, DV_Pk, DV_Columnas, escritura, filasTocadas);
 
@@ -140,11 +128,8 @@ namespace DAL
             bool ok = false;
             try
             {
-                // "Claim" atómico: solo una sesión puede pasar de PendientePago (0) a Pagada. En la misma
-                // transacción se liquidan los cargos por daño o pérdida (PN04) que se suman a este cobro.
                 acceso.EjecutarTransaccion((cn, tx) =>
                 {
-                    // T07: bloqueo del DV primero; el DV se recalcula antes del commit (más abajo).
                     DigitoVerificador.Bloquear(cn, tx, DV_Tabla);
                     using (var cmd = new SqlCommand(
                         "UPDATE Contratacion SET Estado = @Estado, IdCaja = @IdCaja, IdMedioPago = @IdMedioPago, " +
@@ -190,10 +175,6 @@ namespace DAL
             catch (Exception ex) { throw new Exception("Error al registrar la vigencia de la contratación.", ex); }
         }
 
-        // Todo en UNA transacción (con el DV): primero la contratación, que tiene que seguir Pagada
-        // (si no, no se toca nada y devuelve false); después los cargos de PN04 liquidados con ese
-        // cobro. Antes eran UPDATE sueltos: una falla a mitad de camino dejaba los cargos Pendientes
-        // con la contratación Pagada, y se volvían a cobrar en el próximo cobro (doble cobro).
         public bool ReabrirPago(int idContratacion, IList<int> idsCargo = null)
         {
             SqlParameter[] p =
@@ -212,9 +193,8 @@ namespace DAL
                         "FechaResolucion = NULL, VigenciaDesde = NULL, VigenciaHasta = NULL, IdReferenteAcreditado = NULL, " +
                         "IdPlanCuotas = NULL, RecargoCuotas = NULL, CreditoCambioPlan = NULL " +
                         "WHERE IdContratacion = @IdContratacion AND Estado = @Pagada", p);
-                    if (filas != 1) return false;   // ya no estaba Pagada: no se reabre nada
+                    if (filas != 1) return false;
 
-                    // Los cargos de PN04 que se habían liquidado con este cobro vuelven a quedar pendientes.
                     if (idsCargo != null)
                         foreach (int idCargo in idsCargo)
                             EscribirEnTx(cn, tx,
@@ -228,8 +208,6 @@ namespace DAL
             catch (Exception ex) { throw new Exception("Error al reabrir la contratación tras un cobro fallido.", ex); }
         }
 
-        // "Anular contratación": Caja la cancela sin cobrarla, con motivo. Claim atómico: solo pasa si
-        // sigue Pendiente de pago (otra sesión pudo cobrarla o cancelarla). Devuelve false si no.
         public bool Anular(int idContratacion, string motivo, int idCaja)
         {
             SqlParameter[] p =
@@ -254,10 +232,8 @@ namespace DAL
         {
             try
             {
-                // T07: si el intento cancela la contratación, su DV se recalcula en esta transacción.
                 return EscribirConDV<BE.ResultadoIntentoPago>((cn, tx) =>
                 {
-                    // Bloquea la fila: dos sesiones de Caja no pueden numerar el mismo intento.
                     object estado;
                     using (var cmd = new SqlCommand(
                         "SELECT Estado FROM Contratacion WITH (UPDLOCK, ROWLOCK) WHERE IdContratacion = @Id", cn, tx))
@@ -266,7 +242,7 @@ namespace DAL
                         estado = cmd.ExecuteScalar();
                     }
                     if (estado == null || Convert.ToInt32(estado) != (int)BE.EstadoContratacion.PendientePago)
-                        return null;   // otra sesión ya la resolvió
+                        return null;
 
                     int nro;
                     using (var cmd = new SqlCommand(
@@ -275,7 +251,7 @@ namespace DAL
                         cmd.Parameters.AddWithValue("@Id", idContratacion);
                         nro = Convert.ToInt32(cmd.ExecuteScalar());
                     }
-                    if (nro > maximo) nro = maximo;   // ya estaba en el tope: se cancela sin agregar intentos
+                    if (nro > maximo) nro = maximo;
                     else
                         using (var cmd = new SqlCommand(
                             "INSERT INTO ContratacionIntentoPago (IdContratacion, NroIntento, Fecha, IdMedioPago, Motivo, IdCaja) " +

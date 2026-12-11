@@ -7,9 +7,6 @@ namespace DAL
 {
     public class MantenimientoPrenda : BaseDAL<BE.MantenimientoPrenda>, Interfaces.IMantenimientoPrendaDAL
     {
-        // Los mantenimientos se abren y se cierran junto con el cambio de estado de la prenda, en la
-        // misma transacción: DAL.Prenda.CambiarEstado (manuales) y DAL.Pedido.RegistrarDevolucion
-        // (los de una devolución, Origen = 1).
         public List<BE.MantenimientoPrenda> ObtenerPorPrenda(int idPrenda)
         {
             var lista = new List<BE.MantenimientoPrenda>();

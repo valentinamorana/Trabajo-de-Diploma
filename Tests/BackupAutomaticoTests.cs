@@ -16,14 +16,14 @@ namespace Tests
             // 11/10/2026 es domingo.
             var domingo = new DateTime(2026, 10, 11, 23, 59, 0);
             string[] esperados =
-                { "auto_domingo.bak", "auto_lunes.bak", "auto_martes.bak", "auto_miercoles.bak",
-                  "auto_jueves.bak", "auto_viernes.bak", "auto_sabado.bak" };
+                { "auto_domingo.wfbak", "auto_lunes.wfbak", "auto_martes.wfbak", "auto_miercoles.wfbak",
+                  "auto_jueves.wfbak", "auto_viernes.wfbak", "auto_sabado.wfbak" };
 
             for (int i = 0; i < 7; i++)
                 Assert.AreEqual(esperados[i], BLL.Backup.NombreArchivoAutomatico(domingo.AddDays(i)));
 
             // Una semana después vuelve al mismo archivo (lo pisa).
-            Assert.AreEqual("auto_domingo.bak", BLL.Backup.NombreArchivoAutomatico(domingo.AddDays(7)));
+            Assert.AreEqual("auto_domingo.wfbak", BLL.Backup.NombreArchivoAutomatico(domingo.AddDays(7)));
         }
 
         [TestMethod]

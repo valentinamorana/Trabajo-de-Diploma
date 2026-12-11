@@ -5,18 +5,8 @@ using System.Xml.Serialization;
 
 namespace Servicios.Serializacion
 {
-    /// <summary>
-    /// A02 Serialización: formato XML (el XmlSerializator de la cátedra), con
-    /// System.Xml.Serialization.XmlSerializer: serializa las propiedades públicas y respeta los
-    /// atributos [XmlRoot], [XmlElement], [XmlAttribute] y [XmlIgnore] de las clases de BE.
-    /// Escribe UTF-8 sin BOM e indentado; al leer no procesa DTD ni entidades externas (XXE), porque
-    /// el archivo puede venir de otra PC. Es el formato del registro interno de errores
-    /// (errores_AAAAMM.xml) y uno de los dos de exportación/importación.
-    /// </summary>
     public sealed class SerializadorXml<T> : SerializadorAbstracto<T> where T : class
     {
-        // XmlSerializer genera su código la primera vez que se usa un tipo; la instancia es
-        // thread-safe para Serialize/Deserialize, así que se reutiliza una por tipo.
         private static readonly XmlSerializer Serializador = new XmlSerializer(typeof(T));
 
         public override string Extension => FabricaSerializadores.ExtensionXml;
@@ -37,7 +27,6 @@ namespace Servicios.Serializacion
         public override T Deserializar(Stream origen)
         {
             if (origen == null) throw new ArgumentNullException(nameof(origen));
-            // Sin DTD ni entidades externas (XXE): el archivo puede venir de otra PC.
             var opciones = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = false };
             try
             {

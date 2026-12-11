@@ -28,7 +28,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgv)).BeginInit();
             this.SuspendLayout();
 
-            // ── lblTitulo ──────────────────────────────────────────────────────
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font     = new Font(this.Font, FontStyle.Bold);
             this.lblTitulo.Location = new Point(15, 12);
@@ -36,7 +35,6 @@ namespace GUI
             this.lblTitulo.Text = "Reporte";
             this.lblTitulo.TabIndex = 0;
 
-            // ── btnGenerar ─────────────────────────────────────────────────────
             this.btnGenerar.Height   = 28;
             this.btnGenerar.Location = new Point(15, 76);
             this.btnGenerar.Name     = "btnGenerar";
@@ -46,21 +44,18 @@ namespace GUI
             this.btnGenerar.UseVisualStyleBackColor = true;
             this.btnGenerar.Click += new System.EventHandler(this.BtnGenerar_Click);
 
-            // ── pnlFiltros: filtros propios del reporte (criterio, umbral, cliente); vacío si no tiene ──
             this.pnlFiltros.Anchor   = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.pnlFiltros.Location = new Point(15, 40);
             this.pnlFiltros.Name     = "pnlFiltros";
             this.pnlFiltros.Size     = new Size(840, 30);
             this.pnlFiltros.TabIndex = 1;
 
-            // ── lblResultado ───────────────────────────────────────────────────
             this.lblResultado.AutoSize  = true;
             this.lblResultado.ForeColor = Color.DimGray;
             this.lblResultado.Location  = new Point(135, 82);
             this.lblResultado.Name      = "lblResultado";
             this.lblResultado.TabIndex  = 5;
 
-            // ── dgv ────────────────────────────────────────────────────────────
             this.dgv.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
             this.dgv.AllowUserToAddRows    = false;
             this.dgv.AllowUserToDeleteRows = false;
@@ -72,7 +67,6 @@ namespace GUI
             this.dgv.Size       = new Size(840, 373);
             this.dgv.TabIndex   = 6;
 
-            // ── btnExportarPdf / btnExportarCsv ───────────────────────────────
             this.btnExportarPdf.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             this.btnExportarPdf.Height   = 30;
             this.btnExportarPdf.Location = new Point(15, 495);
@@ -93,7 +87,6 @@ namespace GUI
             this.btnExportarCsv.UseVisualStyleBackColor = true;
             this.btnExportarCsv.Click += new System.EventHandler(this.BtnExportarCsv_Click);
 
-            // ── ReporteNegocioForm ─────────────────────────────────────────────
             this.ClientSize = new Size(880, 560);
             this.MinimumSize = new Size(660, 400);
             this.Controls.Add(this.lblTitulo);

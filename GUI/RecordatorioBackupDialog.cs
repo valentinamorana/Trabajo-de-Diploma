@@ -3,10 +3,6 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// Panel de Control: cada cuántos días se recuerda hacer un backup (BLL.Configuracion).
-    /// Hecho con el Diseñador; los textos los traduce <see cref="DashboardForm"/> antes de mostrarlo.
-    /// </summary>
     public partial class RecordatorioBackupDialog : Form
     {
         public RecordatorioBackupDialog()
@@ -14,7 +10,6 @@ namespace GUI
             InitializeComponent();
         }
 
-        /// <summary>Días elegidos (entre 1 y 365).</summary>
         public int Dias
         {
             get => (int)numDias.Value;

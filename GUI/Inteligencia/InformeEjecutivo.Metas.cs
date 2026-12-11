@@ -7,17 +7,11 @@ using static GUI.Inteligencia.TextosMetas;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Sección "Metas del mes" del Informe ejecutivo: cada meta con su objetivo, el valor real, el avance, la
-    /// proyección al cierre y el semáforo, más la explicación, y justo después el gráfico real contra
-    /// objetivo. Pura presentación de lo que calculó la BLL (MetasComerciales).
-    /// </summary>
     internal static partial class InformeEjecutivo
     {
         public sealed partial class Datos
         {
             public List<BE.SeguimientoMeta> Metas = new List<BE.SeguimientoMeta>();
-            /// <summary>Imagen del gráfico "Metas: real contra objetivo"; va a continuación de la tabla de metas.</summary>
             public byte[] GraficoMetas;
         }
 

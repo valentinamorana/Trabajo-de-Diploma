@@ -24,18 +24,12 @@ namespace GUI
             this.btnEnviar = new System.Windows.Forms.Button();
             this.btnCerrar = new System.Windows.Forms.Button();
             this.SuspendLayout();
-            // 
-            // lblAccent
-            // 
             this.lblAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.lblAccent.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblAccent.Location = new System.Drawing.Point(0, 0);
             this.lblAccent.Name = "lblAccent";
             this.lblAccent.Size = new System.Drawing.Size(380, 4);
             this.lblAccent.TabIndex = 0;
-            // 
-            // lblTitulo
-            // 
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(60)))));
             this.lblTitulo.Location = new System.Drawing.Point(24, 22);
@@ -44,9 +38,6 @@ namespace GUI
             this.lblTitulo.TabIndex = 1;
             this.lblTitulo.Tag = "lbl.recup.titulo";
             this.lblTitulo.Text = "Recuperar Contraseña";
-            // 
-            // lblDesc
-            // 
             this.lblDesc.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblDesc.ForeColor = System.Drawing.Color.DimGray;
             this.lblDesc.Location = new System.Drawing.Point(24, 58);
@@ -56,9 +47,6 @@ namespace GUI
             this.lblDesc.Tag = "lbl.recup.desc";
             this.lblDesc.Text = "Ingrese su nombre de usuario. Un administrador\npodrá resetear su contraseña desde" +
     " el sistema.";
-            // 
-            // lblUser
-            // 
             this.lblUser.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblUser.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
             this.lblUser.Location = new System.Drawing.Point(24, 108);
@@ -67,9 +55,6 @@ namespace GUI
             this.lblUser.TabIndex = 3;
             this.lblUser.Tag = "lbl.recup.usuario";
             this.lblUser.Text = "Nombre de usuario:";
-            // 
-            // txtUsername
-            // 
             this.txtUsername.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(248)))));
             this.txtUsername.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtUsername.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -78,18 +63,12 @@ namespace GUI
             this.txtUsername.MaxLength = 50;
             this.txtUsername.Size = new System.Drawing.Size(332, 25);
             this.txtUsername.TabIndex = 4;
-            // 
-            // lblMensaje
-            // 
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.ForeColor = System.Drawing.Color.DarkGreen;
             this.lblMensaje.Location = new System.Drawing.Point(24, 164);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(332, 52);
             this.lblMensaje.TabIndex = 5;
-            // 
-            // btnEnviar
-            // 
             this.btnEnviar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnEnviar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnEnviar.FlatAppearance.BorderSize = 0;
@@ -104,9 +83,6 @@ namespace GUI
             this.btnEnviar.Text = "Enviar solicitud";
             this.btnEnviar.UseVisualStyleBackColor = false;
             this.btnEnviar.Click += new System.EventHandler(this.BtnEnviar_Click);
-            // 
-            // btnCerrar
-            // 
             this.btnCerrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.btnCerrar.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnCerrar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -122,9 +98,6 @@ namespace GUI
             this.btnCerrar.Text = "Cerrar";
             this.btnCerrar.UseVisualStyleBackColor = false;
             this.btnCerrar.Click += new System.EventHandler(this.BtnCerrar_Click);
-            // 
-            // OlvideContrasenaForm
-            // 
             this.AcceptButton = this.btnEnviar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -148,7 +121,6 @@ namespace GUI
             this.Text = "Recuperar Contraseña";
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
 
         #endregion

@@ -1,9 +1,3 @@
-/*
- * SCRIPT SQL: ver BD/00_Instalacion_Completa.sql (tabla HistorialUsuario). Columnas:
- *   IdVersion, IdUsuario, Fecha, Actor, Detalle,
- *   UsernameSnap, NombreSnap, ApellidoSnap, FechaNacSnap, EmailSnap   (datos administrativos)
- *   ClaveSnap, EstadoSnap, IntentosSnap                               (trazabilidad interna)
- */
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -13,8 +7,6 @@ namespace DAL
 {
     public class VersionUsuario : BaseDAL<BE.VersionUsuario>
     {
-        // Columnas de HistorialUsuario (el script de instalación las crea todas; no hay variante
-        // "sin migrar").
         private const string Cols =
             "IdVersion, IdUsuario, Fecha, Actor, Detalle, UsernameSnap, " +
             "NombreSnap, ApellidoSnap, FechaNacSnap, EmailSnap, ClaveSnap, EstadoSnap, IntentosSnap";

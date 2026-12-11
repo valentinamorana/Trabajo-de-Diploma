@@ -5,18 +5,8 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Números escritos por el usuario (importes, umbrales, metas, simulador): los lee
-    /// <see cref="LectorNumeros"/> (coma decimal; punto solo para miles en grupos de tres) y, si el
-    /// texto es ambiguo, el mensaje traducido que explica cómo escribirlo. Nunca se lee "21600.50"
-    /// como 2.160.050 ni "2.5" como 25.
-    /// </summary>
     public static class EntradaNumerica
     {
-        /// <summary>
-        /// Lee el texto. Si no es un número sin ambigüedad, devuelve false y en <paramref name="mensaje"/>
-        /// el motivo traducido (vacío o mal escrito: <paramref name="mensajeVacio"/>, el mensaje propio de la pantalla).
-        /// </summary>
         public static bool TryLeer(string texto, string mensajeVacio, out decimal valor, out string mensaje)
         {
             if (LectorNumeros.TryLeer(texto, out valor, out var error)) { mensaje = null; return true; }
@@ -24,7 +14,6 @@ namespace GUI
             return false;
         }
 
-        /// <summary>Mensaje traducido de un error de lectura.</summary>
         public static string Mensaje(ErrorNumero error, string mensajeVacio = null)
         {
             switch (error)
@@ -42,15 +31,8 @@ namespace GUI
             Traductor.Resolver(clave, fallback, null, GestorIdioma.IdiomaActual);
     }
 
-    /// <summary>
-    /// NumericUpDown que lee lo escrito con <see cref="LectorNumeros"/> en vez de decimal.Parse con la
-    /// cultura del hilo (que en es-AR toma "2.5" como 25). Un texto ambiguo NO se convierte: el control
-    /// vuelve al valor anterior y avisa con <see cref="EntradaInvalida"/> (el mensaje ya traducido), para
-    /// que la pantalla lo muestre en su barra de mensajes.
-    /// </summary>
     public class NumericUpDownLocal : NumericUpDown
     {
-        /// <summary>Lo escrito no es un número sin ambigüedad: el argumento es el mensaje traducido.</summary>
         public event EventHandler<string> EntradaInvalida;
 
         protected override void ValidateEditText()
@@ -61,7 +43,6 @@ namespace GUI
                 base.ValidateEditText();
                 return;
             }
-            // UserEdit en false ANTES de tocar Value: si no, un ValueChanged que lea Value volvería a entrar acá.
             UserEdit = false;
             if (LectorNumeros.TryLeer(texto, out var valor, out var error))
             {
@@ -70,7 +51,7 @@ namespace GUI
                 UpdateEditText();
                 return;
             }
-            UpdateEditText();                                   // vuelve a mostrar el valor anterior
+            UpdateEditText();
             EntradaInvalida?.Invoke(this, EntradaNumerica.Mensaje(error));
         }
     }

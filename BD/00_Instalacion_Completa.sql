@@ -338,7 +338,7 @@ BEGIN
         Nombre           NVARCHAR(100) NOT NULL,
         Apellido         NVARCHAR(100) NOT NULL,
         DNI              NVARCHAR(200) NOT NULL,  -- en texto plano: se busca por DNI exacto (PN01)
-        Email            NVARCHAR(200) NULL,
+        Email            NVARCHAR(400) NULL,      -- T03: cifrado (ENC1: + Base64(IV + AES-256 + HMAC))
         -- El medio de pago preferido (IdMedioPagoPreferido, FK a MedioPago) lo agrega la sección
         -- 20c5: el catálogo MedioPago se crea recién en la 20c.
         IdPlan           INT           NULL REFERENCES PlanSuscripcion(IdPlan),
@@ -351,6 +351,18 @@ BEGIN
 END
 ELSE
     PRINT 'Tabla Cliente ya existe: sin cambios.';
+GO
+
+-- 1.6.2 (T03): Cliente.Email se guarda cifrado por la aplicación ("ENC1:" + Base64 de IV, texto cifrado
+-- con AES-256-CBC y HMAC-SHA256), que ocupa más que el email en claro. Los emails que este script carga
+-- en claro (datos de demo) los cifra la aplicación al arrancar, y recalcula los dígitos verificadores.
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.Cliente') AND name = 'Email' AND max_length < 800)
+BEGIN
+    ALTER TABLE Cliente ALTER COLUMN Email NVARCHAR(400) NULL;
+    PRINT 'Columna Cliente.Email ampliada a NVARCHAR(400) (email cifrado).';
+END
+ELSE
+    PRINT 'Columna Cliente.Email ya es NVARCHAR(400): sin cambios.';
 GO
 
 -- Prenda (refs Cliente: FK nullable: prenda disponible no tiene cliente)
@@ -529,12 +541,22 @@ BEGIN
         FilasCorruptas    INT          NOT NULL DEFAULT 0,
         FechaVerificacion DATETIME     NOT NULL DEFAULT GETDATE(),
         DisparadoPor      VARCHAR(50)  NOT NULL
-            CONSTRAINT CHK_HistInteg_Origen CHECK (DisparadoPor IN ('Arranque', 'Timer', 'Manual'))
+            CONSTRAINT CHK_HistInteg_Origen CHECK (DisparadoPor IN ('Arranque', 'Timer', 'Manual', 'Operacion', 'Inicializacion'))
     );
     PRINT 'Tabla HistorialIntegridad creada.';
 END
 ELSE
     PRINT 'Tabla HistorialIntegridad ya existe: sin cambios.';
+GO
+
+-- 1.6.2: la verificación previa a una operación sobre usuarios ('Operacion') y la inicialización de
+-- los dígitos ('Inicializacion') también se registran (antes el CHECK las rechazaba y la aplicación
+-- las perdía sin aviso).
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CHK_HistInteg_Origen' AND definition NOT LIKE '%Operacion%')
+    ALTER TABLE HistorialIntegridad DROP CONSTRAINT CHK_HistInteg_Origen;
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CHK_HistInteg_Origen')
+    ALTER TABLE HistorialIntegridad ADD CONSTRAINT CHK_HistInteg_Origen
+        CHECK (DisparadoPor IN ('Arranque', 'Timer', 'Manual', 'Operacion', 'Inicializacion'));
 GO
 
 -- ClaveRecuperacion (claves de emergencia de 1 solo uso para desbloquear un Administrador)
@@ -4350,6 +4372,100 @@ END
 GO
 
 -- ============================================================
+-- WardrobeFlow: 21z3a. CONTROL DE CAMBIOS DE PRENDAS (Prenda_C + TR_Prenda_C) — 1.6.2, T06.2 / CU20-SIS
+-- ------------------------------------------------------------
+-- Cada alta o modificación de una prenda deja una versión en Prenda_C, escrita por el trigger
+-- TR_Prenda_C (AFTER INSERT, UPDATE): la versión nueva queda Activa y las anteriores de esa prenda
+-- pasan a Activo = 0, así hay siempre una sola versión activa por prenda.
+--   • IdUsuario: lo deja la aplicación en CONTEXT_INFO (bytes 1 a 4, el Id del usuario en sesión)
+--     antes de cada escritura (DAL.Acceso). No se usa SESSION_CONTEXT: el sistema soporta SQL Server 2012.
+--   • Operacion: 'I' alta, 'U' modificación, 'R' reactivación de una versión anterior. La reactivación
+--     la marca la aplicación con un quinto byte en CONTEXT_INFO (0x52 = 'R') solo durante ese UPDATE.
+--   • Un UPDATE que no cambia ningún dato versionado (por ejemplo, solo el cliente que tiene la prenda)
+--     no crea una versión repetida; una reactivación siempre la crea.
+-- Las prendas que ya existían al crear la tabla reciben su versión inicial ('I', activa).
+-- 45 tablas desde la 1.6.2.
+-- ============================================================
+IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'Prenda_C')
+BEGIN
+    CREATE TABLE Prenda_C (
+        IdPrendaC        INT            IDENTITY(1,1) PRIMARY KEY,
+        IdPrenda         INT            NOT NULL CONSTRAINT FK_PrendaC_Prenda REFERENCES Prenda(IdPrenda),
+        Nombre           NVARCHAR(100)  NOT NULL,
+        Descripcion      NVARCHAR(500)  NULL,
+        Talle            NVARCHAR(20)   NULL,
+        Color            NVARCHAR(50)   NULL,
+        Categoria        NVARCHAR(100)  NULL,
+        PrecioReposicion DECIMAL(10,2)  NULL,
+        Estado           INT            NOT NULL,
+        FechaCambio      DATETIME       NOT NULL CONSTRAINT DF_PrendaC_FechaCambio DEFAULT GETDATE(),
+        IdUsuario        INT            NULL,
+        Operacion        CHAR(1)        NOT NULL CONSTRAINT CHK_PrendaC_Operacion CHECK (Operacion IN ('I', 'U', 'R')),
+        Activo           BIT            NOT NULL
+    );
+    CREATE NONCLUSTERED INDEX IX_PrendaC_IdPrenda_Fecha ON Prenda_C (IdPrenda, FechaCambio);
+    PRINT 'Tabla Prenda_C creada.';
+END
+ELSE
+    PRINT 'Tabla Prenda_C ya existe: sin cambios.';
+GO
+
+IF OBJECT_ID('dbo.TR_Prenda_C', 'TR') IS NOT NULL
+    DROP TRIGGER dbo.TR_Prenda_C;
+GO
+CREATE TRIGGER dbo.TR_Prenda_C ON dbo.Prenda
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
+
+    DECLARE @ctx VARBINARY(128) = CONTEXT_INFO();
+    DECLARE @IdUsuario INT = CASE WHEN DATALENGTH(@ctx) >= 4 THEN CAST(SUBSTRING(@ctx, 1, 4) AS INT) END;
+    IF @IdUsuario = 0 SET @IdUsuario = NULL;
+    DECLARE @EsReactivacion BIT = CASE WHEN DATALENGTH(@ctx) >= 5 AND SUBSTRING(@ctx, 5, 1) = 0x52 THEN 1 ELSE 0 END;
+    DECLARE @Operacion CHAR(1) = CASE WHEN NOT EXISTS (SELECT 1 FROM deleted) THEN 'I'
+                                      WHEN @EsReactivacion = 1 THEN 'R'
+                                      ELSE 'U' END;
+
+    -- Filas a versionar: las altas, las reactivaciones y las modificaciones que cambiaron algún dato.
+    DECLARE @Cambiadas TABLE (IdPrenda INT PRIMARY KEY);
+    INSERT INTO @Cambiadas (IdPrenda)
+    SELECT i.IdPrenda
+    FROM inserted i
+    LEFT JOIN deleted d ON d.IdPrenda = i.IdPrenda
+    WHERE d.IdPrenda IS NULL
+       OR @Operacion = 'R'
+       OR EXISTS (SELECT i.Nombre, i.Descripcion, i.Talle, i.Color, i.Categoria, i.PrecioReposicion, i.Estado
+                  EXCEPT
+                  SELECT d.Nombre, d.Descripcion, d.Talle, d.Color, d.Categoria, d.PrecioReposicion, d.Estado);
+    IF NOT EXISTS (SELECT 1 FROM @Cambiadas) RETURN;
+
+    UPDATE pc SET Activo = 0
+    FROM Prenda_C pc
+    JOIN @Cambiadas c ON c.IdPrenda = pc.IdPrenda
+    WHERE pc.Activo = 1;
+
+    INSERT INTO Prenda_C (IdPrenda, Nombre, Descripcion, Talle, Color, Categoria, PrecioReposicion, Estado,
+                          FechaCambio, IdUsuario, Operacion, Activo)
+    SELECT i.IdPrenda, i.Nombre, i.Descripcion, i.Talle, i.Color, i.Categoria, i.PrecioReposicion, i.Estado,
+           GETDATE(), @IdUsuario, @Operacion, 1
+    FROM inserted i
+    JOIN @Cambiadas c ON c.IdPrenda = i.IdPrenda;
+END
+GO
+
+-- Versión inicial de las prendas que ya existían (idempotente: solo las que no tienen ninguna).
+INSERT INTO Prenda_C (IdPrenda, Nombre, Descripcion, Talle, Color, Categoria, PrecioReposicion, Estado,
+                      FechaCambio, IdUsuario, Operacion, Activo)
+SELECT p.IdPrenda, p.Nombre, p.Descripcion, p.Talle, p.Color, p.Categoria, p.PrecioReposicion, p.Estado,
+       p.FechaAlta, NULL, 'I', 1
+FROM Prenda p
+WHERE NOT EXISTS (SELECT 1 FROM Prenda_C pc WHERE pc.IdPrenda = p.IdPrenda);
+IF @@ROWCOUNT > 0 PRINT 'Prenda_C: versión inicial de las prendas existentes.';
+GO
+
+-- ============================================================
 -- WardrobeFlow: 21z3b. DATOS DE DEMO: PROCEDIMIENTO dbo.RestablecerDatosDemo
 -- ------------------------------------------------------------
 -- Un solo código para cargar la demo: lo usa la instalación nueva (marca 'DemoCargaPendiente' de la
@@ -4472,6 +4588,10 @@ BEGIN
     DELETE FROM Promocion;
     DELETE FROM SugerenciaPromocion;
     DELETE FROM Pedido;
+    -- 1.6.2: el control de cambios de prendas (Prenda_C) se va con las prendas; las de la demo
+    -- vuelven a tener su versión inicial por el trigger TR_Prenda_C al cargarlas.
+    IF OBJECT_ID('Prenda_C', 'U') IS NOT NULL
+        DELETE FROM Prenda_C;
     DELETE FROM Prenda;
     UPDATE Cliente SET IdClienteReferente = NULL;
     DELETE FROM Cliente;

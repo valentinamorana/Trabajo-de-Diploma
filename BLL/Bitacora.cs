@@ -3,30 +3,15 @@ using System.Data;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio para consultas de auditoría (Bitácora del sistema y de negocio).
-    /// La GUI no accede directamente a Servicios.Bitacora ni a Servicios.BitacoraNegocio.
-    /// </summary>
     public class Bitacora : Interfaces.IBitacoraService
     {
         private readonly Servicios.Bitacora        srvSistema = new Servicios.Bitacora();
         private readonly Servicios.BitacoraNegocio srvNegocio = new Servicios.BitacoraNegocio();
 
-        // ── Registro ──────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Registra un evento del sistema sin requerir sesión activa (arranque, login fallido,
-        /// excepciones no controladas). Único punto de escritura que la GUI debería usar.
-        /// </summary>
         public void RegistrarSinSesion(string modulo, string actividad, BE.Criticidad criticidad,
                                         int? idUsuario = null, string detalle = null)
             => Servicios.FabricaBitacora.CrearSistema().RegistrarSinSesion(modulo, actividad, criticidad, idUsuario, detalle);
 
-        // ── Sistema ───────────────────────────────────────────────────────────
-
-        // Lectura de la bitácora del SISTEMA: exige permiso en la BLL (no alcanza con que la GUI
-        // oculte la pestaña o el widget). Ver ExigirVerSistema. La de NEGOCIO no lleva este guard:
-        // la consumen ReporteJornada y los indicadores del panel de roles operativos.
         public DataTable ObtenerTodosSistema()
         {
             ExigirVerSistema();
@@ -47,8 +32,6 @@ namespace BLL
             return srvSistema.BuscarPorFiltros(desde, hasta, idUsuario, actividad, criticidad);
         }
 
-        // ── Negocio ───────────────────────────────────────────────────────────
-
         public DataTable ObtenerTodosNegocio()
             => srvNegocio.ObtenerTodos();
 
@@ -57,14 +40,6 @@ namespace BLL
             string tipo, int? idCliente, int? idPedido)
             => srvNegocio.BuscarPorFiltros(desde, hasta, tipo, idCliente, idPedido);
 
-        // ── Acceso por rol ────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Determina si el usuario activo puede ver la Bitácora del Sistema. LISTA BLANCA: solo el
-        /// Administrador (bypass por rol) o quien tenga la patente de Auditoría (mnuAuditoria, p.
-        /// ej. el rol Auditor). Antes era una lista negra que solo excluía al Gerente Comercial,
-        /// así que cualquier otro rol (o uno nuevo) quedaba habilitado por omisión.
-        /// </summary>
         public bool UsuarioPuedeVerSistema()
         {
             if (!Seguridad.SessionManager.IsLoggedIn) return false;
@@ -73,8 +48,6 @@ namespace BLL
             return sm.Usuario.EsAdministrador || sm.TienePermiso(BE.Patentes.Auditoria);
         }
 
-        // Guard fail-closed de la lectura de la bitácora del sistema: sesión activa, permiso
-        // (lista blanca de UsuarioPuedeVerSistema) y usuario todavía vigente en la base.
         private void ExigirVerSistema()
         {
             if (!Seguridad.SessionManager.IsLoggedIn)

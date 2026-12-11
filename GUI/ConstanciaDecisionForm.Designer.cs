@@ -30,7 +30,6 @@ namespace GUI
             this.pnlBotones.SuspendLayout();
             this.SuspendLayout();
 
-            // ── Encabezado: «ACEPTADA · Decisión #12 · Decidió … el … a las …» ─────────
             this.lblEncabezado.Dock = DockStyle.Top;
             this.lblEncabezado.Font = Tema.FuenteSubtitulo;
             this.lblEncabezado.ForeColor = Tema.RosaOscuro;
@@ -39,14 +38,12 @@ namespace GUI
             this.lblEncabezado.Padding = new Padding(8, 8, 8, 0);
             this.lblEncabezado.AutoEllipsis = true;
 
-            // ── Verificación contra la base (solo al abrir un archivo) ───────────────────
             this.lblVerificacion.Dock = DockStyle.Top;
             this.lblVerificacion.Height = 30;
             this.lblVerificacion.Name = "lblVerificacion";
             this.lblVerificacion.Padding = new Padding(8, 6, 8, 0);
             this.lblVerificacion.Visible = false;
 
-            // ── Secciones legibles (solo lectura) ────────────────────────────────────────
             this.txtContenido.BackColor = Color.White;
             this.txtContenido.BorderStyle = BorderStyle.None;
             this.txtContenido.Dock = DockStyle.Fill;
@@ -54,7 +51,6 @@ namespace GUI
             this.txtContenido.ReadOnly = true;
             this.txtContenido.TabIndex = 0;
 
-            // ── Botones ──────────────────────────────────────────────────────────────────
             this.pnlBotones.Dock = DockStyle.Bottom;
             this.pnlBotones.Height = 44;
             this.pnlBotones.Name = "pnlBotones";
@@ -83,7 +79,6 @@ namespace GUI
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Padding = new Padding(8, 3, 8, 0);
 
-            // ── ConstanciaDecisionForm ───────────────────────────────────────────────────
             this.BackColor = Tema.Papel;
             this.CancelButton = this.btnCerrar;
             this.ClientSize = new Size(880, 620);

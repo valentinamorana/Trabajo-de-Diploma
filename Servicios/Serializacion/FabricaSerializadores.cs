@@ -3,11 +3,6 @@ using System.IO;
 
 namespace Servicios.Serializacion
 {
-    /// <summary>
-    /// A02 Serialización: elige el serializador según la extensión del archivo (.xml o .json), así
-    /// la BLL y la GUI no deciden el formato con un if por cada caso. Cualquier otra extensión se
-    /// rechaza con un mensaje claro en vez de intentar leer el archivo.
-    /// </summary>
     public static class FabricaSerializadores
     {
         public const string ExtensionXml  = ".xml";
@@ -15,7 +10,6 @@ namespace Servicios.Serializacion
         public const string FormatoXml    = "XML";
         public const string FormatoJson   = "JSON";
 
-        /// <summary>Serializador para la ruta (o la extensión, con el punto) indicada.</summary>
         public static SerializadorAbstracto<T> Crear<T>(string rutaOExtension) where T : class
         {
             if (EsXml(rutaOExtension))  return new SerializadorXml<T>();
@@ -23,7 +17,6 @@ namespace Servicios.Serializacion
             throw ExtensionNoAdmitida(rutaOExtension);
         }
 
-        /// <summary>Nombre del formato ("XML" o "JSON") de la ruta indicada, para mensajes y bitácora.</summary>
         public static string Formato(string ruta)
         {
             if (EsXml(ruta))  return FormatoXml;
@@ -42,7 +35,7 @@ namespace Servicios.Serializacion
         private static string Extension(string ruta)
         {
             try { return Path.GetExtension(ruta ?? "") ?? ""; }
-            catch (ArgumentException) { return ""; }   // ruta con caracteres inválidos
+            catch (ArgumentException) { return ""; }
         }
 
         private static string NombreArchivo(string ruta)

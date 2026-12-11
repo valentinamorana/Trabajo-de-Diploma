@@ -31,9 +31,6 @@ namespace GUI
             this.panelStatus.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPromociones)).BeginInit();
             this.SuspendLayout();
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelTop.Controls.Add(this.btnSugerirBaja);
             this.panelTop.Controls.Add(this.btnRefrescar);
@@ -45,9 +42,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 6, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(900, 50);
             this.panelTop.TabIndex = 0;
-            //
-            // btnSugerirBaja
-            //
             this.btnSugerirBaja.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnSugerirBaja.Enabled = false;
             this.btnSugerirBaja.FlatAppearance.BorderSize = 0;
@@ -61,9 +55,6 @@ namespace GUI
             this.btnSugerirBaja.Text = "Solicitar baja";
             this.btnSugerirBaja.UseVisualStyleBackColor = false;
             this.btnSugerirBaja.Click += new System.EventHandler(this.BtnSugerirBaja_Click);
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(168, 10);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -72,9 +63,6 @@ namespace GUI
             this.btnRefrescar.Text = "Actualizar";
             this.tip.SetToolTip(this.btnRefrescar, "Actualizar");
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // btnImprimir
-            //
             this.btnImprimir.Enabled = false;
             this.btnImprimir.FlatAppearance.BorderSize = 0;
             this.btnImprimir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -87,9 +75,6 @@ namespace GUI
             this.btnImprimir.Text = "Imprimir ▾";
             this.btnImprimir.UseVisualStyleBackColor = false;
             this.btnImprimir.Click += new System.EventHandler(this.BtnImprimir_Click);
-            //
-            // lblConteo
-            //
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Location = new System.Drawing.Point(384, 14);
@@ -97,9 +82,6 @@ namespace GUI
             this.lblConteo.Size = new System.Drawing.Size(300, 23);
             this.lblConteo.TabIndex = 2;
             this.lblConteo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -108,18 +90,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(900, 26);
             this.panelStatus.TabIndex = 2;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(884, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // dgvPromociones
-            //
             this.dgvPromociones.AllowUserToAddRows = false;
             this.dgvPromociones.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -144,9 +120,6 @@ namespace GUI
             this.dgvPromociones.Size = new System.Drawing.Size(900, 424);
             this.dgvPromociones.TabIndex = 1;
             this.dgvPromociones.SelectionChanged += new System.EventHandler(this.DgvPromociones_SelectionChanged);
-            //
-            // PromocionesVigentesForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(900, 500);
@@ -162,7 +135,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvPromociones)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

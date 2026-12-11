@@ -3,7 +3,6 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>Etiquetas y colores de las metas comerciales (semáforo, valores con su unidad). Solo presentación.</summary>
     internal static class TextosMetas
     {
         public static string ValorMeta(BE.UnidadKpi unidad, decimal? valor) =>
@@ -22,7 +21,6 @@ namespace GUI.Inteligencia
             }
         }
 
-        /// <summary>Colores del semáforo (fondo, texto): verde, azul, ámbar o rojo.</summary>
         public static (Color Fondo, Color Texto) ColorEstado(BE.EstadoMeta e)
         {
             switch (e)

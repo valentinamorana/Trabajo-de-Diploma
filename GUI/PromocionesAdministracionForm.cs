@@ -7,17 +7,6 @@ using Docs = GUI.Exportacion.DocumentosPromocion;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN03, carril Administración del diagrama de actividad (rol
-    /// AdministracionComercial):
-    ///   ¿Acepta la sugerencia? Sí: Crear promoción desde la sugerencia; No: Descartar sugerencia.
-    ///   Crear promoción manual. ¿Reformular? Sí: Reformular; No: Dar de baja.
-    ///   Solicitudes de baja pendientes (Ventas): Atender («Respuesta a la solicitud»); si
-    ///   Administración está de acuerdo, la promoción se da de baja. Dar de baja directamente.
-    /// Imprime la sugerencia, la ficha, el dictamen, la solicitud, la respuesta y la constancia de
-    /// baja. Solo muestra datos y llama a la BLL: las guardas viven en BLL.Promocion /
-    /// BLL.SugerenciaPromocion y los predicados en BE.
-    /// </summary>
     public partial class PromocionesAdministracionForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -35,11 +24,9 @@ namespace GUI
         public PromocionesAdministracionForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(dgvSugerencias);
             GUI.Estilos.EstiloFormulario.Grilla(dgvSolicitudes);
             GUI.Estilos.EstiloFormulario.Grilla(dgvPromociones);
-            // Paleta centralizada (GUI/Tema.cs).
             btnUsarSugerencia.BackColor = btnNuevaManual.BackColor = btnReformular.BackColor = Tema.RosaPrimario;
             btnAtenderSolicitud.BackColor = Tema.Alerta;
             btnDescartarSugerencia.BackColor = btnDarDeBaja.BackColor = Tema.Error;
@@ -48,8 +35,6 @@ namespace GUI
             menuDocumentos = new MenuDocumentosPromocion(promocionBLL, ObtenerPromocionSeleccionada, this,
                 ex => MostrarError(ex), (k, f) => Tr(k, f));
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -142,8 +127,6 @@ namespace GUI
             CargarPromociones();
         }
 
-        // ── Sugerencias de Gerencia: ¿Acepta la sugerencia? ──────────────────
-
         private void CargarSugerencias()
         {
             try
@@ -188,14 +171,12 @@ namespace GUI
             btnImprimirSugerencia.Enabled = s != null;
         }
 
-        // ¿Acepta la sugerencia? Sí → Crear promoción desde la sugerencia.
         private void BtnUsarSugerencia_Click(object sender, EventArgs e)
         {
             var sugerencia = ObtenerSugerenciaSeleccionada();
             if (sugerencia != null) AbrirAltaPromocion(sugerencia, null);
         }
 
-        // ¿Acepta la sugerencia? No → Descartar sugerencia (motivo obligatorio) → «Constancia de descarte».
         private void BtnDescartarSugerencia_Click(object sender, EventArgs e)
         {
             var sugerencia = ObtenerSugerenciaSeleccionada();
@@ -211,22 +192,18 @@ namespace GUI
                 CargarSugerencias();
             }
             catch (Exception ex) { MostrarError(ex); }
-            // La constancia de descarte se imprime con "Imprimir sugerencia" (sale la de descarte).
         }
 
         private void BtnImprimirSugerencia_Click(object sender, EventArgs e)
         {
             var sugerencia = ObtenerSugerenciaSeleccionada();
             if (sugerencia == null) return;
-            // Descartada: sale la «Constancia de descarte» (ya no se pregunta al descartar).
             Imprimir(() =>
             {
                 var s = sugerenciaBLL.ObtenerPorId(sugerencia.IdSugerencia) ?? sugerencia;
                 return s.EstaDescartada() ? Docs.ConstanciaDescarteSugerencia(s) : Docs.Sugerencia(s);
             });
         }
-
-        // ── Solicitudes de baja pendientes (Ventas): Atender ─────────────────
 
         private void CargarSolicitudes()
         {
@@ -267,7 +244,6 @@ namespace GUI
             btnAtenderSolicitud.Enabled = s != null && s.EstaPendiente();
         }
 
-        // Atender la solicitud: ¿de acuerdo con dar de baja? → respuesta obligatoria («Respuesta a la solicitud»).
         private void BtnAtenderSolicitud_Click(object sender, EventArgs e)
         {
             var solicitud = ObtenerSolicitudSeleccionada();
@@ -298,10 +274,7 @@ namespace GUI
                 CargarPromociones();
             }
             catch (Exception ex) { MostrarError(ex); }
-            // La respuesta a la solicitud está en el menú "Imprimir" de la promoción.
         }
-
-        // ── Promociones ──────────────────────────────────────────────────────
 
         private void CargarPromociones()
         {
@@ -343,7 +316,6 @@ namespace GUI
 
         private void DgvPromociones_SelectionChanged(object sender, EventArgs e) => HabilitarPromocion(ObtenerPromocionSeleccionada());
 
-        // Acciones habilitadas según el estado de la promoción (predicados de BE).
         private void HabilitarPromocion(BE.Promocion p)
         {
             btnReformular.Enabled = p != null && p.PuedeReformularse();
@@ -353,14 +325,12 @@ namespace GUI
 
         private void BtnNuevaManual_Click(object sender, EventArgs e) => AbrirAltaPromocion(null, null);
 
-        // ¿Reformular? Sí → Reformular (vuelve a Validar y a revisión contable).
         private void BtnReformular_Click(object sender, EventArgs e)
         {
             var promocion = ObtenerPromocionSeleccionada();
             if (promocion != null) AbrirAltaPromocion(null, promocion);
         }
 
-        // Alta (desde sugerencia o manual) o reformulación → «Ficha de promoción».
         private void AbrirAltaPromocion(BE.SugerenciaPromocion sugerencia, BE.Promocion reformular)
         {
             int idPromocion;
@@ -372,11 +342,9 @@ namespace GUI
             MostrarOk(reformular != null
                 ? Tr("msg.promo.reformulada", "Promoción #{0} reformulada: vuelve a revisión contable.", new object[] { idPromocion })
                 : Tr("msg.promo.creada", "Promoción #{0} registrada, pendiente de revisión contable.", new object[] { idPromocion }));
-            CargarTodo();   // la ficha para Contabilidad está en el menú "Imprimir"
+            CargarTodo();
         }
 
-        // Dar de baja (motivo obligatorio) una Vigente o una Rechazada (¿Reformular? No) → «Constancia de baja».
-        // Si tenía una solicitud de baja pendiente, queda atendida con este motivo.
         private void BtnDarDeBaja_Click(object sender, EventArgs e)
         {
             var promocion = ObtenerPromocionSeleccionada();
@@ -393,7 +361,6 @@ namespace GUI
                 CargarPromociones();
             }
             catch (Exception ex) { MostrarError(ex); }
-            // La constancia de baja está en el menú "Imprimir".
         }
 
         private void BtnHistorial_Click(object sender, EventArgs e)
@@ -414,9 +381,6 @@ namespace GUI
 
         private void BtnImprimir_Click(object sender, EventArgs e) => menuDocumentos.Mostrar(btnImprimir);
 
-        // ── Auxiliares de presentación ──────────────────────────────────────
-
-        // Devuelve null si se canceló. Si es obligatorio y quedó vacío, la BLL informa el error.
         private string PedirTexto(string titulo, string prompt, bool obligatorio = true)
         {
             using (var dlg = new InputDialog(titulo, prompt, esPassword: false))
@@ -431,6 +395,5 @@ namespace GUI
             try { Docs.Imprimir(armar(), this); }
             catch (Exception ex) { MostrarError(ex); }
         }
-
     }
 }

@@ -10,34 +10,22 @@ namespace BLL
     public class Backup
     {
         private readonly DAL.Interfaces.IBackupDAL _dal;
-        // Bitácora perezosa: solo se instancia cuando una operación de escritura la usa, para que
-        // construir BLL.Backup (y testear el preview RF-08) no toque la BD ni el App.config.
         private Servicios.IRegistroBitacora _bitacoraLazy;
         private Servicios.IRegistroBitacora _bitacora => _bitacoraLazy ?? (_bitacoraLazy = Servicios.FabricaBitacora.CrearSistema());
 
-        // DI: el constructor por defecto usa el DAL real; el otro permite inyectar un doble
-        // de prueba (tests del preview de pérdida RF-08 sin tocar SQL Server).
         public Backup() : this(new DAL.Backup()) { }
         public Backup(DAL.Interfaces.IBackupDAL dal)
         {
             _dal = dal;
         }
 
-        /// <summary>Al arrancar: borra las copias sin cifrar que haya dejado un backup o una
-        /// restauración interrumpidos (ver DAL.Backup.LimpiarTemporalesHuerfanos). Nunca lanza.</summary>
         public static int LimpiarTemporalesHuerfanos() => DAL.Backup.LimpiarTemporalesHuerfanos();
 
-        // Extensión de los backups CIFRADOS (con contraseña). Los .bak planos legacy se siguen
-        // pudiendo restaurar para no romper copias anteriores.
         public const string ExtensionCifrada = ".wfbak";
 
-        /// <summary>Carpeta única de los backups (al lado del ejecutable). Fuente única para la
-        /// BLL y la GUI (antes la ruta estaba repetida en cuatro lugares).</summary>
         public static readonly string CarpetaBackups =
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Backups");
 
-        /// <summary>Backups de la carpeta (.bak legacy y cifrados), del más reciente al más viejo.
-        /// Lista vacía si la carpeta todavía no existe.</summary>
         public static List<FileInfo> ObtenerBackups()
         {
             if (!Directory.Exists(CarpetaBackups)) return new List<FileInfo>();
@@ -48,17 +36,14 @@ namespace BLL
                 .ToList();
         }
 
-        /// <summary>Backup más reciente de la carpeta (.bak legacy o cifrado), o null si no hay.</summary>
         public static FileInfo ObtenerUltimoBackup() => ObtenerBackups().FirstOrDefault();
 
-        /// <summary>Crea la carpeta de backups si no existe y devuelve su ruta.</summary>
         public static string AsegurarCarpetaBackups()
         {
             Directory.CreateDirectory(CarpetaBackups);
             return CarpetaBackups;
         }
 
-        // ¿La ruta apunta a un archivo DENTRO de la carpeta de backups (sin "..", ni otra carpeta)?
         internal static bool EstaDentroDeCarpetaBackups(string rutaArchivo, string carpeta = null)
         {
             if (string.IsNullOrWhiteSpace(rutaArchivo)) return false;
@@ -79,18 +64,11 @@ namespace BLL
                 "Solo un Administrador puede realizar operaciones de backup y restauración.");
         }
 
-        // RF-04: Antes de generar un backup se verifica la integridad (DVH/DVV) de la
-        // información a respaldar. Si la base está comprometida, se cancela el backup para
-        // no perpetuar datos corruptos en la copia. Lanza AppException con el detalle.
         private static void VerificarIntegridadAntesDeRespaldar(bool automatico = false)
         {
             bool comprometidaAntes = Configuracion.IntegridadComprometida;
-            if (!Configuracion.VerificarIntegridadDV(out ResultadoIntegridad r))
+            if (!Configuracion.VerificarIntegridadDV(out ResultadoIntegridad r, OrigenVerificacion.Operacion))
             {
-                // En un backup automático, un error TÉCNICO al verificar (timeout, base en
-                // SINGLE_USER) no es corrupción: no se deja la sesión marcada como comprometida
-                // (apagaría los automáticos y los controles de BLLHelper) y el backup cuenta como
-                // fallido, así queda en la bitácora y se reintenta.
                 if (automatico && r?.ErrorTecnico != null)
                 {
                     Configuracion.IntegridadComprometida = comprometidaAntes;
@@ -104,22 +82,17 @@ namespace BLL
             }
         }
 
-        // ── Punto único de generación de backups ──────────────────────────────────────────
-        // El botón "Generar Copia de Seguridad", el de instalación limpia, el login y el reloj de
-        // 24 h terminan todos acá: mismas validaciones (integridad RF-04), mismo DAL y registro en
-        // la bitácora. Solo cambian el nombre del archivo y el cifrado según el origen:
-        //   Manual / Inicial      → WardrobeFlow_Backup|Inicial_yyyyMMddHHmmss_USUARIO.wfbak, cifrado.
-        //   Login / Programado    → auto_<día>.bak, sin cifrar, rota por día de la semana.
-        //   PrevioDemo            → WardrobeFlow_PrevioDemo_yyyyMMddHHmmss_USUARIO.bak, sin cifrar.
         private string HacerBackup(OrigenBackup origen, string modulo, string dirDestino, string claveCifrado, DateTime fecha)
         {
-            VerificarIntegridadAntesDeRespaldar(EsOrigenAutomatico(origen));   // RF-04
+            VerificarIntegridadAntesDeRespaldar(EsOrigenAutomatico(origen));
 
             string filename = NombreArchivo(origen, fecha);
             string ruta     = Path.Combine(dirDestino, filename);
 
-            if (EsOrigenAutomatico(origen) || origen == OrigenBackup.PrevioDemo)
-                _dal.RealizarBackup(ruta);   // automáticos: pisa el archivo del día (rotación semanal)
+            if (EsOrigenAutomatico(origen))
+                GenerarBackupAutomaticoCifrado(ruta);
+            else if (origen == OrigenBackup.PrevioDemo)
+                _dal.RealizarBackup(ruta);
             else
                 GenerarBackupCifrado(ruta, claveCifrado);
 
@@ -135,7 +108,6 @@ namespace BLL
         {
             if (EsOrigenAutomatico(origen)) return NombreArchivoAutomatico(fecha);
 
-            // El usuario en el nombre permite saber quién hizo cada backup desde la lista.
             string usuario = Seguridad.SessionManager.IsLoggedIn
                 ? Seguridad.SessionManager.GetInstance().Usuario.Username
                 : "sistema";
@@ -157,8 +129,6 @@ namespace BLL
             }
         }
 
-        // Botón "Generar Copia de Seguridad": solo Administrador, cifrado con la contraseña.
-        // Formato: WardrobeFlow_Backup_yyyyMMddHHmmss_USUARIO.wfbak
         public string RealizarBackup(string modulo, string dirDestino, string claveCifrado)
         {
             ValidarAdministrador();
@@ -166,32 +136,19 @@ namespace BLL
                 return HacerBackup(OrigenBackup.Manual, modulo, dirDestino, claveCifrado, DateTime.Now);
         }
 
-        // Resguardo previo a "Restablecer datos de demo" (BLL.DatosDemo): solo Administrador. Es un
-        // .bak SIN cifrar (como los automáticos: no pide otra contraseña) en la carpeta de backups,
-        // y se restaura desde esta misma pantalla. Verifica antes la integridad (RF-04): si la base
-        // está comprometida o el backup falla, lanza y la demo no se restablece.
         public const string PrefijoPrevioDemo = "WardrobeFlow_PrevioDemo_";
 
-        /// <summary>
-        /// "Restablecer datos de demo" de punta a punta DENTRO del mismo bloqueo de backup/restauración
-        /// (_operacionEnCurso): backup de resguardo → <paramref name="restablecer"/> (procedimiento
-        /// dbo.RestablecerDatosDemo) → inicialización y verificación de los dígitos verificadores. Así
-        /// ningún backup automático ni restauración se mete entre el resguardo y la carga, ni copia la
-        /// base a mitad de la inicialización. Devuelve el nombre del backup previo.
-        /// </summary>
         public string RestablecerDemoConResguardo(string modulo, Action restablecer)
         {
             ValidarAdministrador();
             if (restablecer == null) throw new ArgumentNullException(nameof(restablecer));
             lock (_operacionEnCurso)
             {
-                // Resguardo: si falla (o la integridad está comprometida), se corta acá.
                 string backup = HacerBackup(OrigenBackup.PrevioDemo, modulo, AsegurarCarpetaBackups(), null, DateTime.Now);
 
                 restablecer();
 
-                // Las tablas que cambió el procedimiento quedaron "sin calcular": se inicializan ahora.
-                if (!Configuracion.VerificarIntegridadDV(out ResultadoIntegridad r))
+                if (!Configuracion.VerificarIntegridadDV(out ResultadoIntegridad r, OrigenVerificacion.Operacion))
                     throw new BE.AppException("err.bll.demo.integridad",
                         "Los datos de demo se cargaron, pero la verificación de integridad no cerró. " +
                         "Revise Administrar → Sistema → Diagnóstico de Integridad.\n\n" + (r?.MensajeES ?? ""));
@@ -199,13 +156,8 @@ namespace BLL
             }
         }
 
-        // Un backup o una restauración a la vez en todo el proceso: el reloj de 24 h corre en otro
-        // hilo y no debe chocar con una restauración (SINGLE_USER, archivo que se está copiando)
-        // ni con el botón. Los manuales y la restauración esperan; el automático se saltea.
         private static readonly object _operacionEnCurso = new object();
 
-        // Genera el .bak con SQL en un temporal plano y lo CIFRA hacia la ruta final (.wfbak).
-        // El temporal plano se borra siempre (finally) para no dejar datos sin cifrar en disco.
         private void GenerarBackupCifrado(string rutaFinal, string claveCifrado)
         {
             if (string.IsNullOrEmpty(claveCifrado))
@@ -224,10 +176,28 @@ namespace BLL
             }
         }
 
-        // RF-06: Genera un backup de INSTALACIÓN LIMPIA (estado inicial del sistema).
-        // Se nombra con el marcador "Inicial" para distinguirlo en la lista y poder volver
-        // siempre al punto de partida conocido. También valida integridad antes de generarlo.
-        // Formato: WardrobeFlow_Inicial_yyyyMMddHHmmss_USUARIO.bak
+        private void GenerarBackupAutomaticoCifrado(string rutaFinal)
+        {
+            byte[] clave = Seguridad.ClaveEquipo.Obtener(Seguridad.ClaveEquipo.BackupAutomatico);
+            string tempPlano = Path.Combine(Path.GetTempPath(), $"WF_bak_{Guid.NewGuid():N}.bak");
+            try
+            {
+                _dal.RealizarBackup(tempPlano);
+                string tempCifrado = rutaFinal + ".tmp";
+                Seguridad.CifradorArchivos.CifrarConClaveEquipo(tempPlano, tempCifrado, clave);
+                if (File.Exists(rutaFinal)) File.Delete(rutaFinal);
+                File.Move(tempCifrado, rutaFinal);
+
+                string legado = Path.ChangeExtension(rutaFinal, ".bak");
+                if (File.Exists(legado)) try { File.Delete(legado); } catch { }
+            }
+            finally
+            {
+                Array.Clear(clave, 0, clave.Length);
+                if (File.Exists(tempPlano)) try { File.Delete(tempPlano); } catch { }
+            }
+        }
+
         public string RealizarBackupInicial(string modulo, string dirDestino, string claveCifrado)
         {
             ValidarAdministrador();
@@ -235,49 +205,32 @@ namespace BLL
                 return HacerBackup(OrigenBackup.Inicial, modulo, dirDestino, claveCifrado, DateTime.Now);
         }
 
-        // ── Backups automáticos (al iniciar sesión y reloj de 24 h) ───────────────────────
-        // Los dispara el sistema, no una pantalla: por eso no exigen Administrador (corren con
-        // cualquier rol) ni piden contraseña (son .bak sin cifrar). No crean un archivo nuevo
-        // cada vez: rotan sobre 7 archivos fijos, uno por día de la semana (auto_lunes.bak, ...),
-        // y cada backup pisa el de ese día. Así el disco queda acotado y siempre hay un punto de
-        // restauración por cada uno de los últimos 7 días.
-
         public const string PrefijoAutomatico = "auto_";
 
         private static readonly string[] DiasSemana =
             { "domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado" };
 
-        /// <summary>Nombre del archivo rotativo del día: auto_lunes.bak, auto_martes.bak, ...</summary>
         public static string NombreArchivoAutomatico(DateTime fecha)
-            => $"{PrefijoAutomatico}{DiasSemana[(int)fecha.DayOfWeek]}.bak";
+            => $"{PrefijoAutomatico}{DiasSemana[(int)fecha.DayOfWeek]}{ExtensionCifrada}";
 
         public static bool EsAutomatico(string nombreArchivo)
             => !string.IsNullOrEmpty(nombreArchivo) &&
                Path.GetFileName(nombreArchivo).StartsWith(PrefijoAutomatico, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>Fecha del último backup de cualquier tipo (manual, inicial o automático), o
-        /// null si no hay. Cualquier backup reinicia la cuenta del login y del reloj de 24 h.</summary>
         public static DateTime? FechaUltimoBackup() => ObtenerUltimoBackup()?.LastWriteTime;
 
-        /// <summary>Cuándo le toca al reloj de 24 h: último backup + 24 h (ahora si no hay ninguno).</summary>
         public static DateTime ProximoBackupProgramado(DateTime ahora)
         {
             DateTime? ultimo = FechaUltimoBackup();
             return ultimo.HasValue ? ultimo.Value.AddHours(24) : ahora;
         }
 
-        /// <summary>
-        /// Backup al iniciar sesión (cualquier rol). Se saltea si la integridad está comprometida
-        /// (no se guarda una base adulterada como punto de restauración bueno) o si el último backup
-        /// es más nuevo que el intervalo configurado (0 = en todos los logins). Nunca lanza: si
-        /// falla, el login sigue y el resultado se avisa en el menú.
-        /// </summary>
         public ResultadoBackupAutomatico HacerBackupAlIniciarSesion()
         {
             try
             {
                 int intervalo = Configuracion.ObtenerIntervaloBackupLoginMinutos();
-                DateTime? ultimo = FechaUltimoBackup();   // lee la carpeta: puede fallar (permisos)
+                DateTime? ultimo = FechaUltimoBackup();
                 if (intervalo > 0 && ultimo.HasValue && DateTime.Now - ultimo.Value < TimeSpan.FromMinutes(intervalo))
                     return ResultadoBackupAutomatico.Salteado("Hay un backup más nuevo que el intervalo configurado.");
 
@@ -289,11 +242,6 @@ namespace BLL
             }
         }
 
-        /// <summary>
-        /// Backup automático (login o reloj de 24 h). Usa el mismo método que el botón
-        /// (<see cref="HacerBackup"/>), sin exigir Administrador porque lo dispara el sistema.
-        /// Se saltea si la integridad está comprometida. Con un origen automático nunca lanza.
-        /// </summary>
         public ResultadoBackupAutomatico HacerBackupAutomatico(OrigenBackup origen)
         {
             if (!EsOrigenAutomatico(origen))
@@ -304,7 +252,6 @@ namespace BLL
             bool tomado = false;
             try
             {
-                // Chequeo barato primero: con la base ya marcada como comprometida no se toca nada.
                 if (Configuracion.IntegridadComprometida)
                     return ResultadoBackupAutomatico.Salteado("La integridad de la base está comprometida.");
 
@@ -317,7 +264,6 @@ namespace BLL
             }
             catch (BE.AppException ex) when (ex.Clave == "err.bll.backup.integridad")
             {
-                // RF-04: no se guarda una base adulterada como punto de restauración bueno.
                 return ResultadoBackupAutomatico.Salteado("La integridad de la base está comprometida.");
             }
             catch (Exception ex)
@@ -330,7 +276,6 @@ namespace BLL
             }
         }
 
-        /// <summary>Registra en la bitácora un backup automático fallido. Nunca lanza.</summary>
         public void RegistrarFalloAutomatico(OrigenBackup origen, ResultadoBackupAutomatico r)
         {
             try
@@ -345,8 +290,6 @@ namespace BLL
             }
         }
 
-        // Aviso del backup de login para mostrar UNA vez al abrir el menú (lo deja el Login y lo
-        // consume el Menu). null = nada que avisar.
         private static ResultadoBackupAutomatico _avisoLogin;
 
         public static void GuardarAvisoLogin(ResultadoBackupAutomatico r)
@@ -359,35 +302,26 @@ namespace BLL
             return r;
         }
 
-        // RF-08: Fecha en que se completó un backup (para informar el alcance de la pérdida
-        // antes de restaurar). Devuelve null si no puede leerse.
         public DateTime? ObtenerFechaBackup(string rutaArchivo)
         {
             return _dal.ObtenerFechaBackup(rutaArchivo);
         }
 
-        // RF-08: Preview de pérdida a nivel REGISTRO: dada la fecha del backup, devuelve cuántos
-        // registros de la base actual son posteriores a esa fecha (los que se perderían al
-        // restaurar), desglosados por entidad. Solo incluye entidades con al menos 1 registro.
-        // Es de SOLO LECTURA (no abre sesión ni modifica nada): se puede usar también en el
-        // flujo de recuperación de arranque, donde todavía no hay sesión iniciada.
-        // Devuelve lista vacía si la fecha es null o no hay cambios posteriores.
         public List<BE.CambioPosterior> ObtenerCambiosDesde(DateTime? fechaBackup)
         {
             if (!fechaBackup.HasValue) return new List<BE.CambioPosterior>();
             return _dal.ContarCambiosPosterioresA(fechaBackup.Value);
         }
 
-        // Indica si un archivo es un backup CIFRADO (por su extensión .wfbak).
         public static bool EsCifrado(string rutaArchivo)
         {
             return !string.IsNullOrEmpty(rutaArchivo) &&
                    rutaArchivo.EndsWith(ExtensionCifrada, StringComparison.OrdinalIgnoreCase);
         }
 
-        // Restaura un backup. Si es .wfbak (cifrado) lo descifra con la clave a un temporal y
-        // restaura desde ahí; si es .bak plano (legacy) restaura directo. claveCifrado solo se
-        // usa para los cifrados; una clave incorrecta da un mensaje claro.
+        public static bool RequiereContrasena(string rutaArchivo)
+            => EsCifrado(rutaArchivo) && !Seguridad.CifradorArchivos.UsaClaveEquipo(rutaArchivo);
+
         public void RestaurarBackup(string modulo, string rutaArchivo, string claveCifrado = null)
         {
             ValidarAdministrador();
@@ -397,20 +331,19 @@ namespace BLL
 
         private void RestaurarBackupSinBloqueo(string modulo, string rutaArchivo, string claveCifrado)
         {
-
             bool sinVerificacion = false;
             if (EsCifrado(rutaArchivo))
             {
-                // Descifrar a una carpeta que la cuenta de SQL Server pueda LEER (no al %TEMP% del
-                // usuario, que da Access denied al restaurar).
                 string tempPlano = Path.Combine(DAL.Backup.DirectorioTempSeguro(), $"WF_restore_{Guid.NewGuid():N}.bak");
                 try
                 {
-                    Seguridad.FormatoArchivoCifrado formato;
+                    Seguridad.FormatoArchivoCifrado formato = Seguridad.FormatoArchivoCifrado.V2Autenticado;
                     try
                     {
-                        // v2: el HMAC se verifica ANTES de descifrar; v1 (sin HMAC) se sigue leyendo.
-                        formato = Seguridad.CifradorArchivos.Descifrar(rutaArchivo, tempPlano, claveCifrado);
+                        if (Seguridad.CifradorArchivos.UsaClaveEquipo(rutaArchivo))
+                            DescifrarAutomatico(rutaArchivo, tempPlano);
+                        else
+                            formato = Seguridad.CifradorArchivos.Descifrar(rutaArchivo, tempPlano, claveCifrado);
                     }
                     catch (Seguridad.ArchivoCifradoAlteradoException)
                     {
@@ -432,25 +365,50 @@ namespace BLL
             }
             else
             {
-                _dal.RestaurarBackup(rutaArchivo);   // .bak plano (legacy)
+                _dal.RestaurarBackup(rutaArchivo);
             }
 
             _bitacora.Registrar(modulo,
                 $"{BE.ActividadesBitacora.BaseDeDatosRestauradaPrefijo}'{Path.GetFileName(rutaArchivo)}'",
                 BE.Criticidad.Alta);
-            // Un .wfbak del formato anterior no trae HMAC: se restaura para no perder copias
-            // viejas, pero queda asentado que su integridad no pudo verificarse.
             if (sinVerificacion)
                 _bitacora.Registrar(modulo,
                     $"{BE.ActividadesBitacora.BackupSinVerificacionPrefijo}'{Path.GetFileName(rutaArchivo)}'",
                     BE.Criticidad.Alta);
         }
 
+        private static void DescifrarAutomatico(string rutaArchivo, string tempPlano)
+        {
+            byte[] clave;
+            try
+            {
+                clave = Seguridad.ClaveEquipo.Leer(Seguridad.ClaveEquipo.BackupAutomatico);
+            }
+            catch (Seguridad.ClaveEquipoException ex)
+            {
+                throw new BE.AppException("err.bll.backup.sin_clave_equipo",
+                    "Este backup automático se cifró con la clave de este equipo y la clave no está disponible: " +
+                    "no se puede restaurar. Use un backup manual (con contraseña).\n\n{0}", ex.Message);
+            }
+            try
+            {
+                Seguridad.CifradorArchivos.DescifrarConClaveEquipo(rutaArchivo, tempPlano, clave);
+            }
+            catch (Seguridad.ArchivoCifradoAlteradoException) { throw; }
+            catch (CryptographicException)
+            {
+                throw new BE.AppException("err.bll.backup.otro_equipo",
+                    "Este backup automático se generó en otro equipo: solo se puede restaurar en el equipo que lo generó.");
+            }
+            finally
+            {
+                Array.Clear(clave, 0, clave.Length);
+            }
+        }
+
         public void EliminarBackup(string modulo, string rutaArchivo)
         {
             ValidarAdministrador();
-            // Solo se borran backups de la carpeta de backups: la ruta llega de la pantalla y no
-            // debe poder apuntar a cualquier archivo del equipo.
             string extension = Path.GetExtension(rutaArchivo ?? "");
             if (!EstaDentroDeCarpetaBackups(rutaArchivo) ||
                 !(extension.Equals(".bak", StringComparison.OrdinalIgnoreCase) ||
@@ -467,13 +425,6 @@ namespace BLL
                 BE.Criticidad.Alta);
         }
 
-        // Extrae el autor del nombre de un archivo de backup.
-        // Formato: WardrobeFlow_Backup_yyyyMMddHHmmss_USUARIO.bak
-        // Devuelve "-" si el nombre no sigue la convención.
-        // Reconoce ambos prefijos: "WardrobeFlow_Backup_" (RealizarBackup) y
-        // "WardrobeFlow_Inicial_" (RealizarBackupInicial): antes solo reconocía el primero, así
-        // que la UI (GUI.BackupForm, columna "Autor") siempre mostraba autor desconocido para
-        // cualquier backup de instalación limpia, aunque el username estuviera en el nombre.
         private static readonly string[] PrefijosConocidos = { "WardrobeFlow_Backup_", "WardrobeFlow_Inicial_", PrefijoPrevioDemo };
 
         public string ExtraerAutorDeNombre(string nombreArchivo)
@@ -495,18 +446,16 @@ namespace BLL
         }
     }
 
-    /// <summary>Quién disparó un backup automático (queda en la bitácora).</summary>
     public enum OrigenBackup { Manual, Inicial, Login, Programado, PrevioDemo }
 
     public enum EstadoBackupAutomatico { Realizado, Salteado, Fallido }
 
-    /// <summary>Resultado de un backup automático: se hizo, se salteó (y por qué) o falló.</summary>
     public class ResultadoBackupAutomatico
     {
         public EstadoBackupAutomatico Estado { get; private set; }
         public string Ruta   { get; private set; }
-        public string Motivo { get; private set; }   // por qué se salteó
-        public string Error  { get; private set; }   // detalle técnico de la falla
+        public string Motivo { get; private set; }
+        public string Error  { get; private set; }
 
         public static ResultadoBackupAutomatico Realizado(string ruta)
             => new ResultadoBackupAutomatico { Estado = EstadoBackupAutomatico.Realizado, Ruta = ruta };

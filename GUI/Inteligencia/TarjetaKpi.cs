@@ -3,11 +3,6 @@ using System.Windows.Forms;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Tarjeta de un KPI de la pestaña Analizar: nombre, valor, variación contra el período anterior
-    /// (▲/▼ en verde si es favorable, rojo si no) y la interpretación de una línea. Se crea en tiempo de
-    /// ejecución porque la cantidad de KPI la decide la BLL; el contenedor (flpKpis) está en el Designer.
-    /// </summary>
     internal sealed class TarjetaKpi : Panel
     {
         private readonly Label lblNombre = new Label();

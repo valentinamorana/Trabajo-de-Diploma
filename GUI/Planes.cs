@@ -7,25 +7,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Módulo de Gestión de Planes de Suscripción.
-    ///
-    /// Permite al Vendedor consultar los planes disponibles y a Gerencia/Admin
-    /// crear y modificar planes.
-    ///
-    ///   Ver listado de planes (activos e inactivos)
-    ///   Crear nuevo plan
-    ///   Editar plan existente (doble clic en la grilla)
-    ///   Desactivar plan (baja lógica)
-    ///   Reactivar plan desactivado
-    ///
-    /// Accesible desde Menú → Ventas → Planes (permiso mnuPlanSuscripciones).
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarOk() y MostrarError() → heredados, no se redeclaran
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    /// </summary>
     public partial class Planes : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -33,19 +14,15 @@ namespace GUI
         private readonly BLL.Interfaces.IPlanSuscripcionService planBLL = new BLL.PlanSuscripcion();
 
         private List<BE.PlanSuscripcion> _planes = new List<BE.PlanSuscripcion>();
-        private int _idEnEdicion = 0;  // 0 = modo alta
+        private int _idEnEdicion = 0;
 
-        // Idioma activo: sincronizado en Traducir() para usar en CargarPlanes
         private Idioma _idioma = GestorIdioma.IdiomaActual;
 
         public Planes()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvPlanes);
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -73,11 +50,9 @@ namespace GUI
             Aplicar(btnActivar,     t);
             Aplicar(lblTituloGrilla,t);
             TraducirHeadersGrilla();
-            // Recargar la grilla para que "Activo"/"Inactivo" y el conteo reflejen el idioma nuevo
             if (_planes.Count > 0) CargarPlanes();
         }
 
-        /// <summary>Traduce los HeaderText de la grilla de planes según el idioma activo.</summary>
         private void TraducirHeadersGrilla()
         {
             var t = Traductor.ObtenerTraducciones(_idioma);
@@ -100,8 +75,6 @@ namespace GUI
                 c.Text = t[c.Tag.ToString()].Texto;
         }
 
-        // ── Eventos del Designer ──────────────────────────────────────────────
-
         private void Planes_Load(object sender, EventArgs e)
         {
             CargarPlanes();
@@ -117,10 +90,7 @@ namespace GUI
             CargarPlanEnFormulario();
         }
 
-        // "Editar plan": carga el plan seleccionado en el formulario de la derecha (igual que el doble clic).
         private void BtnEditar_Click(object sender, EventArgs e) => CargarPlanEnFormulario();
-
-        // ── Carga ─────────────────────────────────────────────────────────────
 
         private void CargarPlanes()
         {
@@ -147,7 +117,6 @@ namespace GUI
 
                 TraducirHeadersGrilla();
 
-                // Resaltar planes inactivos en gris claro (detección por bool, no por texto)
                 int rowIdx = 0;
                 foreach (DataGridViewRow fila in dgvPlanes.Rows)
                 {
@@ -181,9 +150,8 @@ namespace GUI
             var plan = _planes.Find(p => p.IdPlan == id);
             if (plan == null) return;
 
-            // Solo se muestra el botón relevante según el estado actual
-            btnDesactivar.Enabled = plan.Estado;   // activo → puede desactivar
-            btnActivar.Enabled    = !plan.Estado;  // inactivo → puede activar
+            btnDesactivar.Enabled = plan.Estado;
+            btnActivar.Enabled    = !plan.Estado;
             btnEditar.Enabled     = true;
         }
 
@@ -208,11 +176,9 @@ namespace GUI
             txtNombre.Clear();
             nudLimite.Value    = 3;
             nudPrecio.Value    = 0;
-            LimpiarMensaje();   // no borra el "Plan guardado" recién mostrado
+            LimpiarMensaje();
             dgvPlanes.ClearSelection();
         }
-
-        // ── Eventos de botones ────────────────────────────────────────────────
 
         private void BtnGuardar_Click(object sender, EventArgs e)
         {
@@ -225,7 +191,6 @@ namespace GUI
                     Nombre        = txtNombre.Text.Trim(),
                     LimitePrendas = (int)nudLimite.Value,
                     Precio        = nudPrecio.Value
-                    // Estado: lo decide la BLL (Alta lo deja activo; Modificar conserva el guardado).
                 };
 
                 if (_idEnEdicion == 0)
@@ -293,6 +258,5 @@ namespace GUI
             }
             catch (Exception ex) { MostrarError(ex); }
         }
-
     }
 }

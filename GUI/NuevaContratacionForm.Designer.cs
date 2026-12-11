@@ -35,9 +35,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvPlanes)).BeginInit();
             this.panelStatus.SuspendLayout();
             this.SuspendLayout();
-            //
-            // lblIdentificacion
-            //
             this.lblIdentificacion.AutoSize = true;
             this.lblIdentificacion.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblIdentificacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -45,18 +42,12 @@ namespace GUI
             this.lblIdentificacion.Name = "lblIdentificacion";
             this.lblIdentificacion.Tag = "lbl.ped.identificacion";
             this.lblIdentificacion.Text = "Identificación del cliente (DNI, nombre o apellido):";
-            //
-            // txtIdentificacion
-            //
             this.txtIdentificacion.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.txtIdentificacion.Location = new System.Drawing.Point(20, 42);
             this.txtIdentificacion.Name = "txtIdentificacion";
             this.txtIdentificacion.Size = new System.Drawing.Size(300, 25);
             this.txtIdentificacion.TabIndex = 0;
             this.txtIdentificacion.KeyDown += new System.Windows.Forms.KeyEventHandler(this.TxtIdentificacion_KeyDown);
-            //
-            // btnBuscar
-            //
             this.btnBuscar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnBuscar.FlatAppearance.BorderSize = 0;
             this.btnBuscar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -69,9 +60,6 @@ namespace GUI
             this.btnBuscar.Text = "Buscar";
             this.btnBuscar.UseVisualStyleBackColor = false;
             this.btnBuscar.Click += new System.EventHandler(this.BtnBuscar_Click);
-            //
-            // btnRegistrarCliente
-            //
             this.btnRegistrarCliente.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnRegistrarCliente.FlatAppearance.BorderSize = 0;
             this.btnRegistrarCliente.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -85,9 +73,6 @@ namespace GUI
             this.btnRegistrarCliente.UseVisualStyleBackColor = false;
             this.btnRegistrarCliente.Visible = false;
             this.btnRegistrarCliente.Click += new System.EventHandler(this.BtnRegistrarCliente_Click);
-            //
-            // lstCoincidencias
-            //
             this.lstCoincidencias.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lstCoincidencias.Location = new System.Drawing.Point(20, 74);
             this.lstCoincidencias.Name = "lstCoincidencias";
@@ -95,9 +80,6 @@ namespace GUI
             this.lstCoincidencias.TabIndex = 3;
             this.lstCoincidencias.Visible = false;
             this.lstCoincidencias.SelectedIndexChanged += new System.EventHandler(this.LstCoincidencias_SelectedIndexChanged);
-            //
-            // lblFicha
-            //
             this.lblFicha.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.lblFicha.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.lblFicha.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -107,9 +89,6 @@ namespace GUI
             this.lblFicha.Padding = new System.Windows.Forms.Padding(6);
             this.lblFicha.Size = new System.Drawing.Size(700, 62);
             this.lblFicha.Visible = false;
-            //
-            // lblPlanes
-            //
             this.lblPlanes.AutoSize = true;
             this.lblPlanes.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblPlanes.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -117,9 +96,6 @@ namespace GUI
             this.lblPlanes.Name = "lblPlanes";
             this.lblPlanes.Tag = "lbl.contr.planes";
             this.lblPlanes.Text = "Planes disponibles:";
-            //
-            // btnImprimirPlanes
-            //
             this.btnImprimirPlanes.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(90)))), ((int)(((byte)(110)))));
             this.btnImprimirPlanes.FlatAppearance.BorderSize = 0;
             this.btnImprimirPlanes.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -132,9 +108,6 @@ namespace GUI
             this.btnImprimirPlanes.Text = "Imprimir planes";
             this.btnImprimirPlanes.UseVisualStyleBackColor = false;
             this.btnImprimirPlanes.Click += new System.EventHandler(this.BtnImprimirPlanes_Click);
-            //
-            // dgvPlanes
-            //
             this.dgvPlanes.AllowUserToAddRows = false;
             this.dgvPlanes.AllowUserToDeleteRows = false;
             this.dgvPlanes.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
@@ -150,17 +123,11 @@ namespace GUI
             this.dgvPlanes.Size = new System.Drawing.Size(700, 140);
             this.dgvPlanes.TabIndex = 5;
             this.dgvPlanes.SelectionChanged += new System.EventHandler(this.DgvPlanes_SelectionChanged);
-            //
-            // lblModalidad
-            //
             this.lblModalidad.AutoSize = true;
             this.lblModalidad.Location = new System.Drawing.Point(20, 397);
             this.lblModalidad.Name = "lblModalidad";
             this.lblModalidad.Tag = "lbl.contratacion.modalidad";
             this.lblModalidad.Text = "Modalidad de cobro:";
-            //
-            // cmbModalidad
-            //
             this.cmbModalidad.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbModalidad.Enabled = false;
             this.cmbModalidad.Location = new System.Drawing.Point(140, 393);
@@ -168,17 +135,11 @@ namespace GUI
             this.cmbModalidad.Size = new System.Drawing.Size(170, 21);
             this.cmbModalidad.TabIndex = 6;
             this.cmbModalidad.SelectedIndexChanged += new System.EventHandler(this.CmbModalidad_SelectedIndexChanged);
-            //
-            // lblImporte
-            //
             this.lblImporte.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblImporte.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.lblImporte.Location = new System.Drawing.Point(330, 388);
             this.lblImporte.Name = "lblImporte";
             this.lblImporte.Size = new System.Drawing.Size(390, 48);
-            //
-            // btnConfirmar
-            //
             this.btnConfirmar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.btnConfirmar.Enabled = false;
             this.btnConfirmar.FlatAppearance.BorderSize = 0;
@@ -192,9 +153,6 @@ namespace GUI
             this.btnConfirmar.Text = "Registrar contratación";
             this.btnConfirmar.UseVisualStyleBackColor = false;
             this.btnConfirmar.Click += new System.EventHandler(this.BtnConfirmar_Click);
-            //
-            // btnDesistir
-            //
             this.btnDesistir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(178)))), ((int)(((byte)(58)))), ((int)(((byte)(58)))));
             this.btnDesistir.Enabled = false;
             this.btnDesistir.FlatAppearance.BorderSize = 0;
@@ -208,9 +166,6 @@ namespace GUI
             this.btnDesistir.Text = "El cliente desiste";
             this.btnDesistir.UseVisualStyleBackColor = false;
             this.btnDesistir.Click += new System.EventHandler(this.BtnDesistir_Click);
-            //
-            // btnCancelar
-            //
             this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancelar.Location = new System.Drawing.Point(600, 446);
             this.btnCancelar.Name = "btnCancelar";
@@ -219,23 +174,14 @@ namespace GUI
             this.btnCancelar.Tag = "btn.cerrar";
             this.btnCancelar.Text = "Cerrar";
             this.btnCancelar.Click += new System.EventHandler(this.BtnCancelar_Click);
-            //
-            // panelStatus
-            //
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panelStatus.Location = new System.Drawing.Point(0, 494);
             this.panelStatus.Name = "panelStatus";
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(740, 46);
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Name = "lblMensaje";
-            //
-            // NuevaContratacionForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;

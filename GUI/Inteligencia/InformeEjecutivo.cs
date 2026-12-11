@@ -7,13 +7,6 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Arma el «Informe ejecutivo» del Centro de decisiones comerciales como un reporte compuesto
-    /// (ReporteExportable.Secciones), que ExportadorPdf escribe con iTextSharp: portada con los filtros,
-    /// resumen de KPI, gráficos (PNG de MSChart), recomendaciones con su impacto, decisiones tomadas,
-    /// escenarios simulados, medición de promociones y glosario de métricas. También arma las tablas de
-    /// recomendaciones, decisiones, contactos y orden de compra para exportar a CSV o PDF.
-    /// </summary>
     internal static partial class InformeEjecutivo
     {
         public sealed partial class Datos
@@ -26,7 +19,6 @@ namespace GUI.Inteligencia
             public List<BE.MedicionPromocion> Mediciones = new List<BE.MedicionPromocion>();
             public List<(string Titulo, byte[] Png)> Graficos = new List<(string, byte[])>();
             public string Usuario;
-            /// <summary>Retención por cohorte (InformeEjecutivo.Cohortes.cs) y la imagen de su curva.</summary>
             public BE.MatrizCohortes Cohortes;
             public byte[] GraficoCohortes;
         }
@@ -51,7 +43,6 @@ namespace GUI.Inteligencia
                 }
             };
 
-            // ── KPI ──
             var kpis = Tabla("Indicador", "Valor", "Anterior", "Variación", "Interpretación");
             foreach (var k in p.Kpis)
                 kpis.Rows.Add(R(k.Nombre), ValorKpi(k.Unidad, k.Valor),
@@ -64,14 +55,11 @@ namespace GUI.Inteligencia
                 Parrafos = p.Avisos.Select(a => "⚠ " + R(a)).ToList()
             });
 
-            // ── Gráficos ──
             foreach (var g in d.Graficos.Where(g => g.Png != null))
                 secciones.Add(new SeccionReporte { Titulo = g.Titulo, Imagen = g.Png });
 
-            // ── Cohortes ──
             secciones.AddRange(SeccionesCohortes(d.Cohortes, d.GraficoCohortes));
 
-            // ── Recomendaciones ──
             var recs = TablaRecomendaciones(d.Recomendaciones, out var encRecs);
             var seccionRecs = new SeccionReporte
             {
@@ -83,8 +71,6 @@ namespace GUI.Inteligencia
                 seccionRecs.Parrafos.Add($"• {R(r.Titulo)}: {R(r.Diagnostico)} {Tr("cdc.informe.formula", "Cálculo")}: {R(r.Principal?.Formula)}");
             secciones.Add(seccionRecs);
 
-            // ── Decisiones ──
-            // Totales sin las campañas en medición (BLL MedicionDecisiones.Resumir); si hay alguna, se aclara.
             if (d.Decisiones.Count > 0)
             {
                 var resumen = BLL.Inteligencia.MedicionDecisiones.Resumir(d.Decisiones, d.Medidos);
@@ -100,7 +86,6 @@ namespace GUI.Inteligencia
                 secciones.Add(seccionDec);
             }
 
-            // ── Escenarios ──
             if (d.Escenarios.Count > 0)
             {
                 var esc = Tabla("Escenario", "Plan", "Descuento", "Días", "Retención", "Costo", "Beneficio neto", "ROI", "Equilibrio", "Veredicto");
@@ -122,7 +107,6 @@ namespace GUI.Inteligencia
                 });
             }
 
-            // ── Medición ──
             if (d.Mediciones.Count > 0)
                 secciones.Add(new SeccionReporte
                 {
@@ -131,10 +115,8 @@ namespace GUI.Inteligencia
                     Parrafos = d.Mediciones.Select(m => $"• {m.Nombre}: {Veredicto(m.Veredicto)}, {R(m.Explicacion)}").ToList()
                 });
 
-            // ── Metas del mes (InformeEjecutivo.Metas.cs) ──
             AgregarSeccionMetas(secciones, d.Metas, d.GraficoMetas);
 
-            // ── Glosario ──
             var glos = Tabla("Métrica", "Fórmula y fuente", "Parámetro del análisis y decisión");
             for (int i = 0; i < Metricas.Length; i++)
                 glos.Rows.Add(GlosarioNombre(i), GlosarioFormula(i), GlosarioDecision(i));
@@ -219,7 +201,9 @@ namespace GUI.Inteligencia
         {
             var t = Tabla("ID", "Cliente", "Email", "Plan", "Vencimiento", "Dias", "Precio");
             foreach (var c in contactos)
-                t.Rows.Add(c.IdCliente.ToString(), c.Nombre, c.Email ?? "", c.NombrePlan ?? "", c.FechaVencimiento.ToString("d"),
+                t.Rows.Add(c.IdCliente.ToString(), c.Nombre,
+                           BLL.Cliente.EmailNoDisponible(c.Email) ? Tr("cli.email.nodisponible", "(no disponible)") : c.Email ?? "",
+                           c.NombrePlan ?? "", c.FechaVencimiento.ToString("d"),
                            c.DiasRestantes.ToString(), c.Precio.ToString("0.00"));
             return new ReporteExportable
             {

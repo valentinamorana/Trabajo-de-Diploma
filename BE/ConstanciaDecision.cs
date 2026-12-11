@@ -5,27 +5,13 @@ using System.Xml.Serialization;
 
 namespace BE
 {
-    /// <summary>
-    /// PN03 + A02 Serialización: «Constancia de la decisión»: foto de lo que Gerencia vio en el Centro de
-    /// decisiones comerciales al Aceptar, Descartar o Posponer una recomendación. La arma
-    /// BLL.Inteligencia.ConstanciasDecision, se guarda en XML en DecisionComercial.Constancia (la ven todos
-    /// los usuarios y PCs) y se exporta o importa en XML o JSON con los serializadores de
-    /// Servicios.Serializacion (FabricaSerializadores; sin DTD ni entidades externas, con tamaño máximo).
-    ///
-    /// Pensada para leerse a mano: nombres de campo explícitos y estables, orden fijo (Version primero),
-    /// fechas ISO sin fracción ni zona (yyyy-MM-ddTHH:mm:ss) y textos en español, como la bitácora.
-    /// Al abrir un archivo se compara campo por campo con la constancia guardada en la base (no el texto):
-    /// así se detecta un archivo adulterado.
-    /// </summary>
     [Serializable]
     [XmlRoot("ConstanciaDecisionWardrobeFlow")]
     [DataContract(Name = "ConstanciaDecisionWardrobeFlow", Namespace = "")]
     public class ConstanciaDecision
     {
-        /// <summary>Versión del formato que escribe y admite esta aplicación.</summary>
         public const int FormatoActual = 1;
 
-        /// <summary>Sin valor por defecto: si falta queda en 0 y la lectura la rechaza.</summary>
         [XmlAttribute("version")]
         [DataMember(Order = 1, IsRequired = true)]
         public int Version { get; set; }
@@ -33,7 +19,6 @@ namespace BE
         [DataMember(Order = 2, IsRequired = true)]
         public int IdDecision { get; set; }
 
-        /// <summary>Fecha y hora de la decisión (segundos, sin zona).</summary>
         [DataMember(Order = 3)]
         public DateTime Fecha { get; set; }
 
@@ -43,7 +28,6 @@ namespace BE
         [DataMember(Order = 5)]
         public string NombreUsuario { get; set; }
 
-        /// <summary>Aceptada, Descartada o Pospuesta.</summary>
         [DataMember(Order = 6)]
         public string Accion { get; set; }
 
@@ -70,17 +54,14 @@ namespace BE
         [DataMember(Order = 13)]
         public List<ConstanciaIndicador> Indicadores { get; set; } = new List<ConstanciaIndicador>();
 
-        /// <summary>Valores de los «Parámetros del análisis» (umbrales) con los que se calculó.</summary>
         [XmlArray("ParametrosDelAnalisis"), XmlArrayItem("Parametro")]
         [DataMember(Order = 14)]
         public List<ConstanciaParametro> ParametrosDelAnalisis { get; set; } = new List<ConstanciaParametro>();
 
-        /// <summary>Sobre qué base se decidió: los parámetros y las fórmulas usadas, en texto.</summary>
         [XmlArray("Supuestos"), XmlArrayItem("Supuesto")]
         [DataMember(Order = 15)]
         public List<string> Supuestos { get; set; } = new List<string>();
 
-        /// <summary>Avisos del panel al decidir (datos incompletos, etc.).</summary>
         [XmlArray("Advertencias"), XmlArrayItem("Advertencia")]
         [DataMember(Order = 16)]
         public List<string> Advertencias { get; set; } = new List<string>();
@@ -140,25 +121,18 @@ namespace BE
         [DataMember(Order = 3)] public decimal Valor { get; set; }
     }
 
-    /// <summary>Resultado de comparar una constancia abierta desde un archivo con la registrada en el sistema.</summary>
     public enum EstadoVerificacionConstancia
     {
-        /// <summary>La decisión existe y su constancia coincide campo por campo.</summary>
         Coincide = 0,
-        /// <summary>La decisión existe y su constancia NO coincide: el archivo fue modificado.</summary>
         Modificada = 1,
-        /// <summary>La decisión no existe en esta base.</summary>
         SinRegistro = 2,
-        /// <summary>La decisión existe pero no tiene constancia guardada (anterior a la 1.6.1).</summary>
         SinConstanciaEnSistema = 3
     }
 
-    /// <summary>Constancia leída de un archivo + su verificación contra la base.</summary>
     public class ConstanciaVerificada
     {
         public ConstanciaDecision Constancia { get; set; }
         public EstadoVerificacionConstancia Estado { get; set; }
-        /// <summary>Campos que difieren (ruta del campo: valor del archivo ≠ valor registrado).</summary>
         public List<string> Diferencias { get; set; } = new List<string>();
         public string FormatoArchivo { get; set; }
     }

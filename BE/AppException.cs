@@ -2,11 +2,6 @@ using System;
 
 namespace BE
 {
-    /// <summary>
-    /// Excepción de dominio que lleva una clave de traducción.
-    /// La GUI la detecta en FormBase.MostrarError(Exception) y traduce el mensaje
-    /// al idioma activo antes de mostrarlo al usuario.
-    /// </summary>
     public class AppException : Exception
     {
         public string   Clave { get; }

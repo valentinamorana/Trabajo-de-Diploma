@@ -42,6 +42,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Interfaces\IControlCambiosPrendaDAL.cs" />
+    <Compile Include="ControlCambiosPrenda.cs" />
     <Compile Include="Acceso.cs" />
     <Compile Include="BaseDAL.cs" />
     <Compile Include="Interfaces\IPermisoDAL.cs" />

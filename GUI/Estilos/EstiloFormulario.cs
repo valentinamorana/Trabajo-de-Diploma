@@ -3,25 +3,13 @@ using System.Windows.Forms;
 
 namespace GUI.Estilos
 {
-    /// <summary>
-    /// Paleta y helpers de estilo compartidos por los formularios de decisión/reporte
-    /// (Renovación, Cobro, y los 6 reportes de decisión: Abandono, Ventas por Vendedor,
-    /// Rotación, Mantenimiento, Escasez, Recomendación de Prendas) para que sigan la misma
-    /// identidad visual que ya usan ClienteForm/CambioEstadoDialog/DashboardDeposito/Menu
-    /// (rosa de marca), en vez de quedar con los botones y grillas grises default de
-    /// WinForms. Pura presentación (colores/fuentes): ninguna decisión de negocio vive acá.
-    /// </summary>
     public static class EstiloFormulario
     {
-        // Alias de los tokens de GUI/Tema.cs (única fuente de la paleta): antes RosaOscuro y
-        // las variantes claras se redefinían acá como literales.
         public static readonly Color Rosa         = Tema.RosaPrimario;
         public static readonly Color RosaOscuro   = Tema.RosaOscuro;
         public static readonly Color RosaClara    = Tema.RosaClara;
         public static readonly Color RosaMuyClara = Tema.RosaMuyClara;
 
-        /// <summary>Botón de acción principal (Generar/Procesar/Confirmar): mismo patrón
-        /// que ClienteForm.btnGuardar y CambioEstadoDialog.btnConfirmar.</summary>
         public static void BotonPrimario(Button btn)
         {
             btn.UseVisualStyleBackColor = false;
@@ -32,8 +20,6 @@ namespace GUI.Estilos
             PintarPrimario(btn, System.EventArgs.Empty);
         }
 
-        /// <summary>Botón de acción secundaria (Exportar PDF/CSV, Reanudar): contorno
-        /// rosa sobre fondo blanco, para no competir con el botón primario del formulario.</summary>
         public static void BotonSecundario(Button btn)
         {
             btn.UseVisualStyleBackColor = false;
@@ -45,9 +31,80 @@ namespace GUI.Estilos
             PintarSecundario(btn, System.EventArgs.Empty);
         }
 
-        // Un botón Flat deshabilitado conserva su BackColor y WinForms solo agrisa el texto: el botón
-        // rosa seguía pareciendo activo y "no hacía nada" al pulsarlo (p. ej. «Actuar sobre la peor
-        // cohorte» sin peor cohorte). Deshabilitado se pinta gris para que se note que no está disponible.
+        private sealed class Ubicacion { public int Izquierda; public int Ancho; }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, Ubicacion> _ubicacionOriginal =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Control, Ubicacion>();
+
+        public static void AlinearFilas(params (Label Etiqueta, Control Campo)[] filas)
+        {
+            int x = 0;
+            foreach (var f in filas)
+                x = System.Math.Max(x, f.Etiqueta.Left + TextRenderer.MeasureText(f.Etiqueta.Text, f.Etiqueta.Font).Width + 8);
+            foreach (var f in filas)
+            {
+                var original = _ubicacionOriginal.GetValue(f.Campo, c => new Ubicacion { Izquierda = c.Left, Ancho = c.Width });
+                f.Campo.Left = System.Math.Max(original.Izquierda, x);
+                int ancho = original.Ancho;
+                if (f.Campo.Parent != null)
+                {
+                    int disponible = f.Campo.Parent.ClientSize.Width - 15 - f.Campo.Left;
+                    if (disponible >= 80 && ancho > disponible) ancho = disponible;
+                }
+                f.Campo.Width = ancho;
+            }
+        }
+
+        public static void BarraDeBotones(params Button[] botones)
+        {
+            foreach (var b in botones)
+            {
+                b.AutoSize = true;
+                b.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+                b.MinimumSize = new Size(0, 30);
+                b.Padding = new Padding(10, 0, 10, 0);
+                b.Margin = new Padding(0, 0, 6, 0);
+            }
+        }
+
+        public static void BotonNeutro(params Button[] botones)
+        {
+            foreach (var btn in botones)
+            {
+                btn.UseVisualStyleBackColor = false;
+                btn.BackColor = Color.White;
+                btn.FlatStyle = FlatStyle.Flat;
+                btn.FlatAppearance.BorderSize = 1;
+                btn.EnabledChanged -= PintarNeutro;
+                btn.EnabledChanged += PintarNeutro;
+                PintarNeutro(btn, System.EventArgs.Empty);
+            }
+        }
+
+        public static void BotonPeligro(Button btn)
+        {
+            btn.UseVisualStyleBackColor = false;
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.FlatAppearance.BorderSize = 1;
+            btn.EnabledChanged -= PintarPeligro;
+            btn.EnabledChanged += PintarPeligro;
+            PintarPeligro(btn, System.EventArgs.Empty);
+        }
+
+        private static void PintarNeutro(object sender, System.EventArgs e)
+        {
+            var btn = (Button)sender;
+            btn.ForeColor = btn.Enabled ? Tema.Tinta : Tema.TextoMuted;
+            btn.FlatAppearance.BorderColor = Color.FromArgb(190, 190, 198);
+        }
+
+        private static void PintarPeligro(object sender, System.EventArgs e)
+        {
+            var btn = (Button)sender;
+            btn.BackColor = btn.Enabled ? Tema.FondoError : Color.White;
+            btn.ForeColor = btn.Enabled ? Tema.Error : Tema.TextoMuted;
+            btn.FlatAppearance.BorderColor = btn.Enabled ? Color.FromArgb(230, 170, 170) : Tema.Borde;
+        }
+
         private static void PintarPrimario(object sender, System.EventArgs e)
         {
             var btn = (Button)sender;
@@ -62,9 +119,6 @@ namespace GUI.Estilos
             btn.FlatAppearance.BorderColor = btn.Enabled ? Rosa : Tema.Borde;
         }
 
-        /// <summary>Estilo de grilla de reportes: encabezado con tinte rosa, filas
-        /// alternadas y selección en el color de marca: reemplaza el DataGridView
-        /// 100% default que traían estos 6 formularios.</summary>
         public static void Grilla(DataGridView dgv)
         {
             dgv.EnableHeadersVisualStyles = false;

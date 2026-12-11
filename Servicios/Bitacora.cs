@@ -7,15 +7,12 @@ using System.Net.Sockets;
 
 namespace Servicios
 {
-    /// <summary>Servicio para registrar y consultar la bitácora del sistema.</summary>
     public class Bitacora : IRegistroBitacora
     {
         private readonly DAL.Bitacora bitacoraDAL = new DAL.Bitacora();
 
         private const string IP_DESCONOCIDA = "IP desconocida";
 
-        // Largos de las columnas de [Bitacora] (BD/00_Instalacion_Completa.sql): un texto más
-        // largo haría fallar el INSERT y la entrada se perdería; se recorta antes de insertar.
         public const int LargoModulo    = 100;
         public const int LargoActividad = 200;
         public const int LargoDetalle   = 1000;
@@ -30,7 +27,6 @@ namespace Servicios
             return b;
         }
 
-        // >Registra una actividad del usuario en sesión. No lanza si no hay sesión activa.
         public void Registrar(string modulo, string actividad, Criticidad criticidad)
         {
             if (!Seguridad.SessionManager.IsLoggedIn) return;
@@ -62,7 +58,6 @@ namespace Servicios
             }
         }
 
-        // Registra un evento sin requerir sesión activa (p. ej. intentos de login fallidos).
         public void RegistrarSinSesion(string modulo, string actividad, Criticidad criticidad,
                                         int? idUsuario = null, string detalle = null)
         {
@@ -89,21 +84,17 @@ namespace Servicios
             }
         }
 
-        // Consultas 
-        // Devuelve todos los registros de la bitácora.
         public DataTable ObtenerTodos()
         {
             return bitacoraDAL.ObtenerTodos();
         }
 
-        // Devuelve los registros de los últimos N días.
         public DataTable ObtenerUltimosNDias(int dias)
         {
             if (dias < 1) dias = 1;
             return bitacoraDAL.ObtenerUltimosNDias(dias);
         }
 
-        // Búsqueda filtrada por fecha, usuario, actividad y criticidad.
         public DataTable BuscarPorFiltros(
             DateTime? desde, DateTime? hasta,
             int idUsuario, string actividad, int criticidad)
@@ -111,7 +102,6 @@ namespace Servicios
             return bitacoraDAL.BuscarPorFiltros(desde, hasta, idUsuario, actividad, criticidad);
         }
 
-        // Obtiene la IP local del equipo.
         public static string ObtenerIPLocal()
         {
             try

@@ -21,20 +21,17 @@ namespace GUI
             this.btnCancelar = new System.Windows.Forms.Button();
             this.SuspendLayout();
 
-            // ── lblPrompt ──────────────────────────────────────────────────────
             this.lblPrompt.AutoSize  = false;
             this.lblPrompt.Location  = new System.Drawing.Point(16, 16);
             this.lblPrompt.Name      = "lblPrompt";
             this.lblPrompt.Size      = new System.Drawing.Size(388, 40);
             this.lblPrompt.TabIndex  = 0;
 
-            // ── txtInput ───────────────────────────────────────────────────────
             this.txtInput.Location = new System.Drawing.Point(18, 60);
             this.txtInput.Name     = "txtInput";
             this.txtInput.Size     = new System.Drawing.Size(384, 24);
             this.txtInput.TabIndex = 1;
 
-            // ── btnAceptar ─────────────────────────────────────────────────────
             this.btnAceptar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnAceptar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnAceptar.DialogResult = System.Windows.Forms.DialogResult.OK;
@@ -49,7 +46,6 @@ namespace GUI
             this.btnAceptar.Text      = "Aceptar";
             this.btnAceptar.UseVisualStyleBackColor = false;
 
-            // ── btnCancelar ────────────────────────────────────────────────────
             this.btnCancelar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancelar.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(210, 180, 195);
@@ -63,7 +59,6 @@ namespace GUI
             this.btnCancelar.Text      = "Cancelar";
             this.btnCancelar.UseVisualStyleBackColor = true;
 
-            // ── InputDialog ────────────────────────────────────────────────────
             this.AcceptButton    = this.btnAceptar;
             this.BackColor       = System.Drawing.Color.White;
             this.CancelButton    = this.btnCancelar;

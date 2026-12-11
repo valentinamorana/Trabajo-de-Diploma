@@ -26,7 +26,6 @@ namespace GUI
             this.btnCancelar = new System.Windows.Forms.Button();
             this.SuspendLayout();
 
-            // ── lblInfo ────────────────────────────────────────────────────────
             this.lblInfo.Location = new System.Drawing.Point(16, 14);
             this.lblInfo.Name     = "lblInfo";
             this.lblInfo.Size     = new System.Drawing.Size(398, 36);
@@ -34,7 +33,6 @@ namespace GUI
             this.lblInfo.Tag      = "lbl.cambioclave.info";
             this.lblInfo.Text     = "Su contraseña es temporal. Defina una nueva para continuar.";
 
-            // ── lblNueva ───────────────────────────────────────────────────────
             this.lblNueva.Location = new System.Drawing.Point(16, 58);
             this.lblNueva.Name     = "lblNueva";
             this.lblNueva.Size     = new System.Drawing.Size(398, 18);
@@ -42,14 +40,12 @@ namespace GUI
             this.lblNueva.Tag      = "lbl.cambioclave.nueva";
             this.lblNueva.Text     = "Nueva contraseña:";
 
-            // ── txtNueva ───────────────────────────────────────────────────────
             this.txtNueva.Location = new System.Drawing.Point(18, 78);
             this.txtNueva.Name     = "txtNueva";
             this.txtNueva.Size     = new System.Drawing.Size(394, 24);
             this.txtNueva.TabIndex = 2;
             this.txtNueva.UseSystemPasswordChar = true;
 
-            // ── lblRepetir ─────────────────────────────────────────────────────
             this.lblRepetir.Location = new System.Drawing.Point(16, 110);
             this.lblRepetir.Name     = "lblRepetir";
             this.lblRepetir.Size     = new System.Drawing.Size(398, 18);
@@ -57,14 +53,12 @@ namespace GUI
             this.lblRepetir.Tag      = "lbl.cambioclave.repetir";
             this.lblRepetir.Text     = "Repetir contraseña:";
 
-            // ── txtRepetir ─────────────────────────────────────────────────────
             this.txtRepetir.Location = new System.Drawing.Point(18, 130);
             this.txtRepetir.Name     = "txtRepetir";
             this.txtRepetir.Size     = new System.Drawing.Size(394, 24);
             this.txtRepetir.TabIndex = 4;
             this.txtRepetir.UseSystemPasswordChar = true;
 
-            // ── lblReglas ──────────────────────────────────────────────────────
             this.lblReglas.Font      = new System.Drawing.Font("Segoe UI", 8F);
             this.lblReglas.ForeColor = System.Drawing.Color.FromArgb(150, 130, 142);
             this.lblReglas.Location  = new System.Drawing.Point(16, 158);
@@ -74,14 +68,12 @@ namespace GUI
             this.lblReglas.Tag       = "lbl.cambioclave.reglas";
             this.lblReglas.Text      = "Mínimo 8 caracteres, con al menos un número y un carácter especial.";
 
-            // ── lblError ───────────────────────────────────────────────────────
             this.lblError.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(178)))), ((int)(((byte)(58)))), ((int)(((byte)(58)))));
             this.lblError.Location  = new System.Drawing.Point(16, 178);
             this.lblError.Name      = "lblError";
             this.lblError.Size      = new System.Drawing.Size(398, 18);
             this.lblError.TabIndex  = 6;
 
-            // ── btnCambiar ─────────────────────────────────────────────────────
             this.btnCambiar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnCambiar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCambiar.FlatAppearance.BorderSize = 0;
@@ -96,7 +88,6 @@ namespace GUI
             this.btnCambiar.UseVisualStyleBackColor = false;
             this.btnCambiar.Click += new System.EventHandler(this.BtnCambiar_Click);
 
-            // ── btnCancelar ────────────────────────────────────────────────────
             this.btnCancelar.BackColor = System.Drawing.Color.White;
             this.btnCancelar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -111,7 +102,6 @@ namespace GUI
             this.btnCancelar.Text      = "Cancelar";
             this.btnCancelar.UseVisualStyleBackColor = false;
 
-            // ── CambioClaveObligatorioForm ─────────────────────────────────────
             this.AcceptButton    = this.btnCambiar;
             this.BackColor       = System.Drawing.Color.White;
             this.CancelButton    = this.btnCancelar;

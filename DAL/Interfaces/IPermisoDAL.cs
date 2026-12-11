@@ -2,11 +2,6 @@ using System.Collections.Generic;
 
 namespace DAL.Interfaces
 {
-    /// <summary>
-    /// Contrato del acceso a datos de permisos/roles (T04 Composite).
-    /// Permite inyectar el DAL en la BLL y reemplazarlo por un doble de prueba,
-    /// habilitando tests unitarios de la lógica de negocio sin base de datos.
-    /// </summary>
     public interface IPermisoDAL
     {
         List<BE.Componente> ObtenerArbol();
@@ -20,7 +15,5 @@ namespace DAL.Interfaces
         void                BajaComponente(int idPermiso);
         int                 ContarUsuariosPorRol(string rol);
         List<string>        ObtenerUsuariosPorRol(string rol);
-        // Catálogo de NombreMenu de todas las patentes definidas (usado por BLL.PermisosAccion
-        // para saber qué patentes de acción granular existen sin cablearlas a mano).
     }
 }

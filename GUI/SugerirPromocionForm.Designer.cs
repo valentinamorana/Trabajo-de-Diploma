@@ -40,26 +40,17 @@ namespace GUI
             this.panelStatus.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSugerencias)).BeginInit();
             this.SuspendLayout();
-            //
-            // lblPlan
-            //
             this.lblPlan.Location = new System.Drawing.Point(16, 18);
             this.lblPlan.Name = "lblPlan";
             this.lblPlan.Size = new System.Drawing.Size(90, 24);
             this.lblPlan.TabIndex = 0;
             this.lblPlan.Tag = "promocion.plan";
             this.lblPlan.Text = "Plan:";
-            //
-            // cmbPlan
-            //
             this.cmbPlan.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbPlan.Location = new System.Drawing.Point(112, 16);
             this.cmbPlan.Name = "cmbPlan";
             this.cmbPlan.Size = new System.Drawing.Size(220, 21);
             this.cmbPlan.TabIndex = 1;
-            //
-            // lblTipoDescuento
-            //
             this.lblTipoDescuento.Location = new System.Drawing.Point(16, 50);
             this.lblTipoDescuento.Name = "lblTipoDescuento";
             this.lblTipoDescuento.Size = new System.Drawing.Size(90, 23);
@@ -67,17 +58,11 @@ namespace GUI
             this.lblTipoDescuento.Tag = "promocion.tiposugerido";
             this.lblTipoDescuento.Text = "Tipo sugerido:";
             this.lblTipoDescuento.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // cmbTipoDescuento
-            //
             this.cmbTipoDescuento.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbTipoDescuento.Location = new System.Drawing.Point(112, 48);
             this.cmbTipoDescuento.Name = "cmbTipoDescuento";
             this.cmbTipoDescuento.Size = new System.Drawing.Size(160, 21);
             this.cmbTipoDescuento.TabIndex = 5;
-            //
-            // lblIngresoEnRiesgo
-            //
             this.lblIngresoEnRiesgo.Location = new System.Drawing.Point(16, 80);
             this.lblIngresoEnRiesgo.Name = "lblIngresoEnRiesgo";
             this.lblIngresoEnRiesgo.Size = new System.Drawing.Size(90, 23);
@@ -85,9 +70,6 @@ namespace GUI
             this.lblIngresoEnRiesgo.Tag = "promocion.ingresoriesgo";
             this.lblIngresoEnRiesgo.Text = "Ingreso en riesgo:";
             this.lblIngresoEnRiesgo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // numIngresoEnRiesgo
-            //
             this.numIngresoEnRiesgo.DecimalPlaces = 2;
             this.numIngresoEnRiesgo.Location = new System.Drawing.Point(112, 78);
             this.numIngresoEnRiesgo.Maximum = new decimal(new int[] { 10000000, 0, 0, 0 });
@@ -95,18 +77,12 @@ namespace GUI
             this.numIngresoEnRiesgo.Size = new System.Drawing.Size(120, 20);
             this.numIngresoEnRiesgo.TabIndex = 7;
             this.numIngresoEnRiesgo.ValueChanged += new System.EventHandler(this.ActualizarBeneficio);
-            //
-            // lblTasaRetencion
-            //
             this.lblTasaRetencion.Location = new System.Drawing.Point(240, 80);
             this.lblTasaRetencion.Name = "lblTasaRetencion";
             this.lblTasaRetencion.Size = new System.Drawing.Size(120, 23);
             this.lblTasaRetencion.Tag = "promocion.tasaretencion";
             this.lblTasaRetencion.Text = "Retención esperada %:";
             this.lblTasaRetencion.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // numTasaRetencion
-            //
             this.numTasaRetencion.Location = new System.Drawing.Point(362, 78);
             this.numTasaRetencion.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             this.numTasaRetencion.Maximum = new decimal(new int[] { 100, 0, 0, 0 });
@@ -115,32 +91,20 @@ namespace GUI
             this.numTasaRetencion.Size = new System.Drawing.Size(70, 20);
             this.numTasaRetencion.TabIndex = 8;
             this.numTasaRetencion.ValueChanged += new System.EventHandler(this.ActualizarBeneficio);
-            //
-            // lblBeneficioCalculado
-            //
             this.lblBeneficioCalculado.Location = new System.Drawing.Point(452, 140);
             this.lblBeneficioCalculado.Name = "lblBeneficioCalculado";
             this.lblBeneficioCalculado.Size = new System.Drawing.Size(232, 34);
-            //
-            // lblMotivo
-            //
             this.lblMotivo.Location = new System.Drawing.Point(16, 110);
             this.lblMotivo.Name = "lblMotivo";
             this.lblMotivo.Size = new System.Drawing.Size(90, 23);
             this.lblMotivo.TabIndex = 8;
             this.lblMotivo.Tag = "lbl.motivo";
             this.lblMotivo.Text = "Motivo:";
-            //
-            // txtMotivo
-            //
             this.txtMotivo.Location = new System.Drawing.Point(112, 110);
             this.txtMotivo.Multiline = true;
             this.txtMotivo.Name = "txtMotivo";
             this.txtMotivo.Size = new System.Drawing.Size(320, 60);
             this.txtMotivo.TabIndex = 9;
-            //
-            // btnEnviar
-            //
             this.btnEnviar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(140)))), ((int)(((byte)(60)))));
             this.btnEnviar.FlatAppearance.BorderSize = 0;
             this.btnEnviar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -153,9 +117,6 @@ namespace GUI
             this.btnEnviar.Text = "Enviar Sugerencia";
             this.btnEnviar.UseVisualStyleBackColor = false;
             this.btnEnviar.Click += new System.EventHandler(this.BtnEnviar_Click);
-            //
-            // btnAnalizar ("Analizar métricas" → «Reporte de métricas»)
-            //
             this.btnAnalizar.FlatAppearance.BorderSize = 0;
             this.btnAnalizar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAnalizar.ForeColor = System.Drawing.Color.White;
@@ -167,23 +128,14 @@ namespace GUI
             this.btnAnalizar.Text = "Analizar métricas…";
             this.btnAnalizar.UseVisualStyleBackColor = false;
             this.btnAnalizar.Click += new System.EventHandler(this.BtnAnalizar_Click);
-            //
-            // lblOrigen (origen de la métrica de la sugerencia que se está armando)
-            //
             this.lblOrigen.Location = new System.Drawing.Point(452, 80);
             this.lblOrigen.Name = "lblOrigen";
             this.lblOrigen.Size = new System.Drawing.Size(232, 56);
-            //
-            // cmbPeriodo (PN03: período de "Analizar métricas")
-            //
             this.cmbPeriodo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbPeriodo.Location = new System.Drawing.Point(452, 50);
             this.cmbPeriodo.Name = "cmbPeriodo";
             this.cmbPeriodo.Size = new System.Drawing.Size(200, 21);
             this.lblOrigen.TabIndex = 13;
-            //
-            // lblSugerenciasTitulo
-            //
             this.lblSugerenciasTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblSugerenciasTitulo.Location = new System.Drawing.Point(16, 254);
             this.lblSugerenciasTitulo.Name = "lblSugerenciasTitulo";
@@ -191,9 +143,6 @@ namespace GUI
             this.lblSugerenciasTitulo.TabIndex = 14;
             this.lblSugerenciasTitulo.Tag = "promocion.titulosugregistradas";
             this.lblSugerenciasTitulo.Text = "Sugerencias registradas";
-            //
-            // btnImprimirSugerencia
-            //
             this.btnImprimirSugerencia.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnImprimirSugerencia.Enabled = false;
             this.btnImprimirSugerencia.FlatAppearance.BorderSize = 0;
@@ -207,9 +156,6 @@ namespace GUI
             this.btnImprimirSugerencia.Text = "Imprimir sugerencia";
             this.btnImprimirSugerencia.UseVisualStyleBackColor = false;
             this.btnImprimirSugerencia.Click += new System.EventHandler(this.BtnImprimirSugerencia_Click);
-            //
-            // dgvSugerencias
-            //
             this.dgvSugerencias.AllowUserToAddRows = false;
             this.dgvSugerencias.AllowUserToDeleteRows = false;
             this.dgvSugerencias.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
@@ -227,9 +173,6 @@ namespace GUI
             this.dgvSugerencias.Size = new System.Drawing.Size(668, 168);
             this.dgvSugerencias.TabIndex = 16;
             this.dgvSugerencias.SelectionChanged += new System.EventHandler(this.DgvSugerencias_SelectionChanged);
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -238,18 +181,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(700, 26);
             this.panelStatus.TabIndex = 11;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(684, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // SugerirPromocionForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(700, 480);
@@ -286,7 +223,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvSugerencias)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

@@ -3,11 +3,6 @@ using System.Collections.Generic;
 
 namespace BE
 {
-    /// <summary>
-    /// Patrón Composite: T04 Gestión de Perfiles de Usuario.
-    /// Nodo compuesto: representa un grupo de permisos (ej: "Inventario", "Ventas").
-    /// Puede contener tanto Familia como Patente como hijos.
-    /// </summary>
     public class Familia : Componente
     {
         private readonly List<Componente> _hijos = new List<Componente>();
@@ -22,8 +17,6 @@ namespace BE
                 throw new InvalidOperationException(
                     $"Referencia circular directa: '{Nombre}' no puede ser hijo de sí mismo.");
 
-            // Verifica que 'this' no sea ya un descendiente de 'c'.
-            // Si lo fuera, agregar 'c' como hijo de 'this' crearía un ciclo.
             if (ContieneDescendiente(c, this))
                 throw new InvalidOperationException(
                     $"Referencia circular: agregar '{c.Nombre}' como hijo de '{Nombre}' " +
@@ -33,8 +26,6 @@ namespace BE
                 _hijos.Add(c);
         }
 
-        // Retorna true si 'buscado' aparece en el subárbol de 'nodo'.
-        // maxDepth evita recursión infinita si los datos en BD están corrompidos.
         private static bool ContieneDescendiente(Componente nodo, Componente buscado, int depth = 0)
         {
             if (depth > 50)
@@ -49,8 +40,6 @@ namespace BE
             return false;
         }
 
-        // Elimina un hijo específico del nodo compuesto.
-        // No lanza si el hijo no existe: comportamiento silencioso como en Stach.
         public override void QuitarHijo(Componente c)
         {
             if (c != null)
@@ -62,11 +51,6 @@ namespace BE
             _hijos.Clear();
         }
 
-        // Paso RECURSIVO: un compuesto agrega las hojas de TODOS sus hijos. Si un hijo es a su
-        // vez otra Familia/Rol, éste recorre los suyos: la recursión baja hasta las Patentes.
-        // Es el mismo mecanismo que CalcularPrecioBase() de LoteArticulos, que suma recursivamente
-        // (y soporta lotes-dentro-de-lotes igual que acá rol-dentro-de-rol).
-        // 'visitados' evita revisitar nodos compartidos o cortar ante datos cíclicos corruptos.
         internal override void RecolectarPatentes(IDictionary<int, Patente> acumulador, HashSet<int> visitados)
         {
             if (Id != 0 && !visitados.Add(Id)) return;
@@ -76,7 +60,7 @@ namespace BE
 
         public override string ObtenerDescripcion(int nivel = 0)
         {
-            if (nivel > 50) return new string(' ', nivel * 2) + "- ...";   // tope defensivo de profundidad
+            if (nivel > 50) return new string(' ', nivel * 2) + "- ...";
             var sb      = new System.Text.StringBuilder();
             string sangria = new string(' ', nivel * 2);
             string tipo    = this is Rol ? "Rol" : "Familia";

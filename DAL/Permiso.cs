@@ -5,25 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// DAL del Composite de permisos (T04).
-    ///
-    /// FUENTE DE VERDAD EN RUNTIME: la tabla [PermisoRelacion] (aristas padre→hijo). Todo el CRUD
-    /// de autorización lee/escribe ahí.
-    ///
-    /// [RolPermiso] (asignación plana rol→patente) es solo una tabla DE PASO del instalador: el
-    /// script la crea, la usa para sembrar los nodos-rol y las aristas de [PermisoRelacion] y la
-    /// BORRA al terminar (sección 21z5), así que en una base instalada no existe. El C# nunca la
-    /// leyó ni la escribe: el Composite sale siempre de [PermisoRelacion] (3FN: la asignación de
-    /// patentes a roles se guarda una sola vez).
-    /// </summary>
     public class Permiso : BaseDAL, Interfaces.IPermisoDAL
     {
-        // ── T07: Dígito Verificador de PermisoRelacion (formato 2) ─────────────────
-        // Las aristas padre→hijo definen qué puede hacer cada rol: agregar por SQL una patente a
-        // un rol (escalada de privilegios) queda detectado. La tabla tiene clave compuesta, por
-        // eso no usa el DV genérico por Id: el DVH pondera IdPadre e IdHijo y el DVV se calcula
-        // en el orden (IdPadre, IdHijo).
         public const string DV_TablaRelacion = "PermisoRelacion";
         private static readonly string OrdenRelacion = DigitoVerificador.OrdenPor("IdPadre", "IdHijo");
 
@@ -47,8 +30,6 @@ namespace DAL
             return lista;
         }
 
-        // Recalcula el DVH de la arista (si existe) y el DVV desde los DVH almacenados.
-        // El bloqueo del DV ya debe estar tomado en la transacción.
         private static void ActualizarDVRelacionEnTx(SqlConnection cn, SqlTransaction tx, int idPadre, int idHijo)
         {
             using (var cmd = new SqlCommand(
@@ -63,7 +44,6 @@ namespace DAL
             DigitoVerificador.GuardarDVVDesdeAlmacenadosEnTx(cn, tx, DV_TablaRelacion, OrdenRelacion);
         }
 
-        // Recalcula TODAS las aristas (solo recálculo administrativo / inicialización).
         public void RecalcularDVRelaciones()
         {
             new DigitoVerificador().EjecutarConBloqueo(DV_TablaRelacion, (cn, tx) =>
@@ -89,9 +69,6 @@ namespace DAL
             });
         }
 
-        // Construye el árbol Composite completo desde BD.
-        // Lee Permiso (EsFamilia discrimina tipo) y PermisoRelacion (padre→hijo).
-        // Retorna los nodos raíz (Familias sin padre) listas para que BLL las envuelva.
         public List<BE.Componente> ObtenerArbol()
         {
             DataTable dt = acceso.Leer(
@@ -152,9 +129,6 @@ namespace DAL
             return raices;
         }
 
-        // Roles disponibles en el sistema.
-        // T04: los roles son nodos del Composite (EsRol=1), de modo que un rol recién
-        // creado aparece aunque todavía no tenga permisos asignados.
         public List<string> ObtenerRoles()
         {
             var lista = new List<string>();
@@ -174,9 +148,6 @@ namespace DAL
             return lista;
         }
 
-        // ── T04: CRUD del Composite (Patentes / Familias / Roles) ──────────────
-
-        // Devuelve el Id del nodo-rol cuyo Nombre coincide, o 0 si no existe.
         public int ObtenerIdRol(string rolNombre)
         {
             if (string.IsNullOrWhiteSpace(rolNombre)) return 0;
@@ -187,7 +158,6 @@ namespace DAL
             return Convert.ToInt32(t.Rows[0]["IdPermiso"]);
         }
 
-        // Alta de un componente (Patente, Familia o Rol). Devuelve el IdPermiso generado.
         public int AltaComponente(string nombre, string nombreMenu, bool esFamilia, bool esRol, string tipoComponente)
         {
             try
@@ -199,10 +169,7 @@ namespace DAL
                     new[]
                     {
                         new SqlParameter("@nom",  nombre),
-                        // NombreMenu puede ser NOT NULL en esquemas legacy: para familias/roles
-                        // (sin menú propio) se usa el nombre como valor por defecto.
                         new SqlParameter("@menu", (object)(string.IsNullOrEmpty(nombreMenu) ? nombre : nombreMenu)),
-                        // TipoComponente puede ser NOT NULL en esquemas legacy → valor por defecto.
                         new SqlParameter("@tipo", (object)(string.IsNullOrEmpty(tipoComponente) ? "General" : tipoComponente)),
                         new SqlParameter("@fam",  esFamilia || esRol),
                         new SqlParameter("@rol",  esRol)
@@ -215,7 +182,6 @@ namespace DAL
             }
         }
 
-        // Modifica nombre y nombre de menú de un componente.
         public void ModificarComponente(int idPermiso, string nombre, string nombreMenu)
         {
             try
@@ -235,17 +201,10 @@ namespace DAL
             }
         }
 
-        // Baja lógica de un componente (Estado=0) y limpieza de sus relaciones,
-        // tanto como padre (sus hijos) como hijo (en otros nodos).
         public void BajaComponente(int idPermiso)
         {
             try
             {
-                // Envuelto en una transacción explícita (antes viajaba como un solo Escribir() con
-                // dos sentencias, sin EjecutarTransaccion, a diferencia del resto de las operaciones
-                // multi-tabla del proyecto): si el DELETE de relaciones tiene éxito pero el UPDATE de
-                // Estado falla (o viceversa), el componente podía quedar con sus relaciones borradas
-                // pero todavía activo, o dado de baja con relaciones colgantes.
                 acceso.EjecutarTransaccion((conexion, tx) =>
                 {
                     DigitoVerificador.Bloquear(conexion, tx, DV_TablaRelacion);
@@ -257,7 +216,6 @@ namespace DAL
                         cmd.Parameters.AddWithValue("@id", idPermiso);
                         cmd.ExecuteNonQuery();
                     }
-                    // T07: cambió el conjunto de aristas: DVV desde los DVH almacenados.
                     DigitoVerificador.GuardarDVVDesdeAlmacenadosEnTx(conexion, tx, DV_TablaRelacion, OrdenRelacion);
                 });
             }
@@ -267,7 +225,6 @@ namespace DAL
             }
         }
 
-        // Ids de los hijos DIRECTOS de un nodo (un solo nivel).
         public List<int> ObtenerIdsHijos(int idPadre)
         {
             var lista = new List<int>();
@@ -280,13 +237,10 @@ namespace DAL
             return lista;
         }
 
-        // Crea una arista padre→hijo en el árbol Composite (idempotente).
         public void AgregarRelacion(int idPadre, int idHijo)
         {
             try
             {
-                // La arista y su DV se escriben en la MISMA transacción (con el bloqueo del DV
-                // tomado primero): no queda una arista nueva sin DVH válido.
                 acceso.EjecutarTransaccion((cn, tx) =>
                 {
                     DigitoVerificador.Bloquear(cn, tx, DV_TablaRelacion);
@@ -307,7 +261,6 @@ namespace DAL
             }
         }
 
-        // Elimina una arista padre→hijo del árbol Composite.
         public void QuitarRelacion(int idPadre, int idHijo)
         {
             try
@@ -331,8 +284,6 @@ namespace DAL
             }
         }
 
-        // Cantidad de usuarios que tienen asignado el rol.
-        // Cubre el mismo criterio que el login (Rol ?? Perfil).
         private const string FiltroUsuarioRol =
             "(Rol = @rol OR (Rol IS NULL AND Perfil = @rol))";
 
@@ -345,7 +296,6 @@ namespace DAL
             return Convert.ToInt32(t.Rows[0]["Total"]);
         }
 
-        // Nombres de usuario que tienen asignado el rol (para advertir antes de eliminar).
         public List<string> ObtenerUsuariosPorRol(string rol)
         {
             var lista = new List<string>();
@@ -357,6 +307,5 @@ namespace DAL
                 lista.Add(row["Username"].ToString());
             return lista;
         }
-
     }
 }

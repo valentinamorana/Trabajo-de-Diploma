@@ -2,7 +2,6 @@ using System.Collections.Generic;
 
 namespace DAL.Interfaces
 {
-    /// <summary>Contrato del acceso a datos de las claves de emergencia (permite inyección y dobles).</summary>
     public interface IClaveRecuperacionDAL
     {
         void Insertar(string claveHash);

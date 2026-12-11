@@ -37,7 +37,6 @@ namespace GUI
             this.panelBotones.SuspendLayout();
             this.SuspendLayout();
 
-            // ── panelEstado ────────────────────────────────────────────────────
             this.panelEstado.BackColor = System.Drawing.Color.FromArgb(40, 40, 55);
             this.panelEstado.Controls.Add(this.lblEstado);
             this.panelEstado.Dock     = System.Windows.Forms.DockStyle.Top;
@@ -46,7 +45,6 @@ namespace GUI
             this.panelEstado.Padding  = new System.Windows.Forms.Padding(16, 0, 16, 0);
             this.panelEstado.TabIndex = 2;
 
-            // ── lblEstado ──────────────────────────────────────────────────────
             this.lblEstado.Dock      = System.Windows.Forms.DockStyle.Fill;
             this.lblEstado.Font      = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblEstado.ForeColor = System.Drawing.Color.White;
@@ -54,14 +52,12 @@ namespace GUI
             this.lblEstado.TabIndex  = 0;
             this.lblEstado.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 
-            // ── contenedor ─────────────────────────────────────────────────────
             this.contenedor.Controls.Add(this.grid);
             this.contenedor.Controls.Add(this.txtResumen);
             this.contenedor.Dock     = System.Windows.Forms.DockStyle.Fill;
             this.contenedor.Name     = "contenedor";
             this.contenedor.TabIndex = 0;
 
-            // ── grid ───────────────────────────────────────────────────────────
             this.grid.AllowUserToAddRows    = false;
             this.grid.AllowUserToDeleteRows = false;
             this.grid.AutoSizeColumnsMode   = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
@@ -82,7 +78,6 @@ namespace GUI
             this.grid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.grid.TabIndex      = 1;
 
-            // ── columnas de grid ───────────────────────────────────────────────
             this.colId.Name = "cId";
             this.colId.HeaderText = "ID";
             this.colId.FillWeight = 7F;
@@ -113,7 +108,6 @@ namespace GUI
             this.colEsperado.FillWeight = 20F;
             this.colEsperado.Tag = "rec.col.esperado";
 
-            // ── txtResumen ─────────────────────────────────────────────────────
             this.txtResumen.BackColor    = System.Drawing.Color.FromArgb(248, 244, 250);
             this.txtResumen.BorderStyle  = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtResumen.Dock         = System.Windows.Forms.DockStyle.Top;
@@ -126,14 +120,11 @@ namespace GUI
             this.txtResumen.ScrollBars   = System.Windows.Forms.ScrollBars.Vertical;
             this.txtResumen.TabIndex     = 0;
 
-            // ── panelBotones ───────────────────────────────────────────────────
             this.panelBotones.BackColor      = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(250)))));
             this.panelBotones.Controls.Add(this.btnCerrar);
             this.panelBotones.Controls.Add(this.btnBackup);
             this.panelBotones.Controls.Add(this.btnAsumir);
             this.panelBotones.Controls.Add(this.btnReparar);
-            // Sin AcceptButton a propósito: las otras 3 acciones del panel son irreversibles
-            // (reparar/asumir pérdida/restaurar backup): Enter no debe dispararlas por accidente.
             this.CancelButton = this.btnCerrar;
             this.panelBotones.Dock          = System.Windows.Forms.DockStyle.Bottom;
             this.panelBotones.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
@@ -142,7 +133,6 @@ namespace GUI
             this.panelBotones.Padding       = new System.Windows.Forms.Padding(8, 8, 8, 8);
             this.panelBotones.TabIndex      = 1;
 
-            // ── btnCerrar ──────────────────────────────────────────────────────
             this.btnCerrar.BackColor = System.Drawing.Color.FromArgb(120, 120, 135);
             this.btnCerrar.FlatAppearance.BorderSize = 0;
             this.btnCerrar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -155,7 +145,6 @@ namespace GUI
             this.btnCerrar.Width     = 90;
             this.btnCerrar.Click += new System.EventHandler(this.BtnCerrar_Click);
 
-            // ── btnBackup ──────────────────────────────────────────────────────
             this.btnBackup.BackColor = Tema.RosaPrimario;
             this.btnBackup.FlatAppearance.BorderSize = 0;
             this.btnBackup.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -168,7 +157,6 @@ namespace GUI
             this.btnBackup.Width     = 160;
             this.btnBackup.Click += new System.EventHandler(this.BtnBackup_Click);
 
-            // ── btnAsumir ──────────────────────────────────────────────────────
             this.btnAsumir.BackColor = System.Drawing.Color.FromArgb(180, 120, 60);
             this.btnAsumir.FlatAppearance.BorderSize = 0;
             this.btnAsumir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -181,7 +169,6 @@ namespace GUI
             this.btnAsumir.Width     = 140;
             this.btnAsumir.Click += new System.EventHandler(this.BtnAsumir_Click);
 
-            // ── btnReparar ─────────────────────────────────────────────────────
             this.btnReparar.BackColor = System.Drawing.Color.FromArgb(80, 150, 90);
             this.btnReparar.FlatAppearance.BorderSize = 0;
             this.btnReparar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -194,7 +181,6 @@ namespace GUI
             this.btnReparar.Width     = 170;
             this.btnReparar.Click += new System.EventHandler(this.BtnReparar_Click);
 
-            // ── RecuperacionEspejoForm ─────────────────────────────────────────
             this.ClientSize    = new System.Drawing.Size(860, 600);
             this.Controls.Add(this.contenedor);
             this.Controls.Add(this.panelBotones);

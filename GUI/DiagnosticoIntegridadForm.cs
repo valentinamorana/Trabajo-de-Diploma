@@ -11,11 +11,8 @@ namespace GUI
         public DiagnosticoIntegridadForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(gridRotas);
         }
-
-        // ── Ciclo de vida ─────────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -25,8 +22,6 @@ namespace GUI
             CargarHistorial();
         }
 
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
-
         public void UpdateLanguage(Idioma idioma)
         {
             this.Text                   = Tr("diag.frm.titulo",         "Diagnóstico de Integridad");
@@ -34,7 +29,6 @@ namespace GUI
             btnActualizar.Text          = Tr("diag.btn.actualizar",     "Actualizar");
             btnRecalcularTodo.Text      = Tr("diag.btn.recalcular",     "Recalcular Todo");
             btnEspejo.Text              = Tr("diag.btn.espejo",         "Recuperación (Espejo)...");
-            // (botón "Reparar Seleccionadas" eliminado: lo reemplaza la consola del Espejo)
             btnActualizarHist.Text      = Tr("diag.btn.actualizar",     "Actualizar");
 
             if (tabs.TabPages.Count >= 1)
@@ -66,8 +60,6 @@ namespace GUI
             SetH(gridHistorial,"hResultado",   "diag.col.resultado","Resultado");
             SetH(gridHistorial,"hOrigen",      "diag.col.origen",   "Disparado por");
         }
-
-        // ── Carga de datos ────────────────────────────────────────────────────
 
         private void CargarDiagnostico()
         {
@@ -107,9 +99,6 @@ namespace GUI
                         estadoFila);
                 }
 
-                // Tablas adicionales (Cliente / Empleado / Pedido) con DV inválido: se listan
-                // como filas informativas para que el problema sea visible y se sepa que hay que
-                // recalcular (antes una corrupción en Cliente no aparecía por ningún lado).
                 foreach (var tablaCorrupta in diag.TablasAdicionalesCorruptas)
                 {
                     int tIdx = gridRotas.Rows.Add("-",
@@ -120,15 +109,11 @@ namespace GUI
                     gridRotas.Rows[tIdx].ReadOnly = true;
                 }
 
-                // Si no hay NINGÚN problema (ni en Usuario ni en las tablas adicionales),
-                // mostrar el cartel "Todo íntegro" SOBRE la grilla (no como fila en Usuario).
                 bool gridVacio = diag.FilasRotas.Count == 0 && diag.TablasAdicionalesCorruptas.Count == 0;
                 lblGridVacio.Text    = Tr("diag.sinfilas", "Todo íntegro: no hay filas con problemas de integridad.");
                 lblGridVacio.Visible = gridVacio;
                 if (gridVacio) lblGridVacio.BringToFront(); else lblGridVacio.SendToBack();
 
-                // Habilitar el recálculo total si CUALQUIER tabla protegida está comprometida
-                // (incluye Cliente/Empleado/Pedido, no solo Usuario).
                 btnRecalcularTodo.Enabled = !diag.Integro;
             }
             catch (Exception ex)
@@ -138,6 +123,19 @@ namespace GUI
             finally
             {
                 btnActualizar.Enabled = true;
+            }
+        }
+
+        private string TraducirOrigen(string origen)
+        {
+            switch (origen)
+            {
+                case BLL.OrigenVerificacion.Arranque:       return Tr("diag.origen.arranque", "Arranque");
+                case BLL.OrigenVerificacion.Operacion:      return Tr("diag.origen.operacion", "Operación");
+                case BLL.OrigenVerificacion.Manual:         return Tr("diag.origen.manual", "Manual");
+                case BLL.OrigenVerificacion.Timer:          return Tr("diag.origen.timer", "Periódica");
+                case BLL.OrigenVerificacion.Inicializacion: return Tr("diag.origen.inicializacion", "Inicialización");
+                default:                                    return origen;
             }
         }
 
@@ -158,10 +156,8 @@ namespace GUI
                         h.DVVCalculado.ToString(),
                         h.FilasCorruptas.ToString(),
                         h.Resultado ? ok : fallo,
-                        h.DisparadoPor);
+                        TraducirOrigen(h.DisparadoPor));
 
-                    // Corrección pedida: al pasar el mouse sobre una verificación, explicar
-                    // POR QUÉ falló (o por qué está OK). El tooltip se fija en toda la fila.
                     string tip = ConstruirTooltipHistorial(h);
                     foreach (DataGridViewCell celda in gridHistorial.Rows[idx].Cells)
                         celda.ToolTipText = tip;
@@ -169,12 +165,9 @@ namespace GUI
             }
             catch
             {
-                // Si la tabla aún no existe, mostrar vacío silenciosamente
             }
         }
 
-        // Arma el texto del tooltip de una verificación del historial: si FALLÓ, detalla la causa
-        // (DVV que no coincide y/o filas con DVH inválido); si está OK, lo confirma.
         private string ConstruirTooltipHistorial(BE.HistorialIntegridad h)
         {
             if (h.Resultado)
@@ -184,14 +177,12 @@ namespace GUI
             sb.AppendLine(string.Format(
                 Tr("diag.tip.fallo.titulo", "Verificación FALLIDA: tabla {0}"), h.NombreTabla));
 
-            // DVV no coincide → se agregaron/quitaron/reordenaron filas.
             if (h.DVVAlmacenado == null || h.DVVAlmacenado != h.DVVCalculado)
                 sb.AppendLine(string.Format(
                     Tr("diag.tip.dvv.mismatch",
                       "• El DVV no coincide: almacenado {0} ≠ calculado {1} (se insertaron, eliminaron o reordenaron filas)."),
                     h.DVVAlmacenado?.ToString() ?? "-", h.DVVCalculado));
 
-            // Filas con DVH inválido → se modificó el contenido de esas filas.
             if (h.FilasCorruptas > 0)
                 sb.AppendLine(string.Format(
                     Tr("diag.tip.filas.corruptas",
@@ -216,8 +207,6 @@ namespace GUI
                 : Tema.Error;
             e.CellStyle.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
         }
-
-        // ── Acciones ──────────────────────────────────────────────────────────
 
         private void BtnActualizar_Click(object sender, EventArgs e) => CargarDiagnostico();
 

@@ -2,7 +2,6 @@ using System;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>Parámetros del veredicto de una promoción (salen de los umbrales configurables).</summary>
     public class CriterioMedicion
     {
         public decimal HorizonteMeses { get; set; } = CatalogoUmbrales.PorDefecto(CatalogoUmbrales.HorizonteMeses);
@@ -23,22 +22,6 @@ namespace BLL.Inteligencia
         }
     }
 
-    /// <summary>
-    /// PN03 «Medir resultado»: Convierte el «Resultado de la promoción» (BLL.AnalisisPromociones) en
-    /// plata y en una decisión. Cálculo puro (Tests/MedicionPromocionesTests):
-    ///
-    ///   retenidos atribuibles = clientes en juego × mejora de retención (pp) / 100
-    ///   beneficio real        = retenidos atribuibles × precio del plan × horizonte − total descontado
-    ///   ROI real              = beneficio real / total descontado × 100
-    ///   beneficio estimado    = ingreso en riesgo × retención esperada / 100 × horizonte (de la sugerencia)
-    ///   ROI esperado          = (beneficio estimado − total descontado) / total descontado × 100
-    ///   cumplimiento          = mejora lograda / retención esperada × 100
-    ///
-    /// Veredicto (en este orden): sin clientes en juego o sin base → Sin datos; menos días que el mínimo →
-    /// Mantener (todavía es pronto); la retención no mejoró → Dar de baja; cumplimiento menor al mínimo →
-    /// Dar de baja; beneficio real negativo → Dar de baja; vigente, cumple y vence pronto → Extender;
-    /// si no, Mantener.
-    /// </summary>
     public static class MedicionPromociones
     {
         public static BE.MedicionPromocion Evaluar(BE.ResultadoPromocion resultado, BE.Promocion promocion, decimal precioPlan,

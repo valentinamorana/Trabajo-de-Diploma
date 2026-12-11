@@ -5,33 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Usuario.
-    /// Opera sobre la tabla [Usuario] de WardrobeFlowDB.
-    ///
-    /// Columnas de la tabla:
-    ///   IdUsuario         int PK     → alias "Id" en consultas
-    ///   Username          varchar    → nombre de acceso único
-    ///   Clave             varchar    → hash PBKDF2-SHA256 (alias "Contraseña")
-    ///   Rol               varchar    → rol técnico
-    ///   Perfil            varchar    → nombre visible
-    ///   Estado            bit        → 1=activo, 0=bloqueado
-    ///   IntentosFallidos  int        → contador persistente de intentos fallidos
-    /// </summary>
-    /// <summary>
-    /// Hereda de BaseDAL<BE.Usuario>
-    ///   - acceso  → Singleton de BD (heredado, no se redeclara)
-    ///   - ObtenerTodos() y ObtenerPorId() → implementados con SQL de Usuario
-    /// </summary>
     public class Usuario : BaseDAL<BE.Usuario>, Interfaces.IUsuarioDAL
     {
-        // Nota: el script de instalación garantiza todas las columnas de Usuario (bases nuevas y
-        // actualizadas), así que ya no hay consultas de "BD sin migrar". En particular, el viejo
-        // fallback de ObtenerPorUsername NO filtraba Activo=1 y habría dejado entrar a usuarios
-        // archivados si alguna vez se ejecutaba.
-
-        // Estado vigente de un usuario (para revalidar la sesión en BLL.PermisosAccion).
-        // Devuelve null si el usuario ya no existe.
         public (bool Activo, string Perfil, string Rol)? ObtenerVigencia(int idUsuario)
         {
             DataTable t = acceso.Leer(
@@ -44,16 +19,12 @@ namespace DAL
                     r["Rol"]    != DBNull.Value ? r["Rol"].ToString()    : null);
         }
 
-        // Inserta un nuevo usuario con contraseña hasheada y rol asignado.
-        // Estado=1 (activo) e IntentosFallidos=0 por defecto al crear.
-        // El INSERT y el DVH/DVV de la nueva fila van en la misma transacción.
         public void Alta(string username, string clave, string perfil)
         {
             try
             {
                 EscribirConDV((cn, tx) =>
                 {
-                    // Clave generada por el sistema → el usuario debe cambiarla en su primer login.
                     var dt = DigitoVerificador.LeerEnTx(cn, tx,
                         "INSERT INTO Usuario (Username, Clave, Rol, Estado, Perfil, IntentosFallidos, RequiereCambioClave) " +
                         "OUTPUT inserted.IdUsuario " +
@@ -71,8 +42,6 @@ namespace DAL
             }
         }
 
-        // Helper compartido por ObtenerPorUsername y ObtenerPorId.
-        // idiomaDefault se usa cuando la columna IdIdioma no existe en BD (migración v4.0 pendiente).
         private BE.Usuario LeerUsuarioPorQuery(string sql, SqlParameter[] parametros, string idiomaDefault = null)
         {
             DataTable tabla = acceso.Leer(sql, parametros);
@@ -93,15 +62,12 @@ namespace DAL
                 IdIdioma         = tieneIdIdioma && row["IdIdioma"] != DBNull.Value
                                        ? row["IdIdioma"].ToString()
                                        : (idiomaDefault ?? "ES"),
-                // Bloqueo progresivo (columnas opcionales; 0/null si la BD no está migrada).
                 CantidadBloqueos = tabla.Columns.Contains("CantidadBloqueos") && row["CantidadBloqueos"] != DBNull.Value
                                        ? Convert.ToInt32(row["CantidadBloqueos"]) : 0,
                 FechaBloqueo     = tabla.Columns.Contains("FechaBloqueo") && row["FechaBloqueo"] != DBNull.Value
                                        ? (DateTime?)Convert.ToDateTime(row["FechaBloqueo"]) : null,
-                // Cambio de clave obligatorio (columna opcional; false si la BD no está migrada).
                 RequiereCambioClave = tabla.Columns.Contains("RequiereCambioClave") && row["RequiereCambioClave"] != DBNull.Value
                                        && Convert.ToInt32(row["RequiereCambioClave"]) == 1,
-                // Datos administrativos NO sensibles (columnas opcionales; null si BD sin migrar).
                 Nombre          = tabla.Columns.Contains("Nombre")   && row["Nombre"]   != DBNull.Value ? row["Nombre"].ToString()   : null,
                 Apellido        = tabla.Columns.Contains("Apellido") && row["Apellido"] != DBNull.Value ? row["Apellido"].ToString() : null,
                 Email           = tabla.Columns.Contains("Email")    && row["Email"]    != DBNull.Value ? row["Email"].ToString()    : null,
@@ -110,8 +76,6 @@ namespace DAL
             };
         }
 
-        // Busca un usuario por Username para el proceso de Login.
-        // Incluye Estado e IntentosFallidos para el control de bloqueo.
         public BE.Usuario ObtenerPorUsername(string username)
         {
             SqlParameter[] parametros = new SqlParameter[]
@@ -121,7 +85,6 @@ namespace DAL
 
             try
             {
-                // RF-10: los usuarios archivados (Activo=0) NO pueden iniciar sesión.
                 return LeerUsuarioPorQuery(
                     "SELECT IdUsuario AS Id, Username, Clave AS Contraseña, Rol, Perfil, " +
                     "       Estado, IntentosFallidos, ISNULL(IdIdioma, 'ES') AS IdIdioma, " +
@@ -136,8 +99,6 @@ namespace DAL
             }
         }
 
-        // Bloqueo PROGRESIVO: marca el bloqueo con timestamp e incrementa la escala (1/5/15/60 min).
-        // Reemplaza a Bloquear() en el flujo de login.
         public void BloquearConTiempo(int idUsuario)
         {
             try
@@ -153,8 +114,6 @@ namespace DAL
             }
         }
 
-        // Auto-desbloqueo al EXPIRAR el bloqueo temporal: reactiva, limpia intentos y la fecha de
-        // bloqueo (pero conserva CantidadBloqueos: la próxima vez el bloqueo dura más).
         public void AutoDesbloquear(int idUsuario)
         {
             try
@@ -169,9 +128,6 @@ namespace DAL
             }
         }
 
-        // Desbloquea la cuenta de un usuario (Estado=1) y resetea el contador de intentos.
-        // Reset COMPLETO (también la escala de bloqueos y la fecha): es una acción explícita del
-        // Administrador (o de una clave de emergencia), no un auto-desbloqueo por tiempo.
         public void Desbloquear(int idUsuario)
         {
             try
@@ -186,15 +142,9 @@ namespace DAL
             }
         }
 
-        // Ejecuta una acción dentro de una única transacción (commit/rollback automático).
-        // Mismo patrón que DAL.Cliente.EjecutarTransaccion: le da a BLL una forma de componer,
-        // desde afuera de esta clase, varias escrituras en una sola operación atómica.
         public void EjecutarTransaccion(Action<SqlConnection, SqlTransaction> accion)
             => acceso.EjecutarTransaccion(accion);
 
-        // Elimina una fila de Usuario dentro de una transacción ya abierta por el caller (ver
-        // EjecutarTransaccion). Usado por BLL.RecuperacionIntegridad.RepararDesdeEspejo para
-        // borrar inserciones externas detectadas al comparar contra el espejo de integridad.
         public void EliminarEnTx(SqlConnection conexion, SqlTransaction tx, int idUsuario)
         {
             using (var cmd = new SqlCommand("DELETE FROM Usuario WHERE IdUsuario = @id", conexion, tx))
@@ -204,13 +154,8 @@ namespace DAL
             }
         }
 
-        // Revierte una fila de Usuario a los valores legítimos guardados en el espejo de
-        // integridad, dentro de una transacción ya abierta por el caller. Usado por
-        // BLL.RecuperacionIntegridad.RepararDesdeEspejo para deshacer modificaciones externas.
         public void RevertirDesdeEspejoEnTx(SqlConnection conexion, SqlTransaction tx, BE.FilaUsuarioDV valoresEspejo)
         {
-            // Mismos parámetros que el espejo (incluye Activo/RequiereCambioClave/CantidadBloqueos/
-            // FechaBloqueo, que forman parte del DVH desde el formato 2). @dvh no se usa acá.
             using (var cmd = new SqlCommand(
                 "UPDATE Usuario SET Username=@u, Clave=@c, Rol=@r, Perfil=@p, Estado=@e, " +
                 "IntentosFallidos=@i, Activo=@a, RequiereCambioClave=@rc, CantidadBloqueos=@cb, " +
@@ -221,16 +166,9 @@ namespace DAL
             }
         }
 
-        // Incrementa en 1 el contador de intentos fallidos para el username dado y devuelve el
-        // valor RESULTANTE leído en la misma sentencia (OUTPUT inserted): así dos intentos
-        // simultáneos no deciden el bloqueo con una lectura vieja. Devuelve null si el usuario
-        // no existe (o está archivado).
-        // El contador persiste en BD: sobrevive reinicios de la aplicación.
         public int? IncrementarIntentosFallidos(string username)
         {
             int? intentos = null;
-            // T07: IntentosFallidos forma parte del DVH: el incremento y el DVH/DVV van juntos,
-            // para no dejar la fila "corrupta" y bloquear la app en el próximo arranque.
             EscribirConDV((cn, tx) =>
             {
                 var t = DigitoVerificador.LeerEnTx(cn, tx,
@@ -244,10 +182,6 @@ namespace DAL
             return intentos;
         }
 
-        // Tras un login exitoso: resetea a 0 el contador de intentos fallidos Y la escala del
-        // bloqueo progresivo (CantidadBloqueos). La escala cuenta bloqueos CONSECUTIVOS: si el
-        // dueño de la cuenta vuelve a entrar con su clave, el próximo bloqueo arranca de nuevo en
-        // 1 min. Sin este reset, al 5.º bloqueo de toda la vida de la cuenta quedaba permanente.
         public void ResetearIntentosFallidos(string username)
         {
             try
@@ -260,16 +194,10 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                // La transacción ya se revirtió (fila y DV intactos): solo queda el contador sin
-                // resetear, lo que no justifica rechazar un login válido.
                 System.Diagnostics.Trace.TraceError($"[DAL.Usuario.ResetearIntentosFallidos] {ex.Message}");
             }
         }
 
-        // Aplica el snapshot de una versión histórica a la fila activa del usuario.
-        // SOLO restaura datos administrativos NO sensibles (username/nombre/apellido/fecha nac./email);
-        // la contraseña y el estado de bloqueo NUNCA se revierten (no hay rollback de credenciales).
-        // El Username forma parte del DVH → se recalcula en la misma transacción del UPDATE.
         public void RestaurarVersion(BE.VersionUsuario v)
         {
             try
@@ -289,12 +217,10 @@ namespace DAL
             }
         }
 
-        // Actualiza la contraseña de un usuario existente (ya hasheada por la BLL).
         public void ResetearClave(int idUsuario, string claveHasheada)
         {
             try
             {
-                // Clave reseteada por un admin → el usuario debe cambiarla en su próximo login.
                 EscribirConDV(idUsuario,
                     "UPDATE Usuario SET Clave = @clave, RequiereCambioClave = 1 WHERE IdUsuario = @id",
                     new SqlParameter("@clave", claveHasheada));
@@ -305,15 +231,10 @@ namespace DAL
             }
         }
 
-        // Obtiene un usuario por su clave primaria (IdUsuario).
-        // Incluye Estado e IntentosFallidos para el control de bloqueo.
-        // Cambio de clave por el PROPIO usuario (clave ya hasheada por la BLL).
-        // Persiste la nueva clave, baja el flag RequiereCambioClave y recalcula el DVH.
         public void CambiarClave(int idUsuario, string claveHasheada)
         {
             try
             {
-                // El usuario ya eligió su propia clave → deja de ser temporal.
                 EscribirConDV(idUsuario,
                     "UPDATE Usuario SET Clave = @clave, RequiereCambioClave = 0 WHERE IdUsuario = @id",
                     new SqlParameter("@clave", claveHasheada));
@@ -324,9 +245,6 @@ namespace DAL
             }
         }
 
-        // ABM: Modifica los datos administrativos NO sensibles de un usuario (nombre, apellido,
-        // username, fecha de nacimiento, email). El Username forma parte del DVH, por lo que se
-        // recalcula en la misma transacción para no dejar la fila marcada como corrupta.
         public void Modificar(int idUsuario, string nombre, string apellido, string username,
                               DateTime? fechaNacimiento, string email)
         {
@@ -347,7 +265,6 @@ namespace DAL
             }
         }
 
-        // ABM: Cambia el rol/perfil de un usuario. Rol forma parte del DVH → recalcular.
         public void CambiarRol(int idUsuario, string rol)
         {
             try
@@ -383,8 +300,6 @@ namespace DAL
             }
         }
 
-        // Persiste la preferencia de idioma del usuario (por ejemplo 'ES', 'EN', 'RU', 'PT').
-        // Llamado desde BLL cuando el usuario cambia idioma en Menu.
         public void GuardarIdioma(int idUsuario, string idIdioma)
         {
             try
@@ -399,21 +314,11 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                // No es crítico: si falla, el usuario solo pierde la preferencia de idioma.
                 System.Diagnostics.Trace.TraceWarning(
                     $"[DAL.Usuario.GuardarIdioma] Error al guardar idioma para usuario ID {idUsuario}: {ex.Message}");
             }
         }
 
-        // ── T07: Escritura + DV + espejo en UNA transacción ─────────────────────────
-        // Antes la escritura se confirmaba sola y el DVH/DVV se recalculaba DESPUÉS, en otra
-        // transacción y tragándose los errores: si el recálculo fallaba, la fila quedaba con el DV
-        // viejo y el próximo arranque marcaba la base como manipulada (bloqueando a los no admin).
-        // Ahora: se toma el bloqueo del DV de Usuario ANTES de escribir, se escribe, se recalculan
-        // el DVH de las filas tocadas, el DVV (desde los DVH almacenados) y el espejo de
-        // integridad, y recién ahí se confirma. Si algo falla se revierte todo y el error se propaga.
-
-        // Variante general: 'escritura' devuelve los IdUsuario de las filas que tocó.
         private void EscribirConDV(Func<SqlConnection, SqlTransaction, IEnumerable<int>> escritura)
         {
             acceso.EjecutarTransaccion((cn, tx) =>
@@ -423,7 +328,6 @@ namespace DAL
             });
         }
 
-        // Variante para un UPDATE sobre una sola fila: el SQL usa @id para el IdUsuario.
         private void EscribirConDV(int idUsuario, string sql, params SqlParameter[] parametros)
         {
             EscribirConDV((cn, tx) =>
@@ -438,7 +342,6 @@ namespace DAL
             });
         }
 
-        // Ids devueltos por un OUTPUT inserted.IdUsuario.
         private static List<int> IdsDe(DataTable dt)
         {
             var ids = new List<int>();
@@ -446,9 +349,6 @@ namespace DAL
             return ids;
         }
 
-        // Recalcula el DVH de cada fila indicada (si todavía existe), sincroniza el espejo (upsert,
-        // o lo quita si la fila se eliminó) y el DVV desde los DVH ALMACENADOS. Debe correr con el
-        // bloqueo del DV de Usuario tomado. Sin filas, no hace nada.
         private static void ActualizarDVEnTx(SqlConnection cn, SqlTransaction tx, IEnumerable<int> ids)
         {
             bool alguna = false;
@@ -479,21 +379,16 @@ namespace DAL
                 DigitoVerificador.GuardarDVVDesdeAlmacenadosEnTx(cn, tx, "Usuario", "IdUsuario");
         }
 
-        // Lista los usuarios ACTIVOS del sistema (sin contraseña). RF-10: los archivados
-        // (Activo=0) quedan fuera para no contaminar la vista ni las métricas.
         public override List<BE.Usuario> ObtenerTodos()
         {
             return LeerListaUsuarios(soloActivos: true);
         }
 
-        // RF-10: Lista los usuarios ARCHIVADOS (Activo=0), con su FechaBaja, para gestión/purga.
         public List<BE.Usuario> ObtenerArchivados()
         {
             return LeerListaUsuarios(soloActivos: false);
         }
 
-        // Lector compartido por ObtenerTodos / ObtenerArchivados. Filtra por Activo cuando la
-        // columna existe; si la BD aún no está migrada, devuelve todos como activos (fallback).
         private List<BE.Usuario> LeerListaUsuarios(bool soloActivos)
         {
             var lista = new List<BE.Usuario>();
@@ -541,8 +436,6 @@ namespace DAL
             return lista;
         }
 
-        // RF-10: Baja lógica (archivar): el usuario deja de poder loguear y sale de la lista,
-        // pero se conserva su historial para trazabilidad. Recalcula DVH/DVV de la fila.
         public void BajaLogica(int idUsuario)
         {
             try
@@ -557,11 +450,6 @@ namespace DAL
             }
         }
 
-        // RF-10: Eliminación FÍSICA con limpieza de FKs, en una transacción atómica.
-        // Desvincula la bitácora (conserva los registros con usuario NULL), borra el historial
-        // propio del usuario y elimina la fila. En la MISMA transacción recalcula el DVV de Usuario
-        // (y quita la fila del espejo) y el DVH/DVV de los Empleados desvinculados.
-        // Orden de bloqueos del DV: primero Usuario, después Empleado (siempre en ese orden).
         public void EliminarFisico(int idUsuario)
         {
             try
@@ -585,17 +473,13 @@ namespace DAL
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    // Desvincular referencias nullables (preserva los registros de auditoría).
                     Exec("UPDATE Bitacora        SET usuario   = NULL WHERE usuario   = @id");
                     Exec("UPDATE BitacoraNegocio SET IdUsuario = NULL WHERE IdUsuario = @id");
                     Exec("UPDATE PedidoHistorial SET IdUsuario = NULL WHERE IdUsuario = @id");
                     Exec("UPDATE Empleado        SET IdUsuario = NULL WHERE IdUsuario = @id");
-                    // El historial de versiones del usuario se va con el usuario (FK NOT NULL).
                     Exec("DELETE FROM HistorialUsuario WHERE IdUsuario = @id");
                     Exec("DELETE FROM Usuario WHERE IdUsuario = @id");
 
-                    // La fila ya no existe: solo cambia el DVV (desde los DVH almacenados) y se quita
-                    // del espejo. Los Empleados desvinculados cambian su DVH (IdUsuario entra al cálculo).
                     ActualizarDVEnTx(conn, tx, new[] { idUsuario });
                     DigitoVerificador.ActualizarFilasYDVVEnTx(conn, tx, Empleado.DV_Tabla, Empleado.DV_Pk,
                                                               Empleado.DV_Columnas, empleadosDesvinculados);
@@ -607,8 +491,6 @@ namespace DAL
             }
         }
 
-        // RF-10: Registros de negocio de PN03 firmados por el usuario: son la traza de quién creó,
-        // sugirió, dictaminó o resolvió cada promoción (y quién tomó cada decisión comercial). Un usuario con alguno no se purga.
         public bool TieneRegistrosDeNegocio(int idUsuario)
         {
             DataTable t = acceso.Leer(
@@ -618,16 +500,13 @@ namespace DAL
                 "  EXISTS (SELECT 1 FROM Promocion WHERE IdUsuarioAlta = @id) OR " +
                 "  EXISTS (SELECT 1 FROM PromocionHistorial WHERE IdUsuario = @id) OR " +
                 "  EXISTS (SELECT 1 FROM SugerenciaPromocion WHERE IdUsuarioAlta = @id) OR " +
-                // Centro de decisiones comerciales (sección 20o): quién aceptó, descartó o pospuso cada recomendación.
                 "  EXISTS (SELECT 1 FROM DecisionComercial WHERE IdUsuario = @id) OR " +
-                // Metas comerciales (sección 20p): quién fijó cada objetivo mensual.
                 "  EXISTS (SELECT 1 FROM MetaComercial WHERE IdUsuario = @id) " +
                 "THEN 1 ELSE 0 END AS Tiene",
                 new[] { new SqlParameter("@id", idUsuario) });
             return t != null && t.Rows.Count > 0 && Convert.ToInt32(t.Rows[0]["Tiene"]) == 1;
         }
 
-        // RF-10: Cuenta los Administradores ACTIVOS (para impedir borrar el último).
         public int ContarAdministradoresActivos()
         {
             try
@@ -644,8 +523,6 @@ namespace DAL
             }
         }
 
-        // RF-10: Archivados elegibles para purga física: Activo=0 y FechaBaja anterior al
-        // umbral de retención (p. ej. 1 año). Mantiene la base limpia sin perder datos antes de tiempo.
         public List<BE.Usuario> ObtenerArchivadosParaPurga(int diasRetencion)
         {
             var lista = new List<BE.Usuario>();

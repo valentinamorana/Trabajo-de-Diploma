@@ -6,11 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// PdN5: Renovación de suscripción. El Vendedor/Gerencia contacta al cliente por
-    /// fuera del sistema (teléfono/WhatsApp/mail) y carga acá la decisión tomada; el
-    /// patrón Chain of Responsibility (BLL.Manejadores) resuelve el resto.
-    /// </summary>
     public partial class RenovacionSuscripcionForm : FormBase, IIdiomaObserver
     {
         private readonly BLL.Interfaces.IClienteService    _bllCliente    = new BLL.Cliente();
@@ -22,11 +17,9 @@ namespace GUI
         public RenovacionSuscripcionForm()
         {
             InitializeComponent();
-            // Rango de la pausa (antes en el Designer, donde rompía el diseñador de VS).
             dtpPausaHasta.MinDate = DateTime.Today;
             dtpPausaHasta.MaxDate = DateTime.Today.AddMonths(BLL.Manejadores.PausarSuscripcionHandler.MaxMesesPausa);
             cmbModalidad.Items.AddRange(Enum.GetValues(typeof(BE.Builders.ModalidadCobro)).Cast<object>().ToArray());
-            // Se muestra traducida ("Trimestral"); el ítem sigue siendo el enum.
             cmbModalidad.FormattingEnabled = true;
             cmbModalidad.Format += (s, e) =>
             {
@@ -41,8 +34,6 @@ namespace GUI
         {
             base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
-            // Renovar o cambiar de plan sin cobro es solo del Administrador (lo exige BLL.Renovacion);
-            // el resto renueva con una Nueva Contratación que cobra Caja.
             bool esAdmin = false;
             try { esAdmin = new BLL.Usuario().ObtenerUsuarioActivo()?.EsAdministrador == true; } catch { }
             if (!esAdmin)
@@ -71,12 +62,11 @@ namespace GUI
             lblModalidad.Text      = Tr("renov.modalidad", "Modalidad de cobro:");
             btnProcesar.Text       = Tr("renov.procesar", "Procesar");
             btnReanudar.Text       = Tr("renov.reanudar", "Reanudar ahora");
+            Estilos.EstiloFormulario.AlinearFilas((lblCliente, cmbCliente), (lblPlanNuevo, cmbPlanNuevo), (lblModalidad, cmbModalidad));
         }
 
         private void CmbCliente_SelectedIndexChanged(object sender, EventArgs e) => MostrarEstadoActual();
 
-        // CheckedChanged se dispara dos veces por cambio (el radio que se desmarca y el que se
-        // marca): solo se recarga con el que queda marcado.
         private void RbRenovar_CheckedChanged(object sender, EventArgs e)
         {
             if (rbRenovar.Checked) CargarClientes();
@@ -99,16 +89,12 @@ namespace GUI
             if (rbPausar.Checked) CargarClientes();
         }
 
-        // Decisión marcada en los radio buttons.
         private BLL.Manejadores.DecisionRenovacion DecisionMarcada() =>
               rbRenovar.Checked     ? BLL.Manejadores.DecisionRenovacion.Renovar
             : rbCambiarPlan.Checked ? BLL.Manejadores.DecisionRenovacion.CambiarPlan
             : rbPausar.Checked      ? BLL.Manejadores.DecisionRenovacion.Pausar
                                     : BLL.Manejadores.DecisionRenovacion.Baja;
 
-        // Carga los clientes elegibles para la decisión marcada. Qué clientes son elegibles lo
-        // decide la BLL (BLL.Renovacion.ObtenerElegibles). Conserva la selección si el cliente
-        // sigue en la lista.
         private void CargarClientes()
         {
             try
@@ -150,8 +136,6 @@ namespace GUI
             }
         }
 
-        // Lee el cliente seleccionado en el combo (posiblemente desactualizado: es el objeto
-        // cacheado la última vez que se llamó CargarClientes()).
         private void MostrarEstadoActual()
         {
             if (!(cmbCliente.SelectedItem is ClienteItem item))
@@ -165,20 +149,12 @@ namespace GUI
             MostrarEstadoActual(item.Cliente);
         }
 
-        // Muestra el estado de un cliente puntual. BtnProcesar_Click/BtnReanudar_Click le pasan el
-        // objeto RECIÉN releído (y mutado en el lugar por la cadena de Manejadores) tras la acción,
-        // en vez de que esta vuelva a leer cmbCliente.SelectedItem: que seguiría apuntando al
-        // ClienteItem cacheado ANTES de la acción, mostrando el estado/vencimiento anterior aunque
-        // la operación ya se haya aplicado y persistido correctamente.
         private void MostrarEstadoActual(BE.Cliente c)
         {
-            // Un solo fetch del diccionario mergeado (BD + corpus) para las 5 sub-resoluciones,
-            // en vez de que cada Tr(...) lo reconstruya desde cero (Traductor.ObtenerTraducciones).
             var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
             string Tr(string clave, string fallback, object[] args = null) => Traductor.Resolver(clave, fallback, args, t);
 
             string vencimiento = c.FechaVencimiento.HasValue ? c.FechaVencimiento.Value.ToString("d") : Tr("susc.sinfecha", "sin fecha");
-            // El estado lo deriva BE.Cliente; acá solo se elige el texto.
             string estado;
             switch (c.ObtenerEstadoSuscripcion())
             {
@@ -217,9 +193,6 @@ namespace GUI
 
             var modalidad = (BE.Builders.ModalidadCobro)cmbModalidad.SelectedItem;
 
-            // Confirmación antes de procesar: antes se ejecutaba sin ninguna, incluida la opción
-            // "Dar de baja" (irreversible desde esta pantalla), a diferencia del resto de las
-            // pantallas de Suscripciones/Promociones que sí confirman acciones sensibles.
             bool esBaja = decision == BLL.Manejadores.DecisionRenovacion.Baja;
             string bodyConf = esBaja
                 ? Tr("conf.renov.baja.msg", "¿Dar de baja la suscripción de {0}?\n\nEsta acción es irreversible.", new object[] { item.Cliente.NombreCompleto })
@@ -232,26 +205,16 @@ namespace GUI
             try
             {
                 var cliente = _bllCliente.ObtenerPorId(item.Cliente.IdCliente);
-                // El actor lo resuelve la BLL desde la sesión.
                 var resultado = _bllRenovacion.Procesar(this.Text, cliente, decision, idPlanNuevo, modalidad, fechaPausaHasta);
 
                 lblResultado.ForeColor = resultado.Estado == BE.EstadoRenovacion.Pendiente ? Color.DarkOrange : Color.DarkGreen;
                 lblResultado.Text = Tr(resultado.Clave, resultado.Mensaje, resultado.Args);
 
-                // Recarga la lista completa (no solo el estado del cliente actual): la acción
-                // recién procesada puede haber sacado a este cliente (o metido a otros) de la
-                // lista de elegibles para la decisión marcada (ej. ya no está próximo a vencer
-                // tras renovar). Sin esto, un segundo clic en "Procesar" sobre el mismo cliente
-                // reproducía el mismo rechazo confuso que este filtro buscaba evitar.
                 CargarClientes();
             }
             catch (Exception ex)
             {
                 MostrarError(ex);
-                // Si la falla ocurrió después de una escritura parcial, recargar igual: mejor
-                // mostrar el estado real (aunque haya cambiado) que dejar la pantalla congelada
-                // con datos de antes del intento. CargarClientes() ya contiene su propio
-                // try/catch, así que un fallo del refresco no tapa el error ya mostrado arriba.
                 CargarClientes();
             }
         }

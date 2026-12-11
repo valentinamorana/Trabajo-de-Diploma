@@ -4,25 +4,12 @@ using System.Data;
 
 namespace Servicios
 {
-    /// <summary>
-    /// Capa de Servicios: BitacoraNegocio.
-    ///
-    /// Responsabilidades únicas:
-    ///   - ESCRITURA: Registrar() persiste eventos de negocio en [BitacoraNegocio].
-    ///   - LECTURA:   ObtenerTodos() y BuscarPorFiltros() para consultas desde la GUI.
-    ///
-    /// La GUI accede a este servicio únicamente a través de BLL.Bitacora.
-    /// Los eventos de negocio están separados de la tabla [Bitacora] (seguridad/sistema).
-    /// </summary>
     public class BitacoraNegocio : IRegistroBitacoraNegocio
     {
         private readonly DAL.BitacoraNegocio dal = new DAL.BitacoraNegocio();
 
-        // Largo de [BitacoraNegocio].Descripcion: se recorta antes de insertar para no perder el evento.
         public const int LargoDescripcion = 500;
 
-        // Registra un evento de negocio.
-        // IdUsuario se resuelve automáticamente desde SessionManager si hay sesión activa.
         public void Registrar(
             TipoEventoNegocio tipo,
             string descripcion,
@@ -51,20 +38,16 @@ namespace Servicios
             }
             catch (Exception ex)
             {
-                // No interrumpir el flujo de negocio por error de bitácora
                 System.Diagnostics.Trace.TraceError(
                     $"[Servicios.BitacoraNegocio] Error al registrar evento {tipo}: {ex.Message}");
             }
         }
 
-        // Devuelve todos los eventos de negocio ordenados por fecha descendente.
         public DataTable ObtenerTodos()
         {
             return dal.ObtenerTodos();
         }
 
-        // Búsqueda combinada: rango de fechas, tipo de evento, cliente y pedido.
-        // Cualquier parámetro nulo/vacío se ignora en el filtro.
         public DataTable BuscarPorFiltros(
             DateTime? desde, DateTime? hasta,
             string tipo, int? idCliente, int? idPedido)

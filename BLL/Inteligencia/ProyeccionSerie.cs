@@ -4,29 +4,16 @@ using System.Linq;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>Recta ajustada por mínimos cuadrados: y = Ordenada + Pendiente · x (x = 0, 1, 2…).</summary>
     public sealed class AjusteLineal
     {
         public decimal Pendiente { get; internal set; }
         public decimal Ordenada { get; internal set; }
-        /// <summary>Coeficiente de determinación (0 a 1): qué parte de la variación explica la recta.
-        /// null con menos de 2 puntos (no hay variación que explicar).</summary>
         public decimal? R2 { get; internal set; }
         public int Puntos { get; internal set; }
 
         public decimal Estimar(int x) => Ordenada + Pendiente * x;
     }
 
-    /// <summary>
-    /// PN03 «Analizar»: Proyección de series mensuales (altas, bajas, ingresos). Matemática pura, sin
-    /// base de datos ni UI, probada en Tests/InteligenciaComercialTests:
-    ///   · Regresión lineal por mínimos cuadrados:
-    ///       pendiente b = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)²,  ordenada a = ȳ − b·x̄,
-    ///       R² = 1 − Σ(y − ŷ)² / Σ(y − ȳ)²  (si todos los valores son iguales, R² = 1: la recta es exacta).
-    ///   · Promedio móvil: cada mes proyectado es el promedio de los últimos N meses (reales o proyectados).
-    /// Casos borde: serie vacía → proyección en 0; un solo punto → se repite ese valor (pendiente 0);
-    /// una proyección negativa se lleva a 0 (no hay altas, bajas ni ingresos negativos).
-    /// </summary>
     public static class ProyeccionSerie
     {
         public static AjusteLineal RegresionLineal(IList<decimal> serie)
@@ -62,15 +49,8 @@ namespace BLL.Inteligencia
             return ajuste;
         }
 
-        /// <summary>Próximos <paramref name="periodos"/> valores de la recta (no negativos, redondeados a 2 decimales).</summary>
         public static List<decimal> Proyectar(IList<decimal> serie, int periodos) => Proyectar(serie, periodos, 0);
 
-        /// <summary>
-        /// Igual que <see cref="Proyectar(IList{decimal}, int)"/>, pero la proyección empieza
-        /// <paramref name="saltear"/> períodos después del último punto ajustado. Se usa cuando el último
-        /// mes real está incompleto (mes en curso): se excluye de la regresión, pero sigue ocupando su
-        /// lugar en el eje, así que el primer mes proyectado es x = n + 1 y no x = n.
-        /// </summary>
         public static List<decimal> Proyectar(IList<decimal> serie, int periodos, int saltear)
         {
             var resultado = new List<decimal>();
@@ -82,7 +62,6 @@ namespace BLL.Inteligencia
             return resultado;
         }
 
-        /// <summary>Proyección por promedio móvil de <paramref name="ventana"/> meses.</summary>
         public static List<decimal> PromedioMovil(IList<decimal> serie, int ventana, int periodos)
         {
             if (ventana < 1) throw new ArgumentOutOfRangeException(nameof(ventana));

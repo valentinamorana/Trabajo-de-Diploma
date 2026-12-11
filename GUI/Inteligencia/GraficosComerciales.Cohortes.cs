@@ -5,14 +5,8 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>Gráfico de la pestaña Cohortes: curva de retención promedio y la de la peor cohorte.</summary>
     internal static partial class GraficosComerciales
     {
-        /// <summary>
-        /// Curva de retención: % de la cohorte que sigue activo en cada mes desde el alta. La línea llena es
-        /// el promedio ponderado de las cohortes con ese mes completo; la punteada, la peor cohorte (con la
-        /// línea vertical del mes en que se compararon). Los meses parciales de la peor cohorte se marcan huecos.
-        /// </summary>
         public static void CurvaRetencion(Chart chart, BE.MatrizCohortes m)
         {
             string titulo = Tr("cdc.cohorte.grafico.titulo", "Curva de retención por mes desde el alta");

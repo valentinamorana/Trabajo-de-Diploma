@@ -5,22 +5,12 @@ using System.Text;
 
 namespace Seguridad
 {
-    /// <summary>
-    /// Centraliza la criptografia del sistema.
-    /// PBKDF2-SHA256 para contrasenas (unidireccional).
-    /// </summary>
     public static class Encriptador
     {
-        // ── PBKDF2-SHA256: hash unidireccional para contrasenas ──────────────
-
         private const int SaltSize   = 16;
         private const int HashSize   = 32;
         private const int Iterations = 100000;
 
-        /// <summary>
-        /// Genera un hash de la contrasena para guardar en BD.
-        /// Formato: Base64( Salt[16] + Hash[32] ).
-        /// </summary>
         public static string Hash(string contrasena)
         {
             byte[] salt = new byte[SaltSize];
@@ -40,10 +30,6 @@ namespace Seguridad
             }
         }
 
-        /// <summary>
-        /// Verifica si la contrasena ingresada coincide con el hash almacenado en BD.
-        /// Extrae el Salt, rehashea y compara byte a byte.
-        /// </summary>
         public static bool VerificarContrasena(string contrasenaIngresada, string hashAlmacenado)
         {
             byte[] hashBytes = Convert.FromBase64String(hashAlmacenado);
@@ -56,9 +42,6 @@ namespace Seguridad
             {
                 byte[] hashCalculado = pbkdf2.GetBytes(HashSize);
 
-                // Comparación en TIEMPO CONSTANTE: recorre siempre los 32 bytes y acumula
-                // las diferencias con XOR, en vez de cortar en el primer byte distinto. Así
-                // el tiempo de respuesta no filtra cuántos bytes coincidieron (canal lateral).
                 int diferencia = 0;
                 for (int i = 0; i < HashSize; i++)
                     diferencia |= hashBytes[i + SaltSize] ^ hashCalculado[i];
@@ -66,26 +49,13 @@ namespace Seguridad
             }
         }
 
-        // Hash "señuelo" precalculado una sola vez. Se usa para verificar contra un hash
-        // VÁLIDO cuando el usuario no existe, de modo que el login consuma el mismo tiempo
-        // de PBKDF2 que con un usuario real y no se pueda enumerar usuarios por temporización.
         private static readonly string _hashSenuelo = Hash("\0senuelo-sin-usuario\0");
 
-        /// <summary>
-        /// Ejecuta una verificación PBKDF2 contra el hash señuelo. Siempre devuelve false;
-        /// su único objetivo es igualar el costo temporal del camino "usuario inexistente".
-        /// </summary>
         public static bool VerificacionSenuelo(string contrasena)
         {
             return VerificarContrasena(contrasena, _hashSenuelo);
         }
 
-        // ── Validacion de requisitos de contraseña ────────────────────────────
-
-        // Requisitos: minimo 8 caracteres, al menos 1 numero y 1 caracter especial.
-        // Devuelve también la CLAVE de traducción del motivo (una por requisito incumplido),
-        // para que la GUI pueda mostrar el mensaje específico traducido al idioma activo
-        // en vez de un texto genérico (ver BLL.Usuario.CambiarClavePropia).
         public static (bool valida, string clave, string mensaje) ValidarContrasena(string contrasena)
         {
             if (string.IsNullOrWhiteSpace(contrasena) || contrasena.Length < 8)
@@ -109,8 +79,6 @@ namespace Seguridad
             return (true, null, string.Empty);
         }
 
-        // Wrapper trivial sobre Convert.ToBase64String, sin uso fuera de esta clase: bajado a
-        // private (era public sin ningún consumidor externo).
         private static string ConvertirBase64(byte[] data)
         {
             return Convert.ToBase64String(data);

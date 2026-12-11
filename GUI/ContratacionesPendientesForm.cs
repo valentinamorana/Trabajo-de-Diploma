@@ -6,17 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN02, carril Caja del diagrama de actividad:
-    ///   Consultar cola → Calcular importe («Liquidación») → el cliente abona (medio de pago) →
-    ///   ¿Tarjeta de crédito? Sí: ofrecer planes de cuotas → elegir cuotas → recargo y valor de cuota →
-    ///   ¿Se concreta el pago? Sí: Confirmar cobro → «Comprobante» → «Constancia de suscripción»;
-    ///   No: Registrar intento («Intento») → ¿3 intentos? Sí: «Constancia de cancelación».
-    /// Vista "Resueltas" para volver a imprimir comprobantes y constancias.
-    /// Solo muestra datos y llama a BLL.Contratacion: importes, validaciones y cancelación viven ahí.
-    ///
-    /// Accesible desde Menú → Caja → Contrataciones Pendientes (permiso mnuCaja).
-    /// </summary>
     public partial class ContratacionesPendientesForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -34,21 +23,18 @@ namespace GUI
         public ContratacionesPendientesForm()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvContrataciones);
-            // Paleta centralizada (GUI/Tema.cs).
             btnCobrar.BackColor = Tema.Exito;
             btnIntentoFallido.BackColor = Tema.RosaPrimario;
             btnImprimirConstancia.BackColor = Tema.RosaOscuro;
             btnVerIntentos.BackColor = btnImprimirLiquidacion.BackColor = btnImprimirComprobante.BackColor = Tema.TextoMuted;
         }
 
-        // ── Observer de idioma ────────────────────────────────────────────────
-
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
+            CargarContrataciones();
         }
 
         public void UpdateLanguage(Idioma idioma)
@@ -69,8 +55,6 @@ namespace GUI
             tip.SetToolTip(btnRefrescar, Tr("tip.actualizar", "Actualizar"));
             btnRefrescar.Text = Tr("tip.actualizar", "Actualizar");
 
-            // Reconstruir el combo SIN disparar SelectedIndexChanged: antes eso recargaba la
-            // grilla y UpdateLanguage la volvía a cargar (doble consulta al cambiar de idioma).
             int vista = Math.Max(0, cmbVista.SelectedIndex);
             cmbVista.SelectedIndexChanged -= CmbVista_SelectedIndexChanged;
             cmbVista.Items.Clear();
@@ -81,7 +65,6 @@ namespace GUI
             CargarMediosPago();
         }
 
-        // Catálogo de medios de pago (BD). El valor es el Id; el texto visible se traduce.
         private void CargarMediosPago()
         {
             int? actual = (cmbMedioPago.SelectedItem as MedioItem)?.Id;
@@ -97,8 +80,6 @@ namespace GUI
             CargarCuotas();
         }
 
-        // ── ¿Tarjeta de crédito? → Ofrecer planes de cuotas según la modalidad ──
-
         private BE.MedioPago MedioActual()
         {
             var id = MedioSeleccionado();
@@ -109,8 +90,6 @@ namespace GUI
 
         private void CmbCuotas_SelectedIndexChanged(object sender, EventArgs e) => ActualizarDetalleCuotas();
 
-        // Los planes dependen del medio (solo tarjeta de crédito) y de la modalidad de la contratación
-        // seleccionada (no más cuotas que meses que cubre el cobro). BLL aplica las mismas reglas al cobrar.
         private void CargarCuotas()
         {
             cmbCuotas.Items.Clear();
@@ -134,13 +113,10 @@ namespace GUI
 
         private int? PlanCuotasSeleccionado() => cmbCuotas.Items.Count > 0 ? (cmbCuotas.SelectedItem as MedioItem)?.Id : null;
 
-        // «Detalle de financiación»: valor de cuota, recargo y total que abona el cliente.
         private void ActualizarDetalleCuotas()
         {
             lblDetalleCuotas.Text = "";
             var c = ObtenerSeleccionada();
-            // Separación de funciones: se avisa por qué Cobrar/Intento fallido/Anular están deshabilitados
-            // (acá, para que no lo borre el cambio de medio de pago o de cuotas).
             if (c != null && c.PuedeCobrarse() && !c.UsuarioPuedeCobrar && !VistaResueltas)
             {
                 lblDetalleCuotas.Text = Tr("lbl.contr.registraste",
@@ -166,13 +142,11 @@ namespace GUI
 
         private int? MedioSeleccionado() => (cmbMedioPago.SelectedItem as MedioItem)?.Id;
 
-        private void ContratacionesPendientesForm_Load(object sender, EventArgs e) => CargarContrataciones();
+        private void ContratacionesPendientesForm_Load(object sender, EventArgs e) { }
 
         private void BtnRefrescar_Click(object sender, EventArgs e) => CargarContrataciones();
 
         private void CmbVista_SelectedIndexChanged(object sender, EventArgs e) => CargarContrataciones();
-
-        // ── "Consultar cola" / resueltas ─────────────────────────────────────
 
         private void CargarContrataciones()
         {
@@ -252,7 +226,6 @@ namespace GUI
             }
         }
 
-        // Importe a cobrar con el descuento aplicable (pendientes) o el importe cobrado (resueltas).
         private string FormatearMonto(BE.Contratacion c)
         {
             if (VistaResueltas)
@@ -263,7 +236,7 @@ namespace GUI
                     : c.Importe.Value.ToString("C2");
             }
             if (!_importes.TryGetValue(c.IdContratacion, out var liq)) return "-";
-            decimal rebaja = liq.Descuento + liq.CreditoCambioPlan;   // promoción/referido + crédito por upgrade
+            decimal rebaja = liq.Descuento + liq.CreditoCambioPlan;
             return rebaja > 0 ? $"{liq.Total:C2} (-{rebaja:C2})" : liq.Total.ToString("C2");
         }
 
@@ -276,12 +249,9 @@ namespace GUI
 
         private void DgvContrataciones_SelectionChanged(object sender, EventArgs e) => HabilitarAcciones(ObtenerSeleccionada());
 
-        // Acciones habilitadas según el estado de la contratación (predicados de BE).
         private void HabilitarAcciones(BE.Contratacion c)
         {
             bool pendiente = c != null && c.PuedeCobrarse();
-            // Separación de funciones: quien registró la contratación no la resuelve (la BLL calcula
-            // UsuarioPuedeCobrar para el usuario en sesión; el Administrador siempre puede).
             btnCobrar.Enabled = btnIntentoFallido.Enabled = btnAnular.Enabled = pendiente && c.UsuarioPuedeCobrar;
             btnImprimirLiquidacion.Enabled = pendiente;
             cmbMedioPago.Enabled = !VistaResueltas;
@@ -290,8 +260,6 @@ namespace GUI
             btnImprimirConstancia.Enabled = c != null && !c.PuedeCobrarse();
             CargarCuotas();
         }
-
-        // ── ¿Se concreta el pago? Sí → Confirmar cobro → Comprobante → Constancia ─
 
         private void BtnCobrar_Click(object sender, EventArgs e)
         {
@@ -355,9 +323,6 @@ namespace GUI
             }
             catch (Exception ex) { MostrarError(ex); return; }
 
-            // La única impresión que se ofrece tras una acción: el comprobante que se lleva el cliente.
-            // La constancia de suscripción queda en "Imprimir constancia". Va aparte: un error al
-            // imprimir no es un error del cobro, que ya quedó hecho.
             if (Preguntar(Tr("conf.contr.imprimircomprobante", "¿Imprimir el comprobante para el cliente?")))
             {
                 try
@@ -368,8 +333,6 @@ namespace GUI
                 catch (Exception ex) { MostrarError(ex); }
             }
         }
-
-        // ── ¿Se concreta el pago? No → Registrar intento → ¿3 intentos? ───────
 
         private void BtnIntentoFallido_Click(object sender, EventArgs e)
         {
@@ -396,7 +359,6 @@ namespace GUI
                     MostrarError(Tr("msg.contr.cancelada",
                         "Contratación #{0} cancelada: no se concretó el pago en {1} intentos.",
                         new object[] { contratacion.IdContratacion, r.Maximo }));
-                    // La constancia de cancelación se imprime desde "Imprimir constancia".
                 }
                 else
                 {
@@ -409,7 +371,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Anular contratación": el cliente se arrepintió o hubo un error de carga (sin intentos de pago).
         private void BtnAnular_Click(object sender, EventArgs e)
         {
             var contratacion = ObtenerSeleccionada();
@@ -437,8 +398,6 @@ namespace GUI
             }
             catch (Exception ex) { MostrarError(ex); }
         }
-
-        // ── Consultas e impresiones ──────────────────────────────────────────
 
         private void BtnVerIntentos_Click(object sender, EventArgs e)
         {
@@ -482,7 +441,6 @@ namespace GUI
             if (c != null) ImprimirConstancia(c);
         }
 
-        // Constancia de suscripción (Pagada) o de cancelación (Cancelada).
         private void ImprimirConstancia(BE.Contratacion c)
         {
             try

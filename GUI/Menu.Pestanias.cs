@@ -6,39 +6,20 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// PESTAÑAS y PANTALLA DIVIDIDA del Menú principal (parte separada de Menu.cs):
-    ///
-    ///   • Cada pantalla que se abre dentro del Menú (hijo MDI) ocupa todo el espacio de trabajo,
-    ///     sin barra de título propia, y tiene su pestaña en tabsVentanas, debajo del menú. Se cambia
-    ///     de pantalla con un clic en la pestaña y se cierra con la × (o con el botón del medio).
-    ///     No importa desde dónde se abra la pantalla (Menu.AbrirUnico, el Panel de Control, un
-    ///     tablero): se engancha al agregarse al área MDI (MdiClient.ControlAdded).
-    ///   • Pantalla dividida, como en los navegadores: clic derecho en una pestaña → «Fijar a la
-    ///     izquierda». Esa pantalla queda en la mitad izquierda y la mitad derecha muestra la pestaña
-    ///     que se elija. También desde Ventanas Abiertas → Dividir pantalla (la activa a la izquierda).
-    ///
-    /// Las pantallas siguen siendo hijos MDI: ActiveMdiChild, la barra «Usted está en», F1 y la
-    /// lista de Ventanas Abiertas funcionan igual que antes.
-    /// </summary>
     public partial class Menu
     {
-        // Ancho de la franja que separa las dos mitades (se ve el fondo del área MDI).
         private const int SeparacionDivision = 4;
 
         private MdiClient _areaMdi;
         private bool _sincronizandoPestanias;
         private Form _fijadaIzquierda;
-        private TabPage _pestaniaDelMenu;   // pestaña sobre la que se hizo clic derecho
+        private TabPage _pestaniaDelMenu;
 
-        /// <summary>Engancha las pestañas al área MDI. Se llama una vez desde el constructor.</summary>
         private void InicializarPestanias()
         {
             _areaMdi = Controls.OfType<MdiClient>().FirstOrDefault();
             if (_areaMdi == null) return;
 
-            // Orden de acoplado: el último del z-order se acopla primero. Las pestañas van justo
-            // debajo del menú y el área MDI ocupa lo que queda.
             tabsVentanas.BringToFront();
             _areaMdi.BringToFront();
 
@@ -51,16 +32,10 @@ namespace GUI
             };
         }
 
-        // ── Pestañas ────────────────────────────────────────────────────────────
-
         private void AgregarPestania(Form hijo)
         {
             if (tabsVentanas.TabPages.Cast<TabPage>().Any(p => p.Tag == hijo)) return;
 
-            // Sin borde ni tamaños mínimos: la posición y el tamaño los decide Acomodar. El tamaño
-            // mínimo de diseño pasa a ser el mínimo del área desplazable: en una mitad más angosta,
-            // la pantalla muestra barras de desplazamiento en vez de encimar sus controles (los
-            // paneles acoplados se acomodan dentro de ese mínimo, no del espacio visible).
             Size minimoCliente = hijo.MinimumSize.IsEmpty ? Size.Empty
                 : new Size(Math.Max(0, hijo.MinimumSize.Width - (hijo.Width - hijo.ClientSize.Width)),
                            Math.Max(0, hijo.MinimumSize.Height - (hijo.Height - hijo.ClientSize.Height)));
@@ -76,7 +51,6 @@ namespace GUI
 
             hijo.TextChanged += (s, e) => { pestania.Text = TituloPestania(hijo); tabsVentanas.Invalidate(); };
             hijo.FormClosed += (s, e) => QuitarPestania(hijo, pestania);
-            // Si la pantalla se mueve o cambia de tamaño sola (en su Load, por ejemplo), vuelve a su lugar.
             hijo.SizeChanged += (s, e) => Acomodar();
             hijo.LocationChanged += (s, e) => Acomodar();
             Acomodar();
@@ -146,7 +120,6 @@ namespace GUI
 
             using (var fondo = new SolidBrush(activa ? Color.White : Tema.RosaMuyClara))
                 e.Graphics.FillRectangle(fondo, r);
-            // La pantalla fijada a la izquierda se marca con una franja abajo.
             if (_fijadaIzquierda != null && pestania.Tag == _fijadaIzquierda)
                 using (var marca = new SolidBrush(Tema.RosaPrimario))
                     e.Graphics.FillRectangle(marca, r.Left, r.Bottom - 3, r.Width, 3);
@@ -158,12 +131,6 @@ namespace GUI
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
 
-        // ── Pantalla dividida ───────────────────────────────────────────────────
-
-        /// <summary>
-        /// Deja <paramref name="izquierda"/> en la mitad izquierda; la derecha muestra la pestaña
-        /// activa entre las demás (si la fijada era la activa, pasa a la derecha la última usada).
-        /// </summary>
         private void Dividir(Form izquierda)
         {
             if (izquierda == null || izquierda.IsDisposed || MdiChildren.Length < 2) return;
@@ -183,14 +150,9 @@ namespace GUI
 
         private bool _acomodando;
 
-        // Ubica cada pantalla: sin división, todas ocupan el área completa (se ve la activa, que está
-        // al frente); con división, la fijada ocupa la mitad izquierda y las demás la derecha. Se usan
-        // coordenadas y no Dock porque el Dock depende del z-order, y reordenar un hijo MDI lo activa.
         private void Acomodar()
         {
             if (_areaMdi == null || _acomodando) return;
-            // Sin otra pantalla para la mitad derecha (se cerró, o «Cerrar las demás»), la división
-            // se deshace sola: si no, la fijada quedaría en la mitad izquierda con la derecha vacía.
             if (_fijadaIzquierda != null && (_fijadaIzquierda.IsDisposed ||
                 !tabsVentanas.TabPages.Cast<TabPage>().Any(p => p.Tag is Form f && f != _fijadaIzquierda && !f.IsDisposed)))
                 _fijadaIzquierda = null;
@@ -221,8 +183,6 @@ namespace GUI
         private void DividirPantalla_Click(object sender, EventArgs e) => Dividir(ActiveMdiChild);
 
         private void QuitarDivision_Click(object sender, EventArgs e) => QuitarDivision();
-
-        // ── Menú contextual de la pestaña ───────────────────────────────────────
 
         private void MenuPestania_Opening(object sender, CancelEventArgs e)
         {

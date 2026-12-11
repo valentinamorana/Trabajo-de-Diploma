@@ -6,12 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI.Ayuda
 {
-    /// <summary>
-    /// D02: Ayuda en línea: F1 en cualquier pantalla (FormBase o el Menú) abre la ayuda de esa
-    /// pantalla. El texto se busca en las traducciones ("ayuda.&lt;Pantalla&gt;" y
-    /// "ayuda.&lt;Pantalla&gt;.titulo", así se puede traducir) y, si no está, se usa el texto en
-    /// español de este catálogo. Las pantallas sin texto propio muestran la ayuda general.
-    /// </summary>
     internal static class AyudaEnLinea
     {
         private sealed class TemaAyuda
@@ -21,8 +15,6 @@ namespace GUI.Ayuda
             public TemaAyuda(string titulo, string texto) { Titulo = titulo; Texto = texto; }
         }
 
-        // Generado desde la misma fuente que las traducciones ayuda.* del .tsv: es el texto en español
-        // que se muestra si la clave no está en la base.
         private static readonly Dictionary<string, TemaAyuda> Catalogo = new Dictionary<string, TemaAyuda>(StringComparer.Ordinal)
         {
             ["General"] = new TemaAyuda("Ayuda de WardrobeFlow",
@@ -47,7 +39,8 @@ namespace GUI.Ayuda
                 "• Nuevo: registra los datos personales. El plan no se asigna acá: se contrata desde Nueva contratación y queda activo cuando Caja cobra.\n" +
                 "• Si el DNI ya existe, el formulario muestra el error y no se pierde lo cargado.\n" +
                 "• Baja: no se permite si el cliente tiene prendas en uso, una contratación pendiente de pago, un pedido en curso o cargos por daño o pérdida pendientes.\n" +
-                "• Editar no cambia la gracia, la pausa ni el beneficio por referido."),
+                "• Editar no cambia la gracia, la pausa ni el beneficio por referido.\n" +
+                "• Exportar a XML: guarda en XML o JSON (según la extensión elegida) los clientes que muestra la grilla, con el filtro aplicado. Solo viajan sus datos propios; el archivo se propone en la carpeta Clientes."),
 
             ["ClienteForm"] = new TemaAyuda("Datos del cliente",
                 "Complete nombre, apellido, DNI y, opcionalmente, email y cliente que lo refirió.\n" +
@@ -119,7 +112,15 @@ namespace GUI.Ayuda
                 "Alta, edición y cambio de estado de las prendas.\n" +
                 "\n" +
                 "• Una prenda que entró a limpieza en el depósito se puede volver a dejar disponible o dar de baja, sin cargo.\n" +
-                "• Las que volvieron de un cliente se resuelven en Inspección de devolución, y las que el cliente no devuelve, con Reportar pérdida en Pedidos realizados."),
+                "• Las que volvieron de un cliente se resuelven en Inspección de devolución, y las que el cliente no devuelve, con Reportar pérdida en Pedidos realizados.\n" +
+                "• Control de cambios (Depósito): muestra las versiones de la prenda elegida y permite volver a los datos de una anterior."),
+
+            ["PrendaControlCambiosForm"] = new TemaAyuda("Control de cambios de la prenda",
+                "Versiones de los datos de una prenda (CU20-SIS, Depósito).\n" +
+                "\n" +
+                "• Cada alta o modificación deja una versión con la fecha, el usuario y la operación (Alta, Modificación o Reactivación); la activa, en negrita, es la que coincide con los datos actuales.\n" +
+                "• Reactivar versión: la prenda vuelve al nombre, descripción, talle, color, categoría y precio de reposición de la versión elegida, y eso queda como una versión nueva. El estado no cambia.\n" +
+                "• No se puede reactivar la versión activa ni las versiones de una prenda dada de baja."),
 
             ["SugerirPromocionForm"] = new TemaAyuda("Sugerir promoción (Gerencia, PN03)",
                 "1. Elija el período y Analizar métricas: abandono por plan, rotación por categoría e impacto de las promociones en los cobros del período.\n" +
@@ -164,10 +165,10 @@ namespace GUI.Ayuda
             ["BackupForm"] = new TemaAyuda("Copias de seguridad",
                 "Crear, restaurar y eliminar copias de seguridad de la base (solo Administrador). Antes de crear una copia se verifica la integridad de los datos.\n" +
                 "\n" +
-                "Backups automáticos (sin cifrar):\n" +
+                "Backups automáticos (cifrados con la clave del equipo):\n" +
                 "• Al iniciar sesión (cualquier rol), si el último backup es más antiguo que el intervalo configurado (60 minutos por defecto; el Administrador lo cambia con \"Backup automático al iniciar sesión...\").\n" +
                 "• Cada 24 horas mientras la aplicación esté abierta.\n" +
-                "• Rotan entre auto_domingo.bak … auto_sabado.bak (uno por día de la semana) y se restauran sin contraseña.\n" +
+                "• Rotan entre auto_domingo.wfbak … auto_sabado.wfbak (uno por día de la semana) y se restauran sin contraseña, solo en este equipo.\n" +
                 "\n" +
                 "Restablecer datos de demo... (solo Administrador): borra los datos de negocio y vuelve a cargar los de prueba con las fechas corridas a hoy. Antes genera una copia sin cifrar WardrobeFlow_PrevioDemo_<fecha>_<usuario>.bak en la carpeta de backups (se restaura como cualquier otra) y, al terminar, verifica la integridad y reinicia la aplicación."),
 
@@ -337,7 +338,7 @@ namespace GUI.Ayuda
             ["DashboardVendedor"] = new TemaAyuda("Panel de Ventas",
                 "Panel del Vendedor al iniciar sesión.\n" +
                 "\n" +
-                "• Indicadores: pedidos para atender, clientes registrados, contrataciones esperando a Caja y suscripciones por vencer.\n" +
+                "• Indicadores: pedidos para atender, clientes registrados, contrataciones esperando a Caja y suscripciones a gestionar (vencidas o por vencer).\n" +
                 "• Tablero de pedidos: En control de stock, Con faltantes (hay que comunicarlo al cliente) y Separados (hay que formalizarlos).\n" +
                 "• Un clic en el indicador de pedidos o en una tarjeta abre Pedidos de Venta.\n" +
                 "• Actualizar: vuelve a cargar los datos."),
@@ -418,7 +419,17 @@ namespace GUI.Ayuda
                 "Al pedir soporte, informe la versión y el servidor que se ven en esta pantalla.")
         };
 
-        // Texto en español de ux.ayuda.ventana (igual al del .tsv): se agrega a la ayuda general.
+        internal static readonly Dictionary<string, string> ClaveTextoVigente = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Clientes"]          = "ayuda.Clientes.162",
+            ["DashboardVendedor"] = "ayuda.DashboardVendedor.162",
+            ["BackupForm"]        = "ayuda.BackupForm.162",
+            ["Prendas"]           = "ayuda.Prendas.162",
+        };
+
+        internal static string ClaveTexto(string pantalla)
+            => ClaveTextoVigente.TryGetValue(pantalla, out var c) ? c : "ayuda." + pantalla;
+
         private const string AyudaVentanaPrincipal =
             "La ventana principal:\n" +
             "• La barra de estado, al pie, indica dónde está (la ruta del menú, por ejemplo Ventas → Pedidos de Venta), qué puede hacer en esa pantalla y con qué usuario y rol ingresó; «F1: Ayuda» en esa barra también abre la ayuda.\n" +
@@ -426,8 +437,6 @@ namespace GUI.Ayuda
             "• El Panel de Control muestra los indicadores y las tareas del día según su rol.\n" +
             "• Al ingresar por primera vez se abre una guía de primeros pasos para su rol; Sesión › Ver guía de inicio la vuelve a abrir.";
 
-        /// <summary>Abre la ayuda de la pantalla <paramref name="nombrePantalla"/> (nombre de la clase del formulario).</summary>
-        /// <param name="anexo">Texto que la pantalla agrega a su ayuda (p. ej. el glosario de métricas del Centro de decisiones).</param>
         public static void Mostrar(IWin32Window propietario, string nombrePantalla, string anexo = null)
         {
             var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
@@ -438,10 +447,7 @@ namespace GUI.Ayuda
             tema = tema ?? Catalogo["General"];
 
             string titulo = Tr("ayuda." + clave + ".titulo", tema.Titulo);
-            string texto  = Tr("ayuda." + clave, tema.Texto);
-            // Usabilidad: la ayuda general describe también la ventana principal (barra de estado,
-            // tooltips, Panel de Control y guía de primer uso). Clave aparte (ux.ayuda.ventana) para
-            // no superar el largo de Traduccion.Texto ni pisar ayuda.General en bases ya instaladas.
+            string texto  = Tr(ClaveTexto(clave), tema.Texto);
             if (clave == "General")
                 texto += "\n\n" + Tr("ux.ayuda.ventana", AyudaVentanaPrincipal);
             if (!string.IsNullOrWhiteSpace(anexo))

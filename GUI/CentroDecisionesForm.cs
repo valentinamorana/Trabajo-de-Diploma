@@ -11,26 +11,6 @@ using BLLI = BLL.Inteligencia;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN03 «Inteligencia comercial y promociones»: Centro de decisiones comerciales (Gerencia,
-    /// patente mnuSugerenciaPromocion). Recorre el ciclo completo del proceso:
-    ///
-    ///   1. Analizar ........ KPI con variación contra el período anterior + 4 gráficos (tendencia con
-    ///                        proyección, ingreso en riesgo por plan, stock, rotación)
-    ///   2. Recomendaciones . el motor de reglas propone qué hacer, con diagnóstico, motivo, impacto con
-    ///                        su fórmula, confianza y alternativas; Aceptar ejecuta la acción (sugerencia,
-    ///                        contactos, orden de compra, baja o revisión de prendas, solicitud de baja),
-    ///                        Descartar pide motivo, Posponer oculta N días
-    ///   3. Historial ....... las decisiones tomadas, con el impacto estimado contra el real (cierre del ciclo)
-    ///   4. Simulador ....... "¿Qué pasa si…?": costo, beneficio, ROI, retención de equilibrio, curva de
-    ///                        sensibilidad y hasta 3 escenarios comparados; crea la sugerencia (PN03)
-    ///   5. Medir resultado . el «Resultado de la promoción» en tablas y gráfico, con veredicto y botón
-    ///   Metas .............. objetivo mensual por indicador, real, proyección y semáforo
-    ///                        (PanelMetasComerciales; una meta en riesgo sube la prioridad de lo que la mueve)
-    ///
-    /// Toda la lógica vive en BLL.Inteligencia; este formulario solo pide, dibuja y abre pantallas. Las
-    /// lecturas pesadas corren en segundo plano (Task.Run + cursor de espera) sin congelar la interfaz.
-    /// </summary>
     public partial class CentroDecisionesForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -67,8 +47,9 @@ namespace GUI
         public CentroDecisionesForm()
         {
             InitializeComponent();
-            InicializarCohortes();   // pestaña «1b. Cohortes» (CentroDecisionesForm.Cohortes.cs)
-            // Simulador y días de posponer: un número ambiguo ("2.5") no se lee como 25, se explica.
+            tabAnalizar.Layout += (s, e) =>
+                tabAnalizar.AutoScrollMinSize = new System.Drawing.Size(0, flpKpis.Height + pnlAnalizarBarra.Height + tlpGraficos.MinimumSize.Height + 8);
+            InicializarCohortes();
             foreach (var n in new[] { numDiasPosponer, numSimClientesPlan, numSimObjetivo, numSimDescuento, numSimDuracion, numSimRetencion, numSimHorizonte })
                 n.EntradaInvalida += (s, mensaje) => MostrarError(mensaje);
             Estilos.EstiloFormulario.BotonPrimario(btnAnalizar);
@@ -94,7 +75,6 @@ namespace GUI
             Estilos.EstiloFormulario.BotonPrimario(btnAplicarVeredicto);
             foreach (var dgv in new[] { dgvRecomendaciones, dgvOpciones, dgvHistorial, dgvEscenarios, dgvMedicion })
                 Estilos.EstiloFormulario.Grilla(dgv);
-            // Textos largos (títulos, fórmulas): la fila crece en vez de cortar el texto.
             foreach (var dgv in new[] { dgvRecomendaciones, dgvOpciones, dgvHistorial })
             {
                 dgv.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
@@ -104,10 +84,8 @@ namespace GUI
             btnAceptar.Enabled = btnDescartar.Enabled = btnPosponer.Enabled = btnSimularOpcion.Enabled = false;
             btnRegistrarResultado.Enabled = btnHistDescartar.Enabled = btnVerConstancia.Enabled = false;
             btnAplicarVeredicto.Enabled = false;
-            AgregarPestanaMetas();   // CentroDecisionesForm.Metas.cs
+            AgregarPestanaMetas();
         }
-
-        // ══ Ciclo de vida e idioma ══════════════════════════════════════════════
 
         protected override void OnLoad(EventArgs e)
         {
@@ -133,7 +111,6 @@ namespace GUI
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            // Primera carga automática: el panel abre con los últimos 90 días ya analizados.
             BtnAnalizar_Click(this, EventArgs.Empty);
         }
 
@@ -143,7 +120,6 @@ namespace GUI
             RedibujarTodo();
         }
 
-        /// <summary>F1: la ayuda de la pantalla más el glosario de métricas.</summary>
         protected override string AyudaAdicional() => TextosComerciales.GlosarioTexto();
 
         private void Traducir(Idioma idioma)
@@ -236,8 +212,6 @@ namespace GUI
             cmbHistEstado.SelectedIndex = Math.Min(elegido, cmbHistEstado.Items.Count - 1);
         }
 
-        // ══ Período ══════════════════════════════════════════════════════════════
-
         private void CmbPreset_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (cmbPreset.SelectedIndex < 0 || cmbPreset.SelectedIndex == (int)Preset.Personalizado) return;
@@ -257,7 +231,6 @@ namespace GUI
             MostrarComparacion();
         }
 
-        // Si el usuario cambia una fecha a mano, el período pasa a "Personalizado".
         private void DtpPeriodo_ValueChanged(object sender, EventArgs e)
         {
             if (_cargando) return;
@@ -277,8 +250,6 @@ namespace GUI
                      new object[] { dias, desde.AddDays(-dias), desde.AddDays(-1) });
         }
 
-        // ══ Ejecución en segundo plano ═══════════════════════════════════════════
-
         private async Task<T> EjecutarConEsperaAsync<T>(Func<T> operacion)
         {
             Cursor = Cursors.WaitCursor;
@@ -291,8 +262,6 @@ namespace GUI
             }
         }
 
-        // ══ 1. Analizar ══════════════════════════════════════════════════════════
-
         private async void BtnAnalizar_Click(object sender, EventArgs e)
         {
             DateTime desde = dtpDesde.Value.Date, hasta = dtpHasta.Value.Date;
@@ -304,8 +273,7 @@ namespace GUI
                 var (panel, motor, umbrales, mediciones) = await EjecutarConEsperaAsync(() =>
                 {
                     var p = bll.Analizar(Modulo, desde, hasta, idPlan);
-                    cohortes = LeerCohortes(hasta, idPlan);   // pestaña Cohortes (si falla, avisa ahí)
-                    // La pestaña Medir resultado también queda lista (si falla, el análisis sigue).
+                    cohortes = LeerCohortes(hasta, idPlan);
                     List<BE.MedicionPromocion> m;
                     try { m = bll.MedirPromociones(medirDesde, medirHasta); }
                     catch (Exception ex) { System.Diagnostics.Trace.TraceError("[CentroDecisiones] " + ex.Message); m = new List<BE.MedicionPromocion>(); }
@@ -330,13 +298,8 @@ namespace GUI
         private int DiasSilencio() =>
             (int)(_umbrales.TryGetValue(BLLI.CatalogoUmbrales.DiasSilencioDescarte, out var d) ? d : 30m);
 
-        // Inicio del período analizado: una decisión ejecutada antes de esa fecha ya no rige (situación nueva).
         private DateTime InicioAnalisis() => _panel?.Desde ?? DateTime.Today;
 
-        // ── Grillas enlazadas a un DataTable ──
-        // El usuario puede ordenar por cualquier encabezado: eso reordena la VISTA del DataTable, no sus
-        // filas. Por eso el ítem se resuelve por la fila de origen (DataBoundItem), nunca por la posición
-        // en pantalla; las filas del DataTable se cargan en el mismo orden que la lista que representan.
         private static int IndiceFuente(DataGridViewRow fila)
         {
             var drv = fila?.DataBoundItem as DataRowView;
@@ -395,8 +358,6 @@ namespace GUI
             GraficosComerciales.Stock(chartStock, _panel.StockPorCategoria);
             GraficosComerciales.Rotacion(chartRotacion, _panel.MasPedidas, _panel.MenosPedidas);
         }
-
-        // ══ 2. Recomendaciones ═══════════════════════════════════════════════════
 
         private void ChkMostrarOcultas_CheckedChanged(object sender, EventArgs e) => MostrarRecomendaciones();
 
@@ -470,7 +431,6 @@ namespace GUI
 
         private void DgvRecomendaciones_SelectionChanged(object sender, EventArgs e) => MostrarDetalle(RecomendacionSeleccionada());
 
-        // Detalle: qué pasa, por qué, qué hacer (con fórmula), confianza, detalle y la última decisión.
         private void MostrarDetalle(BE.Recomendacion r)
         {
             txtDetalle.Clear();
@@ -481,7 +441,6 @@ namespace GUI
             opciones.Columns.Add("Formula", typeof(string));
             opciones.Columns.Add("Boton", typeof(string));
             bool hay = r != null;
-            // La regla es de la BLL: una decisión final (descartada o ejecutada) bloquea solo mientras rige.
             btnAceptar.Enabled = btnDescartar.Enabled = btnPosponer.Enabled = hay
                 && BLLI.DecisionesComerciales.PuedeDecidirse(r, DateTime.Today, DiasSilencio(), InicioAnalisis());
             if (!hay)
@@ -570,9 +529,6 @@ namespace GUI
 
         private void DgvOpciones_SelectionChanged(object sender, EventArgs e) => ActualizarSimularOpcion();
 
-        // "Simular esta opción": solo para opciones de promoción (plan, %, días y retención). La regla es de la BLL.
-        // Si no se puede, el botón queda deshabilitado y debajo se explica por qué (un botón deshabilitado no
-        // muestra su tooltip).
         private void ActualizarSimularOpcion()
         {
             var opcion = OpcionElegida();
@@ -590,7 +546,6 @@ namespace GUI
                 : motivo);
         }
 
-        // Lleva la opción al simulador con su plan, %, días, retención y clientes objetivo, y simula.
         private void BtnSimularOpcion_Click(object sender, EventArgs e)
         {
             var escenario = BLLI.InteligenciaComercial.EscenarioDesdeOpcion(_panel, OpcionElegida());
@@ -601,7 +556,7 @@ namespace GUI
                 MostrarError(Tr("cdc.sim.opcionnosimulable", "Esta opción no se puede simular: elija una opción de promoción de un plan del análisis."));
                 return;
             }
-            cmbSimPlan.SelectedItem = item;   // carga el escenario base del plan; abajo se pisa con la opción
+            cmbSimPlan.SelectedItem = item;
             _cargando = true;
             try
             {
@@ -624,8 +579,6 @@ namespace GUI
             if (rec == null || Decisiones == null) return;
             int indice = OpcionSeleccionada();
             var opcion = rec.Opciones()[indice];
-            // Antes de registrar la aceptación: permiso para ejecutarla y, si toca prendas, la confirmación
-            // con la lista. Así no queda una decisión aceptada que nadie puede ejecutar.
             if (!PuedeEjecutar(opcion)) return;
             BLLI.PlanAccionPrendas plan = null;
             if (BLLI.AccionesRecomendacion.TocaPrendas(opcion.Accion))
@@ -674,7 +627,6 @@ namespace GUI
             RefrescarDecisiones();
         }
 
-        // La constancia nunca frena la decisión: si no se pudo guardar, se avisa en la barra (no es un diálogo).
         private void AvisarConstancia(BE.DecisionComercial d)
         {
             if (d?.AvisoConstancia == null) return;
@@ -691,8 +643,6 @@ namespace GUI
             _ = CargarHistorialAsync(false);
         }
 
-        // ── Ejecución de la opción aceptada: cada acción hace algo con una operación existente ──
-        // (la regla de qué patente pide cada acción y a qué estado van las prendas es de la BLL).
         private bool PuedeEjecutar(BE.OpcionRecomendacion opcion)
         {
             if (BLLI.AccionesRecomendacion.PuedeEjecutar(opcion, BLL.PermisosAccion.Puede)) return true;
@@ -723,7 +673,6 @@ namespace GUI
                 case BE.AccionRecomendacion.ExportarContactos:
                     if (ExportarContactos(p.Contactos))
                     {
-                        // Guarda a quiénes se contactó: el historial mide después cuántos renovaron.
                         Decisiones.MarcarEjecutadaConDetalle(Modulo, decision.IdDecision, BE.DecisionComercial.DetalleCliente, p.Contactos.Select(c => c.IdCliente));
                         MostrarOk(Tr("cdc.msg.contactos", "Decisión #{0} ejecutada: {1} contacto(s) exportado(s). El historial medirá cuántos renuevan o cambian de plan.",
                             new object[] { decision.IdDecision, p.Contactos.Count }));
@@ -746,7 +695,6 @@ namespace GUI
                     SolicitarBaja(rec, p.IdPromocion, decision);
                     break;
                 default:
-                    // Acción que esta versión ya no tiene: no queda una aceptación muda; se cierra con el motivo.
                     try { Decisiones.DescartarDecision(Modulo, decision.IdDecision, "Acción no disponible en esta versión."); }
                     catch (Exception ex) { System.Diagnostics.Trace.TraceError("[CentroDecisiones] " + ex.Message); }
                     MostrarError(Tr("cdc.msg.accionnodisponible", "La acción de esta opción ya no está disponible: la decisión #{0} se descartó. Vuelva a analizar.",
@@ -758,7 +706,6 @@ namespace GUI
         private void MostrarAceptadaSinEjecutar(BE.DecisionComercial decision) =>
             MostrarOk(Tr("cdc.msg.aceptadasinejecutar", "Decisión #{0} aceptada. Puede ejecutarla más tarde desde esta pantalla.", new object[] { decision.IdDecision }));
 
-        // Abre "Sugerir promoción" precargada; devuelve el ID de la sugerencia registrada (o null).
         private int? AbrirSugerencia(int? idPlan, decimal ingresoEnRiesgo, decimal tasa, string motivo, BE.OrigenMetrica origen)
         {
             if (!BLL.Sesion.TienePermiso(BE.Patentes.SugerenciaPromocion))
@@ -785,7 +732,6 @@ namespace GUI
                 InformeEjecutivo.Contactos(contactos, Tr("cdc.contactos.titulo", "Contactos para la campaña")), this) != null;
         }
 
-        // Prendas: la BLL relee el catálogo y dice cuáles admiten hoy el cambio; acá solo se confirma la lista.
         private BLLI.PlanAccionPrendas PlanificarPrendas(BE.OpcionRecomendacion opcion)
         {
             BLLI.PlanAccionPrendas plan;
@@ -811,7 +757,6 @@ namespace GUI
         private string DestinoPrendas(BLLI.PlanAccionPrendas plan) =>
             plan.Destino == BE.EstadoPrenda.Baja ? Tr("cdc.prendas.destino.baja", "Baja") : Tr("cdc.prendas.destino.limpieza", "En limpieza");
 
-        // La BLL aplica prenda por prenda y, pase lo que pase, deja la decisión Ejecutada con lo que sí cambió.
         private void EjecutarPrendas(BE.DecisionComercial decision, BLLI.PlanAccionPrendas plan)
         {
             if (plan == null) { MostrarAceptadaSinEjecutar(decision); return; }
@@ -865,8 +810,6 @@ namespace GUI
             }, this);
         }
 
-        // ══ 3. Historial de decisiones ═══════════════════════════════════════════
-
         private async void BtnHistFiltrar_Click(object sender, EventArgs e) => await CargarHistorialAsync(true);
 
         private async Task CargarHistorialAsync(bool conEspera)
@@ -903,7 +846,6 @@ namespace GUI
             for (int i = 0; i < enc.Length && i < dgvHistorial.Columns.Count; i++) dgvHistorial.Columns[i].HeaderText = enc[i];
             if (dgvHistorial.Columns.Count > 0) dgvHistorial.Columns[0].FillWeight = 20;
 
-            // Los totales los arma la BLL: las campañas en medición no se suman (el texto lo aclara).
             lblHistResumen.Text = TextosComerciales.ResumenHistorial(BLLI.MedicionDecisiones.Resumir(lista, _medidos));
             DgvHistorial_SelectionChanged(this, EventArgs.Empty);
         }
@@ -925,8 +867,6 @@ namespace GUI
                 ? Tr("cdc.constancia.sin", "Sin constancia: decisión anterior a la versión 1.6.1.")
                 : Tr("cdc.tip.verconstancia", "Muestra lo que se vio al decidir: la recomendación, la opción elegida, los indicadores, los parámetros del análisis, los supuestos y las advertencias. Se puede exportar a XML o JSON."));
         }
-
-        // ── Constancia de la decisión (1.6.1) ──
 
         private void BtnVerConstancia_Click(object sender, EventArgs e)
         {
@@ -967,7 +907,6 @@ namespace GUI
             var d = DecisionSeleccionada();
             if (d == null) return;
             var medicion = _medidos.TryGetValue(d.IdDecision, out var m) ? m : null;
-            // Solo un resultado final se propone como valor; una campaña en medición muestra su avance, sin importe.
             decimal? medido = medicion?.Estado == BE.EstadoMedicion.Medido ? medicion.Valor : null;
             string nota = medido.HasValue ? " " + Tr("cdc.resultado.medido", "El sistema midió {0:C0}.", new object[] { medido.Value })
                         : medicion?.Estado == BE.EstadoMedicion.EnMedicion
@@ -978,7 +917,6 @@ namespace GUI
                    new object[] { d.IdDecision, d.ImpactoEstimado, nota }),
                 (medido ?? d.ResultadoReal ?? 0m).ToString("0.##"));
             if (valor == null) return;
-            // Coma decimal y punto solo para miles: "21600.50" se rechaza (no se lee como 2.160.050).
             if (!EntradaNumerica.TryLeer(valor, Tr("cdc.resultado.invalido", "Ingrese un importe válido."), out var resultado, out var error))
             {
                 MostrarError(error);
@@ -1019,8 +957,6 @@ namespace GUI
             }, this);
         }
 
-        // ══ 4. Simulador ═════════════════════════════════════════════════════════
-
         private void PrepararSimulador()
         {
             int? elegido = (cmbSimPlan.SelectedItem as Item<int?>)?.Valor;
@@ -1036,7 +972,6 @@ namespace GUI
             cmbSimPlan.SelectedItem = item;
         }
 
-        // Al elegir el plan se cargan sus datos del último análisis (editables).
         private void CmbSimPlan_SelectedIndexChanged(object sender, EventArgs e)
         {
             var id = (cmbSimPlan.SelectedItem as Item<int?>)?.Valor;
@@ -1077,7 +1012,6 @@ namespace GUI
             };
         }
 
-        // Cálculo en vivo con los umbrales vigentes (la matemática es BLL.Inteligencia.SimuladorPromocion).
         private void RecalcularSimulacion()
         {
             var escenario = EscenarioActual();
@@ -1145,7 +1079,6 @@ namespace GUI
             RecalcularSimulacion();
         }
 
-        // Escenarios lado a lado: una fila por métrica, una columna por escenario (A, B, C y el actual).
         private void MostrarEscenarios()
         {
             var t = new DataTable();
@@ -1173,7 +1106,6 @@ namespace GUI
                 Fila(Tr("cdc.col.veredicto", "Veredicto"), r => TextosComerciales.VeredictoSimulacion(r.Veredicto));
             }
             dgvEscenarios.DataSource = t;
-            // Una fila por métrica en un orden fijo: ordenar por encabezado no tiene sentido acá.
             foreach (DataGridViewColumn c in dgvEscenarios.Columns) c.SortMode = DataGridViewColumnSortMode.NotSortable;
         }
 
@@ -1189,8 +1121,6 @@ namespace GUI
             if (id.HasValue)
                 MostrarOk(Tr("cdc.msg.sugerenciasim", "Sugerencia #{0} enviada a Administración con este escenario.", new object[] { id }));
         }
-
-        // ══ 5. Medir resultado ═══════════════════════════════════════════════════
 
         private async void BtnMedir_Click(object sender, EventArgs e)
         {
@@ -1245,7 +1175,6 @@ namespace GUI
                 Tr("cdc.medir.roi", "Beneficio real: {0} · ROI real: {1} · ROI esperado: {2}",
                    new object[] { m.BeneficioReal?.ToString("C0") ?? "-", m.RoiReal.HasValue ? m.RoiReal.Value.ToString("0.#") + " %" : "-",
                                   m.RoiEstimado.HasValue ? m.RoiEstimado.Value.ToString("0.#") + " %" : "-" });
-            // Solo hay algo que ejecutar si el veredicto es dar de baja o extender (Mantener: sigue como está).
             bool vigente = m.Promocion?.Estado == BE.EstadoPromocion.Vigente;
             bool accionable = m.Veredicto == BE.VeredictoPromocion.DarDeBaja || m.Veredicto == BE.VeredictoPromocion.Extender;
             btnAplicarVeredicto.Enabled = vigente && accionable;
@@ -1253,7 +1182,6 @@ namespace GUI
                                      : Tr("cdc.accion.baja", "Solicitar la baja de la promoción");
         }
 
-        // El veredicto se aplica como cualquier recomendación: queda registrado como decisión y ejecuta su acción.
         private void BtnAplicarVeredicto_Click(object sender, EventArgs e)
         {
             var m = MedicionSeleccionada();
@@ -1270,8 +1198,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
             RefrescarDecisiones();
         }
-
-        // ══ Umbrales, glosario e informe ═════════════════════════════════════════
 
         private void BtnUmbrales_Click(object sender, EventArgs e)
         {
@@ -1304,11 +1230,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        /// <summary>
-        /// El Informe ejecutivo con lo que muestra la pantalla (análisis, recomendaciones visibles, decisiones,
-        /// escenarios, mediciones, metas, cohortes y los gráficos). Separado del botón para poder generarlo
-        /// sin el diálogo de guardar (pruebas con datos reales).
-        /// </summary>
         internal Exportacion.ReporteExportable ArmarInformeEjecutivo()
         {
             var datos = new InformeEjecutivo.Datos
@@ -1322,7 +1243,7 @@ namespace GUI
                 Metas = MetasParaInforme(),
                 Usuario = BLL.Sesion.Actor
             };
-            datos.Graficos.Add((Tr("cdc.grafico.tendencia", "Tendencia de 6 meses y proyección de 3"), GraficosComerciales.Png(chartTendencia)));
+            datos.Graficos.Add((Tr("cdc.grafico.tendencia", "Tendencia de 6 meses y proyección de 3"), GraficosComerciales.Png(chartTendencia, 1000, 420)));
             datos.Graficos.Add((Tr("cdc.grafico.riesgo", "Ingreso mensual en riesgo por plan"), GraficosComerciales.Png(chartRiesgo)));
             datos.Graficos.Add((Tr("cdc.grafico.stock", "Stock por categoría"), GraficosComerciales.Png(chartStock)));
             datos.Graficos.Add((Tr("cdc.grafico.rotacion", "Rotación: más y menos pedidas"), GraficosComerciales.Png(chartRotacion)));
@@ -1333,8 +1254,6 @@ namespace GUI
             return InformeEjecutivo.Armar(datos);
         }
 
-        // ══ Auxiliares de diálogo ════════════════════════════════════════════════
-
         private string PedirTexto(string titulo, string pregunta, string valorInicial = null)
         {
             using (var dlg = new InputDialog(titulo, pregunta, false))
@@ -1344,6 +1263,5 @@ namespace GUI
                 return dlg.InputText?.Trim();
             }
         }
-
     }
 }

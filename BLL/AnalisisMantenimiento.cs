@@ -4,13 +4,6 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio: Análisis de Tiempos de Mantenimiento (PdN11). Agrupa el
-    /// historial de MantenimientoPrenda (T04-independiente, tabla propia desde la
-    /// migración de PdN4) por prenda y marca las que exceden el umbral de cantidad o
-    /// duración promedio de mantenimientos: señal de una prenda problemática (mala
-    /// calidad, uso intensivo) a evaluar para baja o revisión de proveedor.
-    /// </summary>
     public class AnalisisMantenimiento : Interfaces.IAnalisisMantenimientoService
     {
         private readonly DAL.Interfaces.IMantenimientoPrendaDAL dalMantenimiento;

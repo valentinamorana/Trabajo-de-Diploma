@@ -4,24 +4,11 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Renovaciones en juego» → campaña de renovación con los contactos de esos clientes.
-    ///
-    /// Cuenta los clientes con la suscripción vencida (hasta 30 días) o por vencer dentro de DiasPorVencer
-    /// días (los pausados no: no pagan mientras dura la pausa).
-    ///   dinero en juego = Σ precio mensual de sus planes
-    ///   impacto         = dinero en juego × TasaRecuperoCobroPct / 100
-    /// Al aceptarla se exportan los contactos (CSV) para la campaña, la decisión queda Ejecutada y guarda a
-    /// quiénes se contactó: el Historial mide después el resultado real = Σ precio del plan de los
-    /// contactados que renovaron o cambiaron de plan después de la decisión (MedicionCampanias).
-    /// Prioridad Alta si ya hay suscripciones vencidas.
-    /// </summary>
     public class ReglaRenovaciones : ReglaBase
     {
         public const string Codigo = "Renovaciones";
         public override string Tipo => Codigo;
 
-        /// <summary>Una suscripción vencida hace más de estos días ya no se considera "en juego".</summary>
         public const int DiasMaximoVencida = 30;
 
         public override IEnumerable<BE.Recomendacion> Evaluar(BE.ContextoComercial ctx)

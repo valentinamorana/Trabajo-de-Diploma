@@ -6,31 +6,12 @@ using System.Globalization;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: T07 Tabla ESPEJO de integridad (Usuario_Seguridad).
-    ///
-    /// Mantiene una copia sombra de los campos que entran al DVH de cada usuario, más su DVH.
-    /// La app la sincroniza con cada escritura LEGÍTIMA (junto al recálculo del DVH), de modo que
-    /// el espejo siempre refleja el "último estado válido conocido". Eso habilita dos cosas que el
-    /// DVH solo no permite:
-    ///   1. DIAGNÓSTICO a nivel de campo: comparar la fila actual contra el espejo para saber QUÉ
-    ///      campo fue alterado (no solo "esta fila no coincide").
-    ///   2. REPARACIÓN a valores legítimos: restaurar el dato bueno desde el espejo, sin necesitar
-    ///      un backup completo de la base.
-    ///   3. AUTENTICACIÓN de emergencia: si la tabla Usuario no es íntegra, el login se valida
-    ///      contra el espejo (ver BLL.Usuario.AutenticarContraEspejo).
-    ///
-    /// Inspirado en la tabla 'Usuario_Seguridad' del proyecto de referencia (Agus).
-    /// El script de instalación crea la tabla y sus columnas (sección 22), así que no hay modo
-    /// "sin migrar": los errores se propagan.
-    /// </summary>
     public class EspejoUsuario : BaseDAL
     {
         private const string Columnas =
             "IdUsuario, Username, Clave, Rol, Perfil, Estado, IntentosFallidos, " +
             "Activo, RequiereCambioClave, CantidadBloqueos, FechaBloqueo, DVH";
 
-        // Indica si la tabla espejo existe.
         public bool Existe()
         {
             DataTable dt = acceso.Leer(
@@ -38,8 +19,6 @@ namespace DAL
             return dt != null && dt.Rows.Count > 0;
         }
 
-        // Lee todas las filas del espejo, ordenadas por IdUsuario. Reusa BE.FilaUsuarioDV para que
-        // el DVH se calcule con CamposParaDVH() exactamente igual que sobre la tabla real.
         public List<BE.FilaUsuarioDV> ObtenerFilas()
         {
             var lista = new List<BE.FilaUsuarioDV>();
@@ -49,7 +28,6 @@ namespace DAL
             return lista;
         }
 
-        // Fila del espejo de un usuario por nombre (null si no está).
         public BE.FilaUsuarioDV ObtenerPorUsername(string username)
         {
             DataTable dt = acceso.Leer(
@@ -58,9 +36,6 @@ namespace DAL
             return dt == null || dt.Rows.Count == 0 ? null : DigitoVerificador.MapearFilaUsuario(dt.Rows[0]);
         }
 
-        // Inserta o actualiza (upsert) la fila del espejo para un usuario. La llama DAL.Usuario tras
-        // cada escritura legítima, dentro de la MISMA transacción que la escritura y el recálculo de
-        // su DVH: o quedan los tres (fila, DV y espejo) o no queda ninguno.
         internal static void UpsertEnTx(SqlConnection cn, SqlTransaction tx, BE.FilaUsuarioDV fila)
         {
             if (fila == null) return;
@@ -80,8 +55,6 @@ namespace DAL
             }
         }
 
-        // Elimina una fila del espejo (cuando se da de baja FÍSICA un usuario legítimamente),
-        // dentro de la transacción de la baja.
         internal static void EliminarEnTx(SqlConnection cn, SqlTransaction tx, int idUsuario)
         {
             using (var cmd = new SqlCommand("DELETE FROM Usuario_Seguridad WHERE IdUsuario = @id", cn, tx))
@@ -91,9 +64,6 @@ namespace DAL
             }
         }
 
-        // Reconstruye TODO el espejo desde una lista de filas legítimas (wipe + reinsert), en una
-        // transacción atómica. Se usa tras "Recalcular Todo"/"Asumir pérdida" y en la inicialización
-        // tras instalar, donde el espejo debe quedar idéntico al estado aceptado como válido.
         public void Reconstruir(List<BE.FilaUsuarioDV> filas)
         {
             if (filas == null) return;
@@ -115,14 +85,12 @@ namespace DAL
             });
         }
 
-        // Convierte la FechaBloqueo normalizada (texto invariante) de vuelta a DATETIME.
         public static object FechaDesdeTexto(string texto)
         {
             if (string.IsNullOrEmpty(texto)) return DBNull.Value;
             return DateTime.ParseExact(texto, DigitoVerificador.FormatoFecha, CultureInfo.InvariantCulture);
         }
 
-        // Arma los SqlParameter de una fila del espejo a partir del DTO de DVH.
         internal static SqlParameter[] ParametrosFila(BE.FilaUsuarioDV f)
         {
             return new SqlParameter[]

@@ -11,10 +11,8 @@ namespace GUI
         private readonly BLL.Usuario        _bllUsuario  = new BLL.Usuario();
 
         private List<BE.VersionUsuario> _versiones = new List<BE.VersionUsuario>();
-        private int _preseleccionarId = 0;   // si >0, se preselecciona ese usuario al abrir
+        private int _preseleccionarId = 0;
 
-        // A02 Serialización: si no es null, la grilla muestra las versiones de un archivo XML o JSON
-        // importado (no las de la base) y "Restaurar" usa el flujo de versión importada.
         private BE.HistorialUsuarioXml _importado;
         private string _archivoImportado;
 
@@ -23,7 +21,6 @@ namespace GUI
             InitializeComponent();
         }
 
-        // Abre el historial ya filtrado a un usuario concreto (desde Administración de Usuarios).
         public VersionHistorialForm(int idUsuario) : this()
         {
             _preseleccionarId = idUsuario;
@@ -31,11 +28,10 @@ namespace GUI
 
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
             CargarUsuarios();
 
-            // Si se abrió para un usuario concreto, preseleccionarlo y cargar su historial.
             if (_preseleccionarId > 0)
             {
                 cboUsuario.SelectedValue = _preseleccionarId;
@@ -82,8 +78,6 @@ namespace GUI
             }
         }
 
-        // Deshabilitado por diseño (ver Designer); solo se habilita con una fila seleccionada:
-        // mismo patrón que PedidoHistorialForm.Dgv_SelectionChanged.
         private void Dgv_SelectionChanged(object sender, EventArgs e)
         {
             btnRestaurar.Enabled = dgv.SelectedRows.Count > 0;
@@ -99,7 +93,7 @@ namespace GUI
             {
                 int idUsuario = (int)cboUsuario.SelectedValue;
                 _versiones = _bll.ObtenerPorUsuario(idUsuario);
-                _importado = null;            // vuelve a mostrar el historial de la base
+                _importado = null;
                 _archivoImportado = null;
                 MostrarOrigen();
                 CargarGrilla();
@@ -110,16 +104,10 @@ namespace GUI
             }
         }
 
-        // Muestra el historial como VERSIONES (snapshots) del usuario: una fila por cada GUARDADO.
-        // Cada fila es un estado completo en un instante dado (modelo snapshot/Memento), con su Id de
-        // versión, fecha, autor y el detalle de qué cambió en ese guardado. "Restaurar" deja al usuario
-        // EXACTAMENTE en el estado de la versión elegida (punto en el tiempo), sin arrastrar ni perder
-        // los demás guardados. Solo datos administrativos NO sensibles (la contraseña nunca se versiona).
         private void CargarGrilla()
         {
             dgv.Rows.Clear();
 
-            // Más reciente primero (el DAL ya devuelve ORDER BY Fecha DESC; se reordena por las dudas).
             var orden = new List<BE.VersionUsuario>(_versiones);
             orden.Sort((a, b) =>
             {
@@ -131,22 +119,16 @@ namespace GUI
             {
                 string fechaTxt    = v.Fecha.ToString("dd/MM/yyyy HH:mm:ss");
                 string registroTxt = $"{v.UsernameSnapshot} (ID {v.IdUsuario})";
-                // Si esta versión proviene de una restauración, se marca en "Modificado por".
                 string actorTxt = EsRestauracion(v)
                     ? $"{v.Actor} · {Tr("hist.rollback", "rollback")}"
                     : v.Actor;
-                // Versión leída de un archivo XML o JSON (no está en la base): se marca como "importada".
                 if (_importado != null)
                     actorTxt = $"{actorTxt} · {Tr("hist.importada", "importada")}";
 
-                // colId = Id de ESTA versión: "Restaurar" deja al usuario en el estado de este snapshot.
                 dgv.Rows.Add(new object[] { v.Id, registroTxt, fechaTxt, actorTxt, v.Detalle ?? "" });
             }
         }
 
-        // Una versión proviene de un rollback si su detalle es una restauración (formato nuevo
-        // "Restauración a versión..." o el legacy "...antes de restaurar..."). Marcador interno
-        // en español: no es texto de UI, solo se usa para detectar el origen.
         private static bool EsRestauracion(BE.VersionUsuario v)
         {
             if (string.IsNullOrEmpty(v.Detalle)) return false;
@@ -165,15 +147,12 @@ namespace GUI
                 return;
             }
 
-            // colId = Id de la versión seleccionada: restaurarla deja al usuario EXACTAMENTE en el
-            // estado de ese snapshot (punto en el tiempo), sin tocar los demás guardados del historial.
             int idVersion = Convert.ToInt32(dgv.CurrentRow.Cells["colId"].Value);
             var version = _versiones.Find(v => v.Id == idVersion);
             if (version == null) return;
 
             string fechaTxt = version.Fecha.ToString("dd/MM/yyyy HH:mm:ss");
             string fnac     = version.FechaNacSnapshot?.ToString("d") ?? "-";
-            // Estado completo al que volverá el usuario (datos administrativos no sensibles).
             string estado =
                 $"{Tr("lbl.ver.campo.usuario", "Usuario")}: {version.UsernameSnapshot}\n" +
                 $"{Tr("lbl.ver.campo.nombre", "Nombre")}: {version.NombreSnapshot}\n" +
@@ -193,8 +172,6 @@ namespace GUI
 
             try
             {
-                // Mismo flujo de restauración (permiso, nombre en uso, DV, snapshot y bitácora):
-                // la BLL solo cambia de dónde toma el Memento (la base o el archivo importado).
                 if (_importado != null)
                     _bll.RestaurarVersionImportada(this.Text, _importado, idVersion);
                 else
@@ -204,13 +181,11 @@ namespace GUI
                     Tr("rpt.dlg.exito.titulo",       "Éxito"),
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Se vuelve al historial de la base del usuario restaurado (allí aparece el rollback).
                 cboUsuario.SelectedValue = version.IdUsuario;
                 if (cboUsuario.SelectedValue != null)
                     btnCargar_Click(null, EventArgs.Empty);
                 else
                 {
-                    // Usuario fuera de la lista (p. ej. archivado): se sale del modo "importado".
                     _importado = null;
                     _archivoImportado = null;
                     _versiones.Clear();
@@ -224,10 +199,6 @@ namespace GUI
             }
         }
 
-        // ══ A02 Serialización: exportar / importar las versiones (Mementos) a XML o JSON ═════════
-
-        // Carpeta inicial de los diálogos: %LOCALAPPDATA%\WardrobeFlow\Versiones (la crea si falta).
-        // Si no se pudiera crear, el diálogo abre en su carpeta por defecto.
         private string CarpetaInicial()
         {
             try { return BLL.VersionUsuario.PrepararCarpetaVersiones(); }
@@ -252,8 +223,6 @@ namespace GUI
 
             using (var dlg = new SaveFileDialog
             {
-                // XML o JSON: el formato lo decide la extensión elegida (BLL → FabricaSerializadores).
-                // DefaultExt: si se escribe un nombre sin extensión, toma la del tipo elegido.
                 Filter           = Tr("dlg.filtro.serial.guardar", "Archivos XML (*.xml)|*.xml|Archivos JSON (*.json)|*.json"),
                 DefaultExt       = "xml",
                 AddExtension     = true,
@@ -286,7 +255,6 @@ namespace GUI
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    // La BLL deserializa y valida (formato, coherencia y que el usuario exista).
                     _importado        = _bll.Importar(this.Text, dlg.FileName);
                     _archivoImportado = dlg.FileName;
                     _versiones        = new List<BE.VersionUsuario>(_importado.Versiones);
@@ -298,7 +266,6 @@ namespace GUI
             }
         }
 
-        // Indica de dónde salen las versiones de la grilla: la base o un archivo importado.
         private void MostrarOrigen()
         {
             if (_importado == null)

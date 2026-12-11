@@ -2,23 +2,6 @@ using System;
 
 namespace BLL
 {
-    /// <summary>
-    /// PN04: Casos de uso de Depósito que terminan una prenda con cargo al cliente:
-    ///   • CU05-DEP Inspeccionar Devolución: la prenda devuelta (En Limpieza) reingresa sin
-    ///     cargo (<see cref="AprobarReingreso"/>) o se da de baja cobrando la reposición
-    ///     (<see cref="DarDeBajaConCargo"/>).
-    ///   • CU06-DEP Reportar Prenda Perdida: la prenda En Uso se da de baja con cargo
-    ///     (<see cref="ReportarPerdida"/>), solo si el pedido se entregó hace 30 días o más
-    ///     (compra tácita, <see cref="Politicas.PoliticaCompraTacita"/>).
-    ///
-    /// Patrón State: la baja no asigna el estado a mano; el estado actual de la prenda
-    /// (BE.Estados) decide si la transición a Baja es válida y la aplica (ControlarEstado).
-    ///
-    /// Antes la GUI orquestaba BLL.CargoPrenda.RegistrarCargo + BLL.Prenda.CambiarEstado(Baja)
-    /// como dos llamadas sueltas, sin transacción. Ahora cargo y baja se persisten en UNA
-    /// transacción (DAL.InspeccionDevolucion) y la GUI solo llama a estos métodos.
-    /// Permisos: los mismos que ya exigían esos dos servicios (StockEditar, fallback Stock).
-    /// </summary>
     public class InspeccionDevolucion
     {
         private readonly DAL.Interfaces.IInspeccionDevolucionDAL _dal;
@@ -39,29 +22,18 @@ namespace BLL
             _hoy    = hoy ?? (() => DateTime.Today);
             _dal    = dal    ?? throw new ArgumentNullException(nameof(dal));
             _prenda = prenda ?? throw new ArgumentNullException(nameof(prenda));
-            _cargo  = new CargoPrenda(new DAL.CargoPrenda());   // solo para ValidarDatos (sin acceso a datos)
+            _cargo  = new CargoPrenda(new DAL.CargoPrenda());
         }
 
-        /// <summary>
-        /// Camino A: reingresa a Disponible sin cargo. Solo para una prenda de la cola de inspección:
-        /// las que entraron a limpieza en el depósito se liberan desde Prendas.
-        /// </summary>
         public void AprobarReingreso(string modulo, BE.Prenda prenda)
         {
             if (prenda == null) throw new ArgumentNullException(nameof(prenda));
-            // La guarda (prenda devuelta y todavía En Limpieza, releída de la BD) la aplica
-            // BLL.Prenda.ReingresarInspeccionada: err.bll.insp.reingreso_fuera_de_cola.
             _prenda.ReingresarInspeccionada(modulo, prenda);
         }
 
-        /// <summary>
-        /// Camino B: En Limpieza → Baja + cargo de reposición, atómico. Solo para una prenda de la cola
-        /// de inspección (volvió de un cliente): a una que entró a limpieza en el depósito no se le
-        /// puede cobrar al último cliente.
-        /// </summary>
         public int DarDeBajaConCargo(string modulo, BE.Prenda prenda, string motivo, decimal monto)
         {
-            PermisosAccion.Exigir(BE.Patentes.StockEditar, BE.Patentes.Stock);   // antes de leer la BD
+            PermisosAccion.Exigir(BE.Patentes.StockEditar, BE.Patentes.Stock);
             if (prenda != null && prenda.Estado == BE.EstadoPrenda.EnLimpieza &&
                 !_prenda.EstaPendienteDeInspeccion(prenda))
                 throw new BE.AppException("err.bll.insp.no_devuelta",
@@ -72,11 +44,6 @@ namespace BLL
                             "Solo se puede dar de baja con cargo una prenda En Limpieza pendiente de inspección.");
         }
 
-        /// <summary>
-        /// CU06-DEP: En Uso → Baja + cargo de reposición, atómico. Solo para una prenda de un
-        /// pedido Entregado hace 30 días o más (compra tácita): si el cliente todavía no la recibió,
-        /// o el plazo no venció, se rechaza.
-        /// </summary>
         public int ReportarPerdida(string modulo, BE.Prenda prenda, string motivo, decimal monto)
         {
             PermisosAccion.Exigir(BE.Patentes.StockEditar, BE.Patentes.Stock);
@@ -84,22 +51,14 @@ namespace BLL
             if (prenda.Estado != BE.EstadoPrenda.EnUso)
                 throw new BE.AppException("err.bll.insp.no_en_uso", "Solo se puede reportar como perdida una prenda En Uso.");
 
-            // Se relee el pedido desde la base (no se confía en lo que muestra la pantalla).
             var pedido = _dal.ObtenerPedidoEnCurso(prenda.IdPrenda);
             Politicas.PoliticaCompraTacita.Exigir(pedido, _hoy());
 
-            // Si era la última prenda en poder del cliente, el pedido queda cerrado (no sigue "atrasado").
             return BajaConCargo(modulo, prenda, motivo, monto, BE.EstadoPrenda.EnUso,
                                 "err.bll.insp.no_en_uso",
                                 "Solo se puede reportar como perdida una prenda En Uso.", pedido?.IdPedido);
         }
 
-        /// <summary>
-        /// Para habilitar "Reportar pérdida" en la pantalla: prenda En Uso de un pedido Entregado
-        /// hace 30 días o más. La regla la vuelve a validar <see cref="ReportarPerdida"/> contra la base.
-        /// </summary>
-        // Incluye la patente: sin ella (p. ej. el Operador Logístico) el botón queda deshabilitado
-        // en vez de habilitado y rechazado al pulsarlo.
         public bool PuedeReportarPerdida(BE.Prenda prenda, BE.Pedido pedido) =>
             prenda != null && PermisosAccion.Puede(BE.Patentes.StockEditar) && prenda.PuedeReportarsePerdida() &&
             Politicas.PoliticaCompraTacita.PlazoVencido(pedido, _hoy());
@@ -111,7 +70,6 @@ namespace BLL
             PermisosAccion.Exigir(BE.Patentes.StockEditar, BE.Patentes.Stock);
             if (prenda == null) throw new ArgumentNullException(nameof(prenda));
 
-            // Patrón State: el estado actual decide si puede pasar a Baja (EnUso y EnLimpieza sí).
             if (prenda.Estado != estadoEsperado || !prenda.TransicionPermitida(BE.EstadoPrenda.Baja))
                 throw new BE.AppException(claveEstado, fallbackEstado);
 
@@ -122,7 +80,7 @@ namespace BLL
 
             _cargo.ValidarDatos(motivo, monto);
 
-            string quien = Sesion.Actor;   // lo resuelve la BLL desde la sesión, no la GUI
+            string quien = Sesion.Actor;
             var cargo = new BE.CargoPrenda
             {
                 IdPrenda      = prenda.IdPrenda,
@@ -134,16 +92,12 @@ namespace BLL
                 Estado        = BE.EstadoCargo.Pendiente
             };
 
-            // Cargo + baja en una sola transacción: si cualquiera falla no queda ninguno.
             int idCargo = _dal.DarDeBajaConCargo(cargo, estadoEsperado, idPedidoACerrar);
             cargo.IdCargo = idCargo;
 
-            // Reflejar en el objeto en memoria lo que ya quedó persistido, a través del State
-            // (el estado actual aplica la transición; ya se validó arriba).
             prenda.ControlarEstado(BE.EstadoPrenda.Baja);
             prenda.IdClienteActual = null;
 
-            // Auditoría DESPUÉS del commit: su falla no debe deshacer la operación de negocio.
             try
             {
                 Bitacora.Registrar(modulo,

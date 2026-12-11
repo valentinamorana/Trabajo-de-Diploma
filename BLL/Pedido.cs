@@ -4,9 +4,6 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio para gestión del ciclo de vida de pedidos.
-    /// </summary>
     public class Pedido : Interfaces.IPedidoService
     {
         private readonly DAL.Interfaces.IPedidoDAL dalPedido;
@@ -17,19 +14,12 @@ namespace BLL
         private readonly Servicios.IRegistroBitacoraNegocio bitacoraNeg;
         private readonly DAL.Interfaces.IPedidoHistorialDAL dalHistorial;
 
-        // Lista de Espera (mejora opcional): composición lazy, mismo criterio que
-        // BLL.Prenda.listaEsperaBLL / BLL.Usuario.perfilesBLL.
         private Interfaces.IListaEsperaService _listaEsperaLazy;
         private Interfaces.IListaEsperaService listaEsperaBLL => _listaEsperaLazy ?? (_listaEsperaLazy = new ListaEspera());
 
-        // PN01 (split lógico Depósito): composición lazy, mismo criterio que listaEsperaBLL:
-        // BLL.Prenda es dueña de VerificarDisponibilidad, BLL.Pedido solo la consume.
         private Interfaces.IPrendaService _prendaBLLLazy;
         private Interfaces.IPrendaService prendaBLL => _prendaBLLLazy ?? (_prendaBLLLazy = new Prenda());
 
-        // DI: el constructor por defecto usa los DAL reales; el otro permite inyectar dobles
-        // de prueba (mismo criterio que BLL.Cliente/BLL.Renovacion/BLL.Cobro). Los colaboradores
-        // opcionales (Lista de Espera, BLL.Prenda, bitácoras) se crean por defecto si no se pasan.
         public Pedido() : this(new DAL.Pedido(), new DAL.Cliente(), new DAL.Empleado(),
                                 new DAL.PlanSuscripcion(), new DAL.PedidoHistorial()) { }
 
@@ -52,34 +42,10 @@ namespace BLL
             this.bitacoraNeg = bitacoraNegocio ?? Servicios.FabricaBitacora.CrearNegocio();
         }
 
-        // Consultas
         public List<BE.Pedido> ObtenerTodos() => dalPedido.ObtenerTodos();
         public List<BE.Pedido> ObtenerPendientes() => dalPedido.ObtenerPendientes();
         public BE.Pedido ObtenerPorId(int id) => dalPedido.ObtenerPorId(id);
 
-        // ══════════════════════════════════════════════════════════════════════
-        // PN01: Armar pedido de prendas. Cada método público corresponde a una actividad del
-        // diagrama de actividad (carriles Vendedor y Depósito = "Controlador de Stock"):
-        //
-        //   Vendedor  Verificar la vigencia de la suscripción ......... VerificarVigencia
-        //             Revisar existencia de un pedido activo ............ RevisarPedidoActivo
-        //             Comprobar el cupo del plan ........................ ComprobarCupo
-        //             Enviar selección para control stock .............. EnviarAControlStock
-        //             Asentar desistimiento ............................ AsentarDesistimiento
-        //             Recibir selección ajustada por disponibilidad .... AjustarSeleccion
-        //             Formalizar el pedido ............................. FormalizarPedido
-        //             Preparar la confirmación ......................... PrepararConfirmacion
-        //   Depósito  Revisar stock de las prendas ..................... RevisarStock
-        //             Informe de prendas faltantes (y alternativas) .... InformarFaltantes
-        //             Confirmar prendas disponibles .................... ConfirmarPrendasDisponibles
-        //             Separar prendas del pedido ....................... SepararPrendas
-        //
-        // Las prendas recién se reservan (EnUso) al separarlas; hasta ahí siguen Disponibles.
-        // ══════════════════════════════════════════════════════════════════════
-
-        // "Verificar la vigencia de la suscripción" → ¿Suscripción vigente? Vigente = existe, tiene
-        // plan, no está suspendida por falta de pago, no está pausada y no venció. Si no, lanza el
-        // motivo (Informar imposibilidad de continuar).
         public BE.Cliente VerificarVigencia(int idCliente)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -89,7 +55,6 @@ namespace BLL
             }
             catch (BE.AppException ex)
             {
-                // Aviso de suscripción no vigente: queda registrado aunque no se arme el pedido.
                 RegistrarAviso("Aviso de suscripción no vigente", idCliente, ex);
                 throw;
             }
@@ -97,8 +62,6 @@ namespace BLL
 
         private const string ModuloArmado = "Armar pedido";
 
-        // Máquina de estados del diagrama (BE.Pedido.TransicionValida): ninguna operación del
-        // armado puede mover el pedido por una flecha que el diagrama no tiene.
         private static void ExigirTransicion(BE.Pedido pedido, BE.EstadoPedido destino)
         {
             if (!pedido.TransicionValida(destino))
@@ -107,8 +70,6 @@ namespace BLL
                     pedido.IdPedido, pedido.Estado, destino);
         }
 
-        // Los avisos del diagrama que cortan el circuito (suscripción no vigente, pedido activo)
-        // no generan pedido: se asientan en la bitácora del sistema con el motivo.
         private void RegistrarAviso(string aviso, int idCliente, BE.AppException ex)
         {
             try
@@ -120,11 +81,6 @@ namespace BLL
             catch (Exception e) { System.Diagnostics.Trace.TraceError($"[BLL.Pedido] Aviso: {e.Message}"); }
         }
 
-        // "Revisar existencia de un pedido activo" → ¿Posee pedido activo? Si lo tiene, lanza el
-        // motivo (Informar existencia de pedido activo). Un pedido está activo mientras no terminó
-        // su ciclo (en control de stock, con faltantes, separado, formalizado o despachado). Además,
-        // igual que NUULY (4.2/4.6), la cuenta sigue bloqueada mientras el cliente tenga prendas en
-        // uso sin devolver (pedido Entregado): PN04 (RegistrarDevolucion) la desbloquea.
         public void RevisarPedidoActivo(BE.Cliente cliente)
         {
             try
@@ -133,7 +89,6 @@ namespace BLL
             }
             catch (BE.AppException ex) when (ex.Clave != "err.bll.sin_permiso" && ex.Clave != "err.bll.sesion_expirada")
             {
-                // Aviso de pedido activo.
                 RegistrarAviso("Aviso de pedido activo", cliente.IdCliente, ex);
                 throw;
             }
@@ -167,8 +122,6 @@ namespace BLL
                     cliente.NombreCompleto, enUso);
         }
 
-        // Paso 1 del asistente: las dos verificaciones del cliente, en el orden del diagrama.
-        // Público para que la GUI avise al elegir el cliente y no recién al enviar la selección.
         public BE.Cliente ValidarPuedeArmarPedido(int idCliente)
         {
             var cliente = VerificarVigencia(idCliente);
@@ -176,9 +129,6 @@ namespace BLL
             return cliente;
         }
 
-        // "Enviar selección para control stock" (Planilla de control de existencias + detalle de la
-        // selección dentro del cupo). Revalida todo lo anterior, registra el pedido en estado
-        // EnControlStock SIN reservar prendas y lo deja en la cola de Depósito. Devuelve el ID.
         public int EnviarAControlStock(string modulo, int idCliente, List<BE.Prenda> prendas)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -218,17 +168,12 @@ namespace BLL
             return idNuevo;
         }
 
-        // "Asentar desistimiento" cuando la selección excede el cupo del plan y el cliente no la
-        // ajusta (todavía no hay pedido): registra el pedido Desistido con la selección, sin
-        // reservar nada (Aviso de desistimiento). Solo procede si la selección efectivamente excede
-        // el cupo: es la única rama del diagrama que llega acá. Devuelve el ID.
         public int AsentarDesistimiento(string modulo, int idCliente, List<BE.Prenda> prendas, string motivo)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
             ValidarParametrosEntrada(prendas);
             ValidarMotivoDesistimiento(motivo);
 
-            // Se llega acá después de "¿Suscripción vigente? Sí" y "¿Posee pedido activo? No".
             var cliente = ValidarPuedeArmarPedido(idCliente);
             if (cliente.PuedeSolicitarPrendas(prendas.Count))
                 throw new BE.AppException("err.bll.pedido.desistimiento_sin_exceso",
@@ -258,12 +203,6 @@ namespace BLL
             return idNuevo;
         }
 
-        // "Asentar desistimiento" de un pedido con faltantes informados:
-        //   • etapa Disponibilidad: el cliente no ajusta la selección (¿Ajustar selección? No);
-        //   • etapa Cupo: al ajustarla excede el cupo y no la corrige (¿Desea ajustar? No). En ese
-        //     caso se pasa la selección ajustada: tiene que exceder el cupo y queda guardada como
-        //     la selección desistida (es la que figura en el Aviso de desistimiento).
-        // No hay prendas que liberar: nunca se reservaron.
         public void AsentarDesistimiento(string modulo, BE.Pedido pedido, string motivo,
                                          BE.EtapaDesistimiento etapa, List<BE.Prenda> seleccionAjustada = null)
         {
@@ -286,7 +225,7 @@ namespace BLL
             }
             else
             {
-                seleccionAjustada = null;   // por disponibilidad se conserva la selección informada
+                seleccionAjustada = null;
             }
 
             var cambios = new List<(string, string, string)>
@@ -302,10 +241,6 @@ namespace BLL
             LogDesistimiento(modulo, pedido.IdPedido, pedido.IdCliente, pedido.NombreCliente, etapa, motivo.Trim());
         }
 
-        // "Recibir selección ajustada por disponibilidad": el cliente ajustó la selección después
-        // del informe de faltantes. Vuelve al punto de unión del diagrama: se comprueba otra vez el
-        // cupo y la selección vuelve a control de stock (EnControlStock), con el informe anterior
-        // descartado.
         public void AjustarSeleccion(string modulo, BE.Pedido pedido, List<BE.Prenda> prendas)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -316,9 +251,6 @@ namespace BLL
             ExigirTransicion(pedido, BE.EstadoPedido.EnControlStock);
             ValidarParametrosEntrada(prendas);
 
-            // El flujo vuelve al punto de unión anterior a "Anotar la selección ∥ Comprobar el
-            // cupo" (diagrama de PN01): se comprueba solo el cupo. Si la suscripción venció mientras
-            // esperaba, lo frenan Separar y Formalizar, que vuelven a verificar la vigencia.
             var cliente = dalCliente.ObtenerPorId(pedido.IdCliente)
                 ?? throw new BE.AppException("err.bll.pedido.cliente_inexistente", "El cliente seleccionado no existe.");
             ComprobarCupo(cliente, prendas.Count);
@@ -341,9 +273,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // "Revisar stock de las prendas" (Depósito) → ¿Selección disponible? Relee el estado real de
-        // cada prenda de la planilla y si quedó reservada por Lista de Espera para otro cliente.
-        // Solo lectura.
         public List<BE.LineaControlStock> RevisarStock(BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.ControlStockEditar, BE.Patentes.ControlStock);
@@ -371,13 +300,9 @@ namespace BLL
             return lineas;
         }
 
-        // "Informe de prendas faltantes" (Informe de disponibilidad: prendas faltantes y
-        // alternativas). Para cada prenda no disponible el sistema propone alternativas
-        // Disponibles de la misma categoría y talle. El pedido pasa a ConFaltantes y el Vendedor
-        // comunica los faltantes al cliente. Devuelve el informe.
         public List<BE.PedidoFaltante> InformarFaltantes(string modulo, BE.Pedido pedido)
         {
-            var lineas = RevisarStock(pedido);   // exige permiso y estado EnControlStock
+            var lineas = RevisarStock(pedido);
 
             var faltantes = lineas.Where(l => !l.Disponible).Select(l => new BE.PedidoFaltante
             {
@@ -415,11 +340,9 @@ namespace BLL
             return faltantes;
         }
 
-        // "Confirmar prendas disponibles" (Detalle de prendas confirmadas): Depósito confirma
-        // que toda la selección está disponible. El pedido sigue en control hasta separarla.
         public void ConfirmarPrendasDisponibles(string modulo, BE.Pedido pedido)
         {
-            var lineas = RevisarStock(pedido);   // exige permiso y estado EnControlStock
+            var lineas = RevisarStock(pedido);
 
             var faltante = lineas.Find(l => !l.Disponible);
             if (faltante != null)
@@ -439,10 +362,6 @@ namespace BLL
                 BE.Criticidad.Baja);
         }
 
-        // "Separar prendas del pedido" (Constancia de prendas separadas): reserva las prendas
-        // (EnUso a nombre del cliente) y el pedido pasa a Separado. Si al separar alguna prenda ya
-        // no está disponible (otra operación la tomó desde la revisión), no se reserva nada y se
-        // vuelve a la decisión "¿Selección disponible? → No": se emite el informe de faltantes.
         public void SepararPrendas(string modulo, BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.ControlStockEditar, BE.Patentes.ControlStock);
@@ -455,8 +374,6 @@ namespace BLL
                     "Confirme las prendas disponibles del Pedido #{0} antes de separarlas.",
                     pedido.IdPedido);
             ExigirTransicion(pedido, BE.EstadoPedido.Separado);
-            // El cliente pudo pausar, vencer o quedar suspendido mientras el pedido esperaba en la
-            // cola de Depósito: se revalida antes de reservar las prendas.
             ObtenerClienteValidado(pedido.IdCliente);
 
             bool todasDisponibles = RevisarStock(pedido).TrueForAll(l => l.Disponible);
@@ -485,8 +402,6 @@ namespace BLL
                     pedido.IdPedido);
             }
 
-            // Lista de Espera (mejora opcional): si alguna prenda separada estaba reservada para
-            // este cliente, cierra el ciclo (Convertida).
             foreach (var p in pedido.Prendas)
             {
                 try { listaEsperaBLL.CerrarSiReservada(modulo, p.IdPrenda, pedido.IdCliente); }
@@ -504,8 +419,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // "Formalizar el pedido": punto de cierre. Desde acá la selección queda formalizada y no
-        // admite modificaciones; el pedido queda Pendiente de despacho (ciclo logístico).
         public void FormalizarPedido(string modulo, BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -514,7 +427,6 @@ namespace BLL
                     "Solo se formaliza un pedido con las prendas ya separadas por Depósito. Este pedido está '{0}'.",
                     pedido.Estado);
             ExigirTransicion(pedido, BE.EstadoPedido.Pendiente);
-            // Se revalida la vigencia del cliente al cerrar el pedido (pudo cambiar desde el armado).
             ObtenerClienteValidado(pedido.IdCliente);
 
             var ahora = DateTime.Now;
@@ -538,8 +450,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // "Preparar la confirmación" (Confirmación y constancia del pedido): devuelve el pedido
-        // formalizado completo para emitir la constancia que recibe el cliente.
         public BE.Pedido PrepararConfirmacion(string modulo, int idPedido)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -557,14 +467,10 @@ namespace BLL
             return pedido;
         }
 
-        // Cola de Depósito: pedidos enviados a control de stock, del más antiguo al más nuevo.
         public List<BE.Pedido> ObtenerColaControlStock() => dalPedido.ObtenerPorEstado(BE.EstadoPedido.EnControlStock);
 
-        // Informe de faltantes y alternativas de un pedido (para "Comunicar faltantes").
         public List<BE.PedidoFaltante> ObtenerInformeFaltantes(int idPedido) => dalPedido.ObtenerFaltantes(idPedido);
 
-        // Alternativas para una prenda faltante: Disponibles (sin reserva de Lista de Espera para
-        // otro cliente), de la misma categoría y talle, que no estén ya en el pedido. Hasta 3.
         private List<BE.Prenda> SugerirAlternativas(BE.Prenda faltante, BE.Pedido pedido)
         {
             var enPedido = new HashSet<int>(pedido.Prendas.Select(p => p.IdPrenda));
@@ -586,9 +492,6 @@ namespace BLL
             try { return listaEsperaBLL.EstaReservadaParaOtro(idPrenda, idCliente); }
             catch (Exception ex)
             {
-                // Falla CERRADA: si no se puede verificar la reserva, la prenda se trata como
-                // reservada (no disponible) y Depósito informa el faltante. Antes devolvía false y
-                // podía entregarse una prenda reservada para otro cliente.
                 System.Diagnostics.Trace.TraceWarning($"[BLL.Pedido] Lista de Espera (validación de reserva): {ex.Message}");
                 return true;
             }
@@ -602,8 +505,6 @@ namespace BLL
             ValidarLargoMotivo(motivo);
         }
 
-        // Pedido.MotivoCancelacion y Pedido.MotivoDesistimiento son NVARCHAR(500)
-        // (BD/00_Instalacion_Completa.sql): un texto más largo haría fallar la escritura.
         public const int LargoMaximoMotivo = 500;
 
         private static void ValidarLargoMotivo(string motivo)
@@ -629,8 +530,6 @@ namespace BLL
                 idCliente: idCliente);
         }
 
-        // Despachar
-        // Marca el pedido como Despachado.
         public void Despachar(string modulo, BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosRealizadosEditar, BE.Patentes.PedidosRealizados);
@@ -658,8 +557,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // Marcar Entregado
-        // Marca el pedido como Entregado.
         public void MarcarEntregado(string modulo, BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosRealizadosEditar, BE.Patentes.PedidosRealizados);
@@ -685,9 +582,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // Registrar Devolución
-        // Registra la devolución de prendas de un pedido Entregado. Devuelve cuántas prendas volvieron
-        // efectivamente (las que el cliente seguía teniendo: no cuenta las reportadas como perdidas).
         public int RegistrarDevolucion(string modulo, BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosRealizadosEditar, BE.Patentes.PedidosRealizados);
@@ -695,17 +589,12 @@ namespace BLL
                 throw new BE.AppException("err.bll.pedido.devolucion_estado",
                     "Solo se puede registrar la devolución de pedidos ya Entregados. Este pedido está '{0}'.",
                     pedido.Estado);
-            // PN04: la devolución ya registrada se ve en el pedido (FechaDevolucion), sin ir a la base.
             if (pedido.FechaDevolucion.HasValue)
                 throw new BE.AppException("err.bll.pedido.devolucion_ya_hecha",
                     "El Pedido #{0} no tiene prendas en uso para devolver " +
                     "(es posible que la devolución ya se haya registrado).",
                     pedido.IdPedido);
 
-            // El DAL pasa las prendas a EnLimpieza y completa Pedido.FechaDevolucion en la misma transacción.
-            // El actor (quién recibe la devolución) lo resuelve la BLL desde la sesión, no la GUI;
-            // queda en MantenimientoPrenda.Actor de cada prenda que entra a limpieza. El historial
-            // (que lleva la cantidad devuelta) se asienta en esa misma transacción.
             int devueltas = dalPedido.RegistrarDevolucion(pedido.IdPedido, pedido.IdCliente, Sesion.Actor,
                 n => ArmarHistorial("DEVOLUCION", new List<(string, string, string)>
                 {
@@ -732,12 +621,6 @@ namespace BLL
             return devueltas;
         }
 
-        // Cancelar
-        // Cancela un pedido formalizado (Pendiente) o con las prendas ya separadas por Depósito
-        // (Separado: "Cancelar pedido separado", su única salida además de formalizar), o uno que
-        // todavía espera en control de stock (si el cliente vence o se suspende en la cola, Separar
-        // lo rechaza: sin esta salida quedaba trabado). Requiere motivo. Libera las prendas que el
-        // pedido tenía reservadas (en control de stock todavía no hay ninguna).
         public void Cancelar(string modulo, BE.Pedido pedido, string motivo)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -773,8 +656,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // Des-Cancelar
-        // Revierte la cancelación si todas las prendas siguen Disponibles.
         public void DesCancelar(string modulo, BE.Pedido pedido)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -785,9 +666,6 @@ namespace BLL
 
             ExigirTransicion(pedido, BE.EstadoPedido.EnControlStock);
 
-            // Reactivar = volver a "Enviar selección para control stock": se exigen las mismas
-            // verificaciones del carril Vendedor (vigencia, sin otro pedido activo ni prendas sin
-            // devolver, y cupo del plan). No se reserva nada: Depósito revisa el stock de nuevo.
             var cliente = VerificarVigencia(pedido.IdCliente);
             RevisarPedidoActivo(cliente, pedido.IdPedido);
             var completo = dalPedido.ObtenerPorId(pedido.IdPedido) ?? pedido;
@@ -814,7 +692,6 @@ namespace BLL
                 idCliente: pedido.IdCliente);
         }
 
-        // Valida que la lista de prendas no sea nula ni vacía.
         private void ValidarParametrosEntrada(List<BE.Prenda> prendas)
         {
             if (prendas == null || prendas.Count == 0)
@@ -822,7 +699,6 @@ namespace BLL
                     "Debe seleccionar al menos una prenda.");
         }
 
-        // Busca el cliente y verifica que exista y tenga plan asignado.
         private BE.Cliente ObtenerClienteValidado(int idCliente)
         {
             var cliente = dalCliente.ObtenerPorId(idCliente);
@@ -836,21 +712,12 @@ namespace BLL
                     "El cliente {0} no tiene plan asignado. Asígnele un plan antes de crear un pedido.",
                     cliente.NombreCompleto);
 
-            // PdN6: venció el período de gracia sin regularizar el cobro (BLL.Manejadores.
-            // SuspenderHandler): se bloquean nuevos pedidos hasta que se registre un cobro exitoso.
-            // Va ANTES que el chequeo de vencimiento genérico de abajo a propósito: un cliente
-            // suspendido por pago casi siempre tiene también FechaVencimiento en el pasado (la
-            // gracia solo se abre sobre una suscripción ya vencida/por vencer: DetectarCobroHandler),
-            // así que si el chequeo genérico fuera primero, este nunca se alcanzaría en la práctica
-            // y el usuario vería "Renovar en el módulo de Clientes" en vez del motivo real (pago).
             if (cliente.EstaSuspendidoPorPago)
                 throw new BE.AppException("err.bll.pedido.pago_suspendido",
                     "La suscripción de {0} está suspendida por falta de pago desde el {1}. " +
                     "Regularizar el cobro en el módulo de Suscriptores antes de generar un nuevo pedido.",
                     cliente.NombreCompleto, cliente.FechaLimiteGracia.Value.ToString("dd/MM/yyyy"));
 
-            // Bloque 1: Pausa de suscripción: mientras está pausada no se pueden generar
-            // pedidos nuevos, aunque la fecha de vencimiento todavía no haya llegado.
             if (cliente.EstaPausada)
                 throw new BE.AppException("err.bll.pedido.suscripcion_pausada",
                     "La suscripción de {0} está pausada hasta el {1}. Reanudarla en el módulo de Clientes antes de generar un nuevo pedido.",
@@ -864,9 +731,6 @@ namespace BLL
             return cliente;
         }
 
-        // "Comprobar el cupo del plan" → ¿Excede el cupo disponible? Verifica que el plan del
-        // cliente permita la cantidad de prendas seleccionadas y devuelve el plan consultado. Si
-        // excede, lanza el motivo (Informar exceso de cupo, con el detalle de las restricciones).
         public BE.PlanSuscripcion ComprobarCupo(BE.Cliente cliente, int cantidadPrendas)
         {
             PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta);
@@ -890,16 +754,6 @@ namespace BLL
             return plan;
         }
 
-        // ── Historial ─────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Arma los registros de historial de un evento (un registro por campo cambiado). No los
-        /// persiste: se le pasan a la escritura del DAL, que los asienta en la MISMA transacción del
-        /// cambio y les asigna el IdPedido y el IdOperacion. Así no queda un cambio sin historial
-        /// (antes se escribía en otra transacción, después del cambio) ni dos eventos con el mismo
-        /// IdOperacion (se calculaba fuera de toda transacción).
-        /// Obtiene el usuario de la sesión activa; si no hay sesión registra como anónimo.
-        /// </summary>
         private static List<BE.PedidoHistorial> ArmarHistorial(string accion,
                                                                List<(string Campo, string Anterior, string Nuevo)> campos)
         {
@@ -926,11 +780,6 @@ namespace BLL
             }).ToList();
         }
 
-        /// <summary>
-        /// Calcula el nivel de urgencia de un pedido según el tiempo transcurrido.
-        /// Pendiente: Urgente > 3 días, Normal 1-3 días, Reciente &lt; 1 día.
-        /// Despachado: Urgente > 5 días, Normal 2-5 días, Reciente &lt; 2 días.
-        /// </summary>
         public BE.NivelUrgencia CalcularNivelUrgencia(BE.Pedido p)
         {
             if (p.Estado == BE.EstadoPedido.Entregado || p.Estado == BE.EstadoPedido.Cancelado)
@@ -957,22 +806,11 @@ namespace BLL
             return BE.NivelUrgencia.NoAplica;
         }
 
-        /// <summary>Devuelve el historial de cambios de un pedido con filtros opcionales.</summary>
         public System.Data.DataTable ObtenerHistorial(
             int idPedido, string accion = null,
             DateTime? desde = null, DateTime? hasta = null)
             => dalHistorial.ObtenerPorPedido(idPedido, accion, desde, hasta);
 
-        // T06b: Qué operaciones se pueden revertir desde el historial. Lista BLANCA: una
-        // operación nueva queda bloqueada por defecto hasta que se analice si revertirla es seguro.
-        //   • Los pasos del armado (PN01) tienen su propia operación en el proceso.
-        //   • CANCELAR / DESCANCELAR / DEVOLUCION / RESTAURAR mueven prendas o reabren el circuito:
-        //     tienen acciones explícitas (Reactivar, Cancelar, Registrar devolución) y revertirlas
-        //     desde el historial reasignaría prendas que pudieron volver a circular.
-        //   • DESPACHAR y ENTREGAR solo cambian el estado logístico y sus fechas, con las prendas
-        //     reservadas a nombre del cliente durante todo el tramo: se pueden deshacer (por
-        //     ejemplo un despacho registrado por error) siempre que sea la ÚLTIMA operación del
-        //     pedido y el pedido siga en el estado que esa operación dejó.
         private static readonly HashSet<string> OperacionesRestaurables = new HashSet<string>
         {
             "DESPACHAR", "ENTREGAR"
@@ -984,16 +822,8 @@ namespace BLL
             "CONFIRMAR_PRENDAS", "SEPARAR", "FORMALIZAR", "DESISTIR"
         };
 
-        /// <summary>
-        /// Restaura el pedido al estado previo a la operación indicada (por IdOperacion).
-        /// Revierte cada campo al ValorAnterior registrado y escribe un evento RESTAURAR.
-        /// Solo se admite la ÚLTIMA operación del pedido, de un tipo restaurable, y solo si el
-        /// pedido sigue en el estado que esa operación dejó (claim atómico en el DAL).
-        /// </summary>
         public void RestaurarOperacion(string modulo, int idPedido, int idOperacion)
         {
-            // Revierte campos del pedido: exige permiso de edición. El historial se abre desde Pedidos de
-            // Venta y desde Pedidos Realizados, así que alcanza con poder editar cualquiera de los dos.
             try { PermisosAccion.Exigir(BE.Patentes.PedidosVentaEditar, BE.Patentes.PedidosVenta); }
             catch (BE.AppException)
             {
@@ -1008,7 +838,6 @@ namespace BLL
 
             string accionOriginal = cambios[0].Accion;
 
-            // PN01: los pasos del circuito de control de stock no se revierten desde el historial.
             if (OperacionesDelArmado.Contains(accionOriginal))
                 throw new BE.AppException("err.bll.pedido.restaurar_no_permitido",
                     "La operación '{0}' es parte del armado del pedido (control de stock) y no se puede " +
@@ -1018,9 +847,6 @@ namespace BLL
                     "La operación '{0}' no se puede revertir desde el historial: use la acción correspondiente " +
                     "del pedido (reactivar, cancelar o registrar la devolución).", accionOriginal);
 
-            // Solo la última operación: revertir una intermedia dejaría al pedido en un estado que
-            // ignora lo que pasó después (por ejemplo, una devolución ya registrada).
-            // (El DAL lo vuelve a verificar dentro de la transacción de la restauración.)
             int ultima = dalHistorial.ObtenerUltimaIdOperacion(idPedido);
             if (idOperacion != ultima)
                 throw new BE.AppException("err.bll.pedido.restaurar_no_ultima",
@@ -1040,9 +866,6 @@ namespace BLL
                     "El Pedido #{0} cambió de estado en otra sesión. Actualice la lista y vuelva a intentarlo.",
                     idPedido);
 
-            // Restauración ATÓMICA: el DAL vuelve a exigir el estado esperado (WHERE Estado=...) y
-            // que siga siendo la última operación, revierte los campos, verifica las prendas, asienta
-            // el evento RESTAURAR y recalcula el DV del pedido, todo en UNA sola transacción.
             dalPedido.RestaurarOperacionAtomica(idPedido, idOperacion, estadoQueDejo,
                 cambios.Select(c => (c.Campo, c.ValorAnterior)).ToList(),
                 ArmarHistorial("RESTAURAR", cambios.Select(c => (c.Campo, c.ValorNuevo, c.ValorAnterior)).ToList()));

@@ -8,14 +8,6 @@ using Docs = GUI.Exportacion.DocumentosPromocion;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN03, carril Contabilidad del diagrama de actividad:
-    ///   Analizar margen e impacto (beneficio estimado, margen proyectado = beneficio − costo del
-    ///   descuento sobre los clientes activos del plan, y promociones Vigentes del mismo plan
-    ///   superpuestas en fechas) → ¿Aprueba? Sí: Vigente; No: RechazadaContabilidad.
-    ///   Cada decisión genera el «Dictamen contable», que se puede imprimir.
-    /// Quien creó la promoción no puede dictaminarla: la guarda es BLL.Promocion.PuedeDictaminar.
-    /// </summary>
     public partial class PromocionesContabilidadForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -30,9 +22,7 @@ namespace GUI
         public PromocionesContabilidadForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(dgvPromociones);
-            // Paleta centralizada (GUI/Tema.cs).
             btnAprobar.BackColor = Tema.Exito;
             btnRechazar.BackColor = Tema.Error;
             btnImprimir.BackColor = Tema.RosaOscuro;
@@ -40,8 +30,6 @@ namespace GUI
             menuDocumentos = new MenuDocumentosPromocion(promocionBLL, ObtenerSeleccionada, this,
                 ex => MostrarError(ex), (k, f) => Tr(k, f));
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -132,7 +120,6 @@ namespace GUI
             return _promociones.Find(p => p.IdPromocion == id);
         }
 
-        // "Analizar margen e impacto" de la promoción seleccionada.
         private void DgvPromociones_SelectionChanged(object sender, EventArgs e)
         {
             var p = ObtenerSeleccionada();
@@ -174,8 +161,6 @@ namespace GUI
             txtAnalisis.Text = sb.ToString();
         }
 
-        // Margen proyectado (mensual) que calcula BLL.Promocion.AnalizarMargenEImpacto, paso a paso:
-        // descuento por cliente → costo del descuento → beneficio estimado → margen → ¿conviene?
         private const string Sangria = "   ";
 
         private void AgregarMargenProyectado(StringBuilder sb, BE.AnalisisImpactoPromocion a)
@@ -207,7 +192,6 @@ namespace GUI
             sb.AppendLine();
         }
 
-        // ¿Aprueba? Sí → Vigente + «Dictamen contable».
         private void BtnAprobar_Click(object sender, EventArgs e)
         {
             var promocion = ObtenerSeleccionada();
@@ -220,7 +204,6 @@ namespace GUI
                 Tr("msg.promo.aprobada", "Promoción '{0}' aprobada y activada.", new object[] { promocion.Nombre }));
         }
 
-        // ¿Aprueba? No → RechazadaContabilidad + «Dictamen contable» (vuelve a Administración).
         private void BtnRechazar_Click(object sender, EventArgs e)
         {
             var promocion = ObtenerSeleccionada();
@@ -243,7 +226,6 @@ namespace GUI
                 CargarPromociones();
             }
             catch (Exception ex) { MostrarError(ex); }
-            // El dictamen contable está en el menú "Imprimir".
         }
 
         private void BtnImprimir_Click(object sender, EventArgs e) => menuDocumentos.Mostrar(btnImprimir);

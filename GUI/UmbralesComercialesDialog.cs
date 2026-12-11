@@ -6,11 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN03: Umbrales del motor de recomendaciones (Centro de decisiones comerciales): cada valor con su
-    /// rango, el de fábrica y la explicación de qué decisión dispara. La validación (rango, enteros,
-    /// coherencia entre umbrales) y el guardado en ParametroSistema son de BLL.Inteligencia.UmbralesComerciales.
-    /// </summary>
     public partial class UmbralesComercialesDialog : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -61,8 +56,6 @@ namespace GUI
 
         private void Cargar(bool deFabrica, bool conservarValores = false)
         {
-            // Los valores editados se conservan por la clave del umbral (Tag de cada fila), no por la
-            // posición: el usuario pudo haber ordenado la grilla por un encabezado.
             var actuales = new Dictionary<string, string>();
             if (conservarValores)
                 foreach (DataGridViewRow r in dgvUmbrales.Rows)
@@ -83,7 +76,6 @@ namespace GUI
         private void DgvUmbrales_CellValidating(object sender, DataGridViewCellValidatingEventArgs e)
         {
             if (e.ColumnIndex != colValor.Index) return;
-            // Coma decimal y punto solo para miles: "2.5" se rechaza con su explicación (no se lee como 25).
             if (!EntradaNumerica.TryLeer(Convert.ToString(e.FormattedValue), Tr("cdc.umbrales.numero", "Ingrese un número."), out _, out var error))
             {
                 MostrarError(error);

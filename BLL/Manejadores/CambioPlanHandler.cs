@@ -2,20 +2,12 @@ using System;
 
 namespace BLL.Manejadores
 {
-    /// <summary>
-    /// Tercer eslabón: atiende el caso en que el cliente decide cambiar de plan al
-    /// renovar. Si la decisión pedida no es CambiarPlan, delega al siguiente eslabón.
-    /// Valida que el nuevo plan alcance para las prendas que ya tiene en uso.
-    /// </summary>
     public sealed class CambioPlanHandler : ManejadorRenovacion
     {
         private readonly DAL.Interfaces.IClienteDAL dalCliente;
         private readonly DAL.Interfaces.IPlanSuscripcionDAL dalPlan;
         private readonly DAL.Interfaces.IRenovacionDAL dalRenovacion;
 
-        // Antes tomaba DAL.PlanSuscripcion (clase concreta) en vez de IPlanSuscripcionDAL:
-        // por eso no se podía instanciar con un doble de prueba y quedaba sin ningún test,
-        // incluida la validación de "plan insuficiente para el stock en uso" al cambiar de plan.
         public CambioPlanHandler(DAL.Interfaces.IClienteDAL dalCliente, DAL.Interfaces.IPlanSuscripcionDAL dalPlan,
                                   DAL.Interfaces.IRenovacionDAL dalRenovacion)
         {
@@ -54,8 +46,6 @@ namespace BLL.Manejadores
             cliente.LimitePrendas    = planNuevo.LimitePrendas;
             cliente.FechaVencimiento = suscripcion.FechaVencimiento;
 
-            // UPDATE de Cliente + INSERT del historial en una única transacción (ver
-            // IntentarRenovarHandler para el porqué).
             var ahora = DateTime.Now;
             int idRenovacion = 0;
             dalCliente.EjecutarTransaccion((conexion, tx) =>

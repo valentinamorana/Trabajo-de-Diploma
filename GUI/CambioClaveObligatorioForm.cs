@@ -4,19 +4,26 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Cambio de contraseña OBLIGATORIO tras el login cuando la cuenta tiene una clave
-    /// temporal/generada (RequiereCambioClave = 1): alta de usuario o reset por un admin.
-    /// Modal. Solo cierra con OK si el cambio fue exitoso; ante un error muestra el detalle
-    /// y permanece abierto. La cancelación la maneja el Login (cierra la sesión y vuelve al ingreso).
-    /// </summary>
+    public enum ModoCambioClave
+    {
+        Obligatorio,
+        Voluntario
+    }
+
     public partial class CambioClaveObligatorioForm : FormBase
     {
         private readonly BLL.Usuario _usuarioBLL = new BLL.Usuario();
+        private readonly ModoCambioClave _modo;
 
-        public CambioClaveObligatorioForm()
+        private Label   lblActual;
+        private TextBox txtActual;
+
+        public CambioClaveObligatorioForm() : this(ModoCambioClave.Obligatorio) { }
+
+        public CambioClaveObligatorioForm(ModoCambioClave modo)
         {
             InitializeComponent();
+            _modo = modo;
 
             this.Text        = Tr("frm.cambioclave.titulo",   this.Text);
             lblInfo.Text      = Tr("lbl.cambioclave.info",     lblInfo.Text);
@@ -25,6 +32,45 @@ namespace GUI
             lblReglas.Text    = Tr("lbl.cambioclave.reglas",   lblReglas.Text);
             btnCambiar.Text   = Tr("btn.cambioclave.cambiar",  btnCambiar.Text);
             btnCancelar.Text  = Tr("btn.cambioclave.cancelar", btnCancelar.Text);
+
+            if (_modo == ModoCambioClave.Voluntario) ArmarModoVoluntario();
+        }
+
+        private void ArmarModoVoluntario()
+        {
+            const int alto = 52;
+            this.Tag     = "frm.cambioclave.voluntario.titulo";
+            this.Text    = Tr("frm.cambioclave.voluntario.titulo", "Cambiar contraseña");
+            lblInfo.Text = Tr("lbl.cambioclave.voluntario.info", "Ingrese su contraseña actual y la nueva.");
+            lblInfo.Tag  = "lbl.cambioclave.voluntario.info";
+
+            foreach (Control c in Controls)
+                if (c != lblInfo) c.Top += alto;
+            ClientSize = new System.Drawing.Size(ClientSize.Width, ClientSize.Height + alto);
+
+            lblActual = new Label
+            {
+                Name     = "lblActual",
+                Location = new System.Drawing.Point(16, 58),
+                Size     = new System.Drawing.Size(398, 18),
+                Tag      = "lbl.cambioclave.actual",
+                Text     = Tr("lbl.cambioclave.actual", "Contraseña actual:")
+            };
+            txtActual = new TextBox
+            {
+                Name     = "txtActual",
+                Location = new System.Drawing.Point(18, 78),
+                Size     = new System.Drawing.Size(394, 24),
+                UseSystemPasswordChar = true
+            };
+            Controls.Add(lblActual);
+            Controls.Add(txtActual);
+            txtActual.TabIndex = 0;
+            txtNueva.TabIndex  = 1;
+            txtRepetir.TabIndex = 2;
+            btnCambiar.TabIndex = 3;
+            btnCancelar.TabIndex = 4;
+            this.Shown += (s, e) => txtActual.Focus();
         }
 
         private void BtnCambiar_Click(object sender, EventArgs e) => Confirmar();
@@ -33,11 +79,13 @@ namespace GUI
         {
             lblError.Text = string.Empty;
 
-            // Feedback temprano en la propia GUI (antes dependía 100% de que la BLL rechazara la
-            // clave débil tras el roundtrip, sin decirle al usuario cuál regla incumplió hasta
-            // recibir la excepción): BLL.Usuario.ValidarContrasena ya existía justo para esto
-            // ("para que la GUI pueda dar feedback temprano sin acceder directamente a Seguridad")
-            // pero ninguna pantalla la llamaba todavía. Misma regla que ya se muestra en lblReglas.
+            if (_modo == ModoCambioClave.Voluntario && string.IsNullOrEmpty(txtActual.Text))
+            {
+                lblError.Text = Tr("err.cambioclave.actualvacia", "Ingrese su contraseña actual.");
+                txtActual.Focus();
+                return;
+            }
+
             if (string.IsNullOrEmpty(txtNueva.Text))
             {
                 lblError.Text = Tr("err.cambioclave.vacia", "Ingrese una contraseña nueva.");
@@ -63,23 +111,29 @@ namespace GUI
 
             try
             {
-                // La BLL valida requisitos, que difiera de la actual, persiste y baja el flag.
-                _usuarioBLL.CambiarClavePropia(this.Text, txtNueva.Text);
+                if (_modo == ModoCambioClave.Voluntario)
+                    _usuarioBLL.CambiarClavePropia(this.Text, txtActual.Text, txtNueva.Text);
+                else
+                    _usuarioBLL.CambiarClavePropia(this.Text, txtNueva.Text);
                 MessageBox.Show(
-                    Tr("msg.cambioclave.exito", "Contraseña actualizada. Ya puede usar el sistema."),
+                    _modo == ModoCambioClave.Voluntario
+                        ? Tr("msg.cambioclave.voluntario.exito", "Contraseña actualizada. Úsela la próxima vez que ingrese.")
+                        : Tr("msg.cambioclave.exito", "Contraseña actualizada. Ya puede usar el sistema."),
                     Tr("rpt.dlg.exito.titulo", "Éxito"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
             catch (BE.AppException ex)
             {
-                // Error de negocio esperado (requisitos / clave igual): mostrar traducido inline.
                 lblError.Text = Traductor.Resolver(ex.Clave, ex.Message, ex.Args, GestorIdioma.IdiomaActual);
+                if (_modo == ModoCambioClave.Voluntario && ex.Clave == "err.bll.usuario.clave_actual_incorrecta")
+                {
+                    txtActual.Clear();
+                    txtActual.Focus();
+                }
             }
             catch (Exception)
             {
-                // Excepción inesperada (sin clave de traducción): mensaje genérico, no el texto
-                // técnico crudo, mismo criterio que FormBase.MostrarError(Exception).
                 lblError.Text = Tr("msg.error.inesperado",
                     "Ha ocurrido un error inesperado. Por favor, contacte al administrador del sistema.");
             }

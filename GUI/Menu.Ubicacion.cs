@@ -8,50 +8,22 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// USABILIDAD del Menú principal (parte separada de Menu.cs para no mezclarla con permisos e idioma):
-    ///
-    ///   • Barra de estado "¿Dónde estoy?" al pie de la ventana: la ruta del menú de la pantalla
-    ///     activa (Promociones → Centro de decisiones comerciales), una pista de una línea con lo que
-    ///     se puede hacer ahí, el usuario con su rol y "F1: Ayuda". Se actualiza al activar una
-    ///     ventana hija, al abrir/cerrar un diálogo del menú, al cerrar la última ventana (Inicio) y
-    ///     al cambiar de idioma.
-    ///     La ruta NO está escrita a mano: BLL.MapaNavegacion dice qué ítem abre cada formulario y
-    ///     acá se sube por los OwnerItem del ToolStripMenuItem real, leyendo el texto traducido de
-    ///     cada nivel. Si el Designer mueve un ítem de submenú, la ruta lo sigue sola.
-    ///   • Guía de primer uso (GuiaPrimerUsoForm): se abre sola en el primer ingreso del usuario,
-    ///     después del Panel de Control y de los avisos de arranque, y desde Sesión → Ver guía de inicio.
-    ///   • Sesión → Acerca de WardrobeFlow (AcercaDeForm): versión, servidor y base de datos en uso.
-    ///     Lo ve cualquier usuario con sesión, sin patente (BLL.MapaNavegacion.ItemsSiempreVisibles).
-    /// </summary>
     public partial class Menu
     {
-
-        // Diálogos modales del menú abiertos (Nueva contratación, Backup, Mi Perfil…), en orden de
-        // apertura: la barra muestra el último y, al cerrarse, vuelve al anterior o a la ventana activa.
-        // Los informa FormBase (InformarDialogo); los diálogos de las ventanas hijas no entran.
         private readonly List<Form> _dialogosAbiertos = new List<Form>();
         private readonly HashSet<Form> _hijosObservados = new HashSet<Form>();
         private Timer _timerGuia;
 
-        // Lo que tiene que mostrarse DESPUÉS de la guía de primer uso (ver DespuesDeLaGuia).
         private BLL.SecuenciaDespuesDeLaGuia _secuenciaGuia;
 
-        // Lo que espera a que no haya un diálogo modal abierto (ver CuandoLaVentanaEsteLibre).
         private BLL.ColaHastaVentanaLibre _colaVentanaLibre;
         private Timer _timerVentanaLibre;
 
         [DllImport("user32.dll")]
         private static extern bool IsWindowEnabled(IntPtr hWnd);
 
-        /// <summary>Arma la barra de estado y el ítem de la guía. Se llama una vez desde el constructor.</summary>
         private void InicializarUsabilidad()
         {
-            // La barra «Usted está en» (barraUbicacion y sus cuatro etiquetas) y los ítems de Sesión
-            // Ayuda (F1) · Ver guía de inicio · Acerca de WardrobeFlow están en el Diseñador (Menu.Designer.cs).
-
-            // Lo encolado tras la guía tampoco se superpone a un aviso modal (p. ej. el del backup del
-            // login, abierto cuando la guía no se muestra y la secuencia se resuelve en el acto).
             _colaVentanaLibre = new BLL.ColaHastaVentanaLibre(VentanaLibre);
             _secuenciaGuia = new BLL.SecuenciaDespuesDeLaGuia(CuandoLaVentanaEsteLibre);
 
@@ -64,7 +36,6 @@ namespace GUI
                         hijo.FormClosed += (s2, e2) =>
                         {
                             _hijosObservados.Remove(hijo);
-                            // Al cerrarse la última ventana, ActiveMdiChild recién queda en null después.
                             ActualizarBarraUbicacionDiferida();
                         };
                 }
@@ -80,6 +51,12 @@ namespace GUI
 
         private void AcercaDeItem_Click(object sender, EventArgs e) => MostrarAcercaDe();
 
+        private void CambiarClaveItem_Click(object sender, EventArgs e)
+        {
+            using (var dlg = new CambioClaveObligatorioForm(ModoCambioClave.Voluntario))
+                dlg.ShowDialog(this);
+        }
+
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
@@ -87,25 +64,8 @@ namespace GUI
             ProgramarGuiaDePrimerUso();
         }
 
-        /// <summary>
-        /// SECUENCIA DE INGRESO: ejecuta <paramref name="accion"/> justo DESPUÉS de la guía de primer
-        /// uso: cuando el usuario la cierra o, si la guía no se va a mostrar (ya la descartó, no hay
-        /// interfaz, /silent…), apenas se decide, siempre por BeginInvoke en el hilo de UI. Si se
-        /// llama cuando la guía ya se resolvió, la acción se encola de inmediato.
-        /// Pensado para los avisos de ingreso no modales (p. ej. el aviso comercial de PN03, que se
-        /// engancha en OnLoad): <c>DespuesDeLaGuia(() =&gt; MostrarAvisoComercial());</c> así, en el
-        /// primer ingreso, primero se lee la guía y después aparece el aviso. Se puede llamar desde
-        /// el constructor u OnLoad: lo encolado espera a OnShown.
-        /// </summary>
         internal void DespuesDeLaGuia(Action accion) => _secuenciaGuia?.Agregar(accion);
 
-        /// <summary>
-        /// Ejecuta <paramref name="accion"/> en el hilo de UI cuando la ventana principal quede libre:
-        /// habilitada y sin un diálogo modal propio abierto (MessageBox del backup del login, la guía,
-        /// Backup, Mi Perfil…); la misma condición con la que espera la guía. Si ya está libre, corre
-        /// enseguida (por BeginInvoke); si no, se revisa cada 400 ms. Lo encolado respeta el orden.
-        /// Con la ventana ya creada se puede llamar desde cualquier hilo; nunca lanza.
-        /// </summary>
         internal void CuandoLaVentanaEsteLibre(Action accion)
         {
             if (accion == null || IsDisposed) return;
@@ -114,7 +74,7 @@ namespace GUI
                 if (IsHandleCreated) BeginInvoke(new Action(() => EncolarHastaVentanaLibre(accion)));
                 else EncolarHastaVentanaLibre(accion);
             }
-            catch (InvalidOperationException) { /* el menú se cerró mientras tanto */ }
+            catch (InvalidOperationException) { }
             catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[Menu] Acción tras los avisos: " + ex.Message); }
         }
 
@@ -134,17 +94,9 @@ namespace GUI
             _timerVentanaLibre.Start();
         }
 
-        // Libre = la ventana está habilitada (un MessageBox o un ShowDialog la deshabilitan) y no hay
-        // un formulario modal propio visible. La usan la guía y CuandoLaVentanaEsteLibre.
         private bool VentanaLibre() =>
             IsHandleCreated && IsWindowEnabled(Handle) && !OwnedForms.Any(f => f.Visible && f.Modal);
 
-        /// <summary>
-        /// Lo llama FormBase cuando un diálogo modal con este Menú como dueño se abre o se cierra.
-        /// Solo cuentan los diálogos que se abren desde el menú (BLL.MapaNavegacion.EsDialogoDelMenu):
-        /// uno abierto desde una ventana hija también tiene al Menú como dueño, pero no cambia la
-        /// ubicación. Se apilan, así un diálogo dentro de otro restaura bien la barra al cerrarse.
-        /// </summary>
         internal void InformarDialogo(Form dialogo, bool abierto)
         {
             try
@@ -157,7 +109,6 @@ namespace GUI
             catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("[Menu] Barra de ubicación: " + ex.Message); }
         }
 
-        /// <summary>Recalcula la barra después de que todos los observadores del idioma terminaron.</summary>
         private void ActualizarBarraUbicacionDiferida()
         {
             try
@@ -165,13 +116,9 @@ namespace GUI
                 if (IsHandleCreated && !IsDisposed) BeginInvoke(new Action(ActualizarBarraUbicacion));
                 else ActualizarBarraUbicacion();
             }
-            catch (InvalidOperationException) { /* el Menú se está cerrando */ }
+            catch (InvalidOperationException) { }
         }
 
-        /// <summary>
-        /// Muestra dónde está el usuario, qué puede hacer ahí, quién es y cómo pedir ayuda. Nunca
-        /// lanza: se llama en cada cambio de ventana y con textos editables desde Gestión de Idiomas.
-        /// </summary>
         internal void ActualizarBarraUbicacion()
         {
             try { ActualizarBarraUbicacionSinProteger(); }
@@ -189,7 +136,6 @@ namespace GUI
             Form activa = _dialogosAbiertos.Count > 0 ? _dialogosAbiertos[_dialogosAbiertos.Count - 1] : ActiveMdiChild;
             string formulario = activa?.GetType().Name;
 
-            // Un solo diccionario para toda la barra (ObtenerTraducciones arma el merge BD + corpus).
             var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
             string T(string clave, string fallback) => Traductor.Resolver(clave, fallback, null, t);
 
@@ -198,7 +144,6 @@ namespace GUI
                 ruta = T("ux.barra.inicio", "Inicio");
             else
             {
-                // Los 6 reportes de decisión abren el mismo formulario: la ruta sale del ítem de SU reporte.
                 var entradas = BLL.MapaNavegacion.EntradasDe(formulario);
                 if (activa is ReporteNegocioForm reporte)
                     entradas = entradas.Where(p => p.ItemMenu == BLL.MenuVisibilidad.ItemDelReporte(reporte.Reporte)).ToList();
@@ -209,7 +154,10 @@ namespace GUI
                 ruta = BLL.MapaNavegacion.ArmarRuta(recorridos, activa.Text);
             }
 
-            string pista = T(BLL.MapaNavegacion.ClavePista(formulario), BLL.MapaNavegacion.PistaEs(formulario));
+            var propia = (activa as FormBase)?.PistaPropia;
+            string pista = propia.HasValue
+                ? T(propia.Value.Clave, propia.Value.TextoEs)
+                : T(BLL.MapaNavegacion.ClavePista(formulario), BLL.MapaNavegacion.PistaEs(formulario));
 
             const string UbicacionDeFabrica = "Usted está en: {0}", UsuarioDeFabrica = "{0} · {1}";
             lblUbicacion.Text        = BLL.MapaNavegacion.FormatoSeguro(T("ux.barra.ubicacion", UbicacionDeFabrica), UbicacionDeFabrica, ruta);
@@ -230,10 +178,6 @@ namespace GUI
             lblAyudaBarra.ToolTipText = T("ux.barra.f1.tip", "Abre la ayuda de la pantalla activa.");
         }
 
-        /// <summary>
-        /// Niveles del menú, de la raíz a la hoja, del ítem con ese .Name (null si no está). Cada
-        /// nivel usa la traducción de su Tag (sin el contador de Alertas ni el '&amp;' de acceso rápido).
-        /// </summary>
         private IList<string> RecorridoDelItem(string nombreItem, IDictionary<string, Traduccion> t)
         {
             ToolStripItem encontrado = BuscarItem(menuStrip1.Items, nombreItem);
@@ -249,11 +193,6 @@ namespace GUI
             return niveles;
         }
 
-        /// <summary>
-        /// Ítem del menú con ese .Name. Cada ítem es un campo del Menú con el mismo nombre (Designer o
-        /// incluidos ayudaItem, guiaItem y acercaDeItem): se toma de ahí. Items.Find no sirve como única
-        /// vía porque no entra en los submenús cuyos ítems están ocultos por permisos.
-        /// </summary>
         private ToolStripItem BuscarItem(ToolStripItemCollection items, string nombre)
         {
             if (string.IsNullOrEmpty(nombre)) return null;
@@ -265,7 +204,6 @@ namespace GUI
             return encontrados.Length > 0 ? encontrados[0] : null;
         }
 
-        /// <summary>Rol del usuario traducido (clave perm.rol.&lt;rol&gt;, la del título de la ventana).</summary>
         internal static string RolTraducido(BE.Usuario usuario)
         {
             string rol = usuario?.Perfil;
@@ -274,17 +212,6 @@ namespace GUI
             return Tx(clave, rol);
         }
 
-        // ── Guía de primer uso ──────────────────────────────────────────────────
-
-        /// <summary>
-        /// Programa la guía para cuando la ventana quede libre: si al arrancar hay un aviso modal
-        /// abierto (backup del login, integridad…), la ventana principal está deshabilitada y se
-        /// espera a que se cierre, así la guía nunca se superpone a otro diálogo.
-        /// </summary>
-        /// <remarks>
-        /// Toda salida que NO muestra la guía resuelve la secuencia (DespuesDeLaGuia) en el acto; si
-        /// la guía se muestra, la secuencia se resuelve al cerrarla.
-        /// </remarks>
         private void ProgramarGuiaDePrimerUso()
         {
             bool programada = false;
@@ -335,12 +262,6 @@ namespace GUI
             }
         }
 
-        // ── Acerca de WardrobeFlow ──────────────────────────────────────────────
-
-        /// <summary>
-        /// Sesión → Acerca de WardrobeFlow: diálogo modal con el Menú como dueño (así la barra "Usted
-        /// está en" lo muestra mientras está abierto). Solo lectura: no necesita patente.
-        /// </summary>
         private void MostrarAcercaDe()
         {
             try

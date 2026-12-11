@@ -4,17 +4,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>
-    /// PN03 «Decidir»: Registro de las decisiones de Gerencia sobre las recomendaciones del motor
-    /// (tabla DecisionComercial). Cada recomendación se puede:
-    ///   · Aceptar (una opción: la principal o una alternativa) → Aceptada; al concretarse la acción
-    ///     (p. ej. se registró la sugerencia) → Ejecutada, con la referencia (IdSugerencia, IdPromocion…).
-    ///   · Descartar (motivo obligatorio) → Descartada; no se vuelve a mostrar por DiasSilencioDescarte días.
-    ///   · Posponer (1 a 90 días) → Pospuesta; se oculta hasta esa fecha y después se vuelve a evaluar.
-    /// Las transiciones las valida BE.DecisionComercial.TransicionValida y el DAL las aplica con un claim
-    /// atómico. Toda decisión queda en la bitácora del sistema y en la de negocio (DecisionComercial).
-    /// Escribir exige la patente de Gerencia (mnuSugerenciaPromocion), la misma de "Sugerir promoción".
-    /// </summary>
     public class DecisionesComerciales
     {
         public const int DiasMaximoPosponer = 90;
@@ -34,25 +23,15 @@ namespace BLL.Inteligencia
             constancias = new ConstanciasDecision(dal);
         }
 
-        // ── Consultas ─────────────────────────────────────────────────────────────
-
-        // Las consultas también exigen la patente de Gerencia: el historial de decisiones y a quiénes se
-        // contactó son datos del Centro de decisiones, no solo de quien escribe en él.
-
-        /// <summary>Decisiones del rango [desde, hasta] (fechas inclusivas; null = sin límite).</summary>
         public List<BE.DecisionComercial> Obtener(DateTime? desde = null, DateTime? hasta = null)
         {
             Exigir();
             return dal.Obtener(desde?.Date, hasta?.Date.AddDays(1));
         }
 
-        /// <summary>
-        /// Asocia a cada recomendación su última decisión (por Clave). Best-effort: si la tabla todavía no
-        /// existe (base sin migrar) las recomendaciones se muestran igual, sin historial.
-        /// </summary>
         public bool AsociarDecisiones(IEnumerable<BE.Recomendacion> recomendaciones)
         {
-            Exigir();   // fuera del best-effort: sin la patente se rechaza, no se muestra «sin historial»
+            Exigir();
             List<BE.DecisionComercial> todas;
             try { todas = dal.Obtener(null, null) ?? new List<BE.DecisionComercial>(); }
             catch (Exception ex)
@@ -67,10 +46,6 @@ namespace BLL.Inteligencia
             return true;
         }
 
-        /// <summary>
-        /// ¿Se muestra la recomendación en la lista por defecto? No, si está pospuesta y no llegó la fecha,
-        /// o si se descartó hace menos de <paramref name="diasSilencioDescarte"/> días.
-        /// </summary>
         public static bool DebeMostrarse(BE.Recomendacion rec, DateTime hoy, int diasSilencioDescarte)
         {
             var d = rec?.UltimaDecision;
@@ -80,15 +55,6 @@ namespace BLL.Inteligencia
             return true;
         }
 
-        /// <summary>
-        /// ¿La última decisión sigue rigiendo sobre la recomendación? Una decisión abierta (aceptada o
-        /// pospuesta) siempre rige. Una FINAL deja de regir cuando ya no corresponde a la situación actual:
-        ///   · Descartada → pasado el silencio de <paramref name="diasSilencioDescarte"/> días (el mismo
-        ///     criterio con el que DebeMostrarse la vuelve a mostrar).
-        ///   · Ejecutada  → si se ejecutó antes del inicio del período analizado: la recomendación se
-        ///     calculó con datos posteriores a esa acción, así que es una situación nueva.
-        /// Si no rige, la recomendación se puede volver a decidir (la decisión anterior queda como dato).
-        /// </summary>
         public static bool DecisionVigente(BE.DecisionComercial d, DateTime hoy, int diasSilencioDescarte, DateTime inicioAnalisis)
         {
             if (d == null) return false;
@@ -97,17 +63,12 @@ namespace BLL.Inteligencia
                 case BE.EstadoDecision.Descartada:
                     return (hoy.Date - d.Fecha.Date).TotalDays < diasSilencioDescarte;
                 case BE.EstadoDecision.Ejecutada:
-                    // Cuenta cuándo se EJECUTÓ (una pospuesta 90 días y ejecutada hoy rige desde hoy).
                     return d.FechaVigencia.Date >= inicioAnalisis.Date;
                 default:
                     return true;
             }
         }
 
-        /// <summary>
-        /// ¿Se puede Aceptar, Descartar o Posponer la recomendación? Sí, salvo que su última decisión sea
-        /// final (descartada o ejecutada) y siga rigiendo (<see cref="DecisionVigente"/>).
-        /// </summary>
         public static bool PuedeDecidirse(BE.Recomendacion rec, DateTime hoy, int diasSilencioDescarte, DateTime inicioAnalisis)
         {
             if (rec == null) return false;
@@ -115,10 +76,6 @@ namespace BLL.Inteligencia
             return d == null || !d.EsFinal() || !DecisionVigente(d, hoy, diasSilencioDescarte, inicioAnalisis);
         }
 
-        // ── Decisiones ────────────────────────────────────────────────────────────
-
-        /// <summary>Acepta la opción <paramref name="indiceOpcion"/> (0 = principal). Si la recomendación ya
-        /// estaba aceptada y sin ejecutar, devuelve esa decisión (se puede reintentar la acción).</summary>
         public BE.DecisionComercial Aceptar(string modulo, BE.Recomendacion rec, int indiceOpcion, BE.PanelComercial panel = null)
         {
             Exigir();
@@ -127,8 +84,6 @@ namespace BLL.Inteligencia
             if (abierta != null && abierta.Estado == BE.EstadoDecision.Aceptada
                 && !rec.Opciones().Any(o => o.Descripcion?.Espanol == abierta.AccionElegida))
             {
-                // Aceptada con una opción que ya no existe (las acciones cambiaron de versión): no se puede
-                // ejecutar, así que se cierra con el motivo y se sigue con la decisión nueva.
                 abierta.Motivo = "La opción aceptada ya no existe en esta versión; se reemplaza por una nueva decisión.";
                 Persistir(abierta, BE.EstadoDecision.Descartada);
                 Registrar(modulo, abierta, "descartada: " + abierta.Motivo);
@@ -207,7 +162,6 @@ namespace BLL.Inteligencia
             return decision;
         }
 
-        /// <summary>Descarta desde el historial una decisión aceptada (sin ejecutar) o pospuesta.</summary>
         public void DescartarDecision(string modulo, int idDecision, string motivo)
         {
             Exigir();
@@ -221,7 +175,6 @@ namespace BLL.Inteligencia
             Registrar(modulo, decision, $"descartada; motivo: {decision.Motivo}");
         }
 
-        /// <summary>Aceptada → Ejecutada: la acción se concretó (con la referencia de lo que generó).</summary>
         public void MarcarEjecutada(string modulo, int idDecision, string tipoReferencia, int? referencia)
         {
             Exigir();
@@ -237,13 +190,6 @@ namespace BLL.Inteligencia
             Registrar(modulo, decision, "ejecutada" + (referencia.HasValue ? $"; {tipoReferencia} #{referencia}" : ""));
         }
 
-        /// <summary>
-        /// Aceptada → Ejecutada guardando además qué tocó la decisión (los clientes contactados o las prendas
-        /// cambiadas, tabla DecisionComercialDetalle) en UNA transacción con el cambio de estado: así el
-        /// historial puede medir después el resultado real (MedicionCampanias) y nunca queda una decisión
-        /// ejecutada sin su detalle (ni al revés). <paramref name="nota"/> (opcional) queda en el motivo, p. ej.
-        /// qué prendas no se pudieron cambiar y por qué. Si otra sesión la cambió, err.bll.decision.concurrente.
-        /// </summary>
         public void MarcarEjecutadaConDetalle(string modulo, int idDecision, string tipoDetalle, IEnumerable<int> ids, string nota = null)
         {
             Exigir();
@@ -266,7 +212,6 @@ namespace BLL.Inteligencia
             Registrar(modulo, decision, (lista.Count > 0 ? $"ejecutada: {lista.Count} {tipoDetalle}(s): {string.Join(", ", lista.Take(50))}" : "ejecutada")
                                         + (string.IsNullOrWhiteSpace(nota) ? "" : "; " + nota.Trim()));
         }
-        /// <summary>IDs de los clientes o prendas que tocó cada decisión (best-effort: sin tabla, vacío).</summary>
         public Dictionary<int, List<int>> ObtenerDetalle(IEnumerable<int> idsDecision, string tipoDetalle)
         {
             Exigir();
@@ -278,7 +223,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        /// <summary>Guarda el resultado real (medido por el sistema o cargado por Gerencia).</summary>
         public void RegistrarResultado(string modulo, int idDecision, decimal resultadoReal)
         {
             Exigir();
@@ -294,17 +238,9 @@ namespace BLL.Inteligencia
             Registrar(modulo, decision, $"resultado real {decision.ResultadoReal:C2} (estimado {decision.ImpactoEstimado:C2})");
         }
 
-        // ── Auxiliares ────────────────────────────────────────────────────────────
-
         private static void Exigir() =>
             PermisosAccion.Exigir(BE.Patentes.SugerenciaPromocion, BE.Patentes.SugerenciaPromocion);
 
-        /// <summary>
-        /// Constancia de la decisión (1.6.1): la foto de lo que el usuario vio al decidir. NUNCA bloquea la
-        /// decisión: si no se puede armar o guardar, la decisión queda registrada con Constancia = NULL, se deja
-        /// registro en el trace y en la bitácora y se informa en decision.AvisoConstancia (la pantalla lo
-        /// muestra sin frenar nada).
-        /// </summary>
         private void GuardarConstancia(string modulo, BE.DecisionComercial decision, BE.Recomendacion rec, int indiceOpcion, BE.PanelComercial panel)
         {
             decision.AvisoConstancia = null;
@@ -333,7 +269,6 @@ namespace BLL.Inteligencia
             return opciones[indice];
         }
 
-        // Decisión abierta (no final) sobre la misma situación: se continúa en vez de duplicarla.
         private static BE.DecisionComercial Abierta(BE.Recomendacion rec) =>
             rec.UltimaDecision != null && !rec.UltimaDecision.EsFinal() ? rec.UltimaDecision : null;
 
@@ -349,7 +284,6 @@ namespace BLL.Inteligencia
             Estado = BE.EstadoDecision.Pendiente
         };
 
-        // Valida la transición y la escribe: alta si es nueva, claim atómico si ya existía.
         private void Persistir(BE.DecisionComercial decision, BE.EstadoDecision destino)
         {
             var origen = decision.Estado;
@@ -373,8 +307,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        // Una sola decisión abierta (Aceptada o Pospuesta) por situación: la respalda el índice filtrado
-        // UX_DecisionComercial_Abierta (sección 20p). Si la tabla no se puede leer, decide el índice.
         private bool HayOtraAbierta(string clave)
         {
             try

@@ -5,11 +5,6 @@ using Servicios.Multiidioma;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Presentación del Centro de decisiones comerciales (PN03): resuelve en el idioma activo los textos
-    /// que arma la BLL (BE.TextoTraducible, con argumentos anidados) y las etiquetas de los enums. Pura
-    /// presentación: ningún cálculo de negocio vive acá.
-    /// </summary>
     internal static class TextosComerciales
     {
         public static string Tr(string clave, string fallback, params object[] args)
@@ -18,13 +13,12 @@ namespace GUI.Inteligencia
             catch (FormatException) { return BE.TextoTraducible.Formatear(fallback, args); }
         }
 
-        /// <summary>Texto en el idioma activo (los argumentos que son TextoTraducible se resuelven primero).</summary>
         public static string R(BE.TextoTraducible t)
         {
             if (t == null) return string.Empty;
             var args = t.Args?.Select(a => a is BE.TextoTraducible x ? (object)R(x) : a).ToArray();
             try { return Traductor.Resolver(t.Clave, t.Fallback, args != null && args.Length > 0 ? args : null, GestorIdioma.IdiomaActual); }
-            catch (FormatException) { return t.Espanol; }   // traducción con un formato roto: se muestra en español
+            catch (FormatException) { return t.Espanol; }
         }
 
         public static string Prioridad(BE.PrioridadRecomendacion p)
@@ -59,9 +53,6 @@ namespace GUI.Inteligencia
             }
         }
 
-        /// <summary>Estado de una recomendación según su última decisión ("Nueva" si no tiene).</summary>
-        /// <param name="decisionVigente">false si la última decisión ya no rige (BLL DecisionesComerciales.DecisionVigente):
-        /// la recomendación se muestra para decidir, con la decisión anterior como dato.</param>
         public static string EstadoRecomendacion(BE.Recomendacion r, bool decisionVigente = true)
         {
             var d = r?.UltimaDecision;
@@ -110,11 +101,6 @@ namespace GUI.Inteligencia
             }
         }
 
-        /// <summary>
-        /// Resultado medido por el sistema (BLL InteligenciaComercial.MedirDecisiones): el importe si es final,
-        /// el avance si la campaña sigue en medición ("En medición: 2 de 6 respondieron (cierra el 20/11/2026)")
-        /// y "-" sin dato. Una campaña en medición nunca muestra un importe.
-        /// </summary>
         public static string Medicion(BE.MedicionDecision m)
         {
             if (m == null) return "-";
@@ -130,8 +116,6 @@ namespace GUI.Inteligencia
             }
         }
 
-        /// <summary>Totales del historial de decisiones (pantalla e Informe ejecutivo); los calcula la BLL
-        /// (MedicionDecisiones.Resumir) y las campañas en medición no entran en las sumas.</summary>
         public static string ResumenHistorial(BE.ResumenMediciones r)
         {
             var sb = new StringBuilder(Tr("cdc.hist.resumen",
@@ -146,16 +130,35 @@ namespace GUI.Inteligencia
             return sb.ToString();
         }
 
-        /// <summary>
-        /// Mes en formato neutro ("2026-05"): la cultura de la app es fija (es-AR) y los idiomas no traen la
-        /// suya, así que un nombre de mes saldría en español también en EN, PT o RU. Lo usan la tendencia y
-        /// las cohortes (grilla, gráfico, mensajes e informe).
-        /// </summary>
-        public static string Mes(DateTime mes) => mes.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+        public static string Mes(DateTime mes)
+        {
+            var cultura = CulturaDelIdioma();
+            string nombre = cultura.DateTimeFormat.AbbreviatedMonthNames[mes.Month - 1].TrimEnd('.').ToLower(cultura);
+            return nombre + " " + mes.ToString("yy", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        private static System.Globalization.CultureInfo CulturaDelIdioma()
+        {
+            switch ((GestorIdioma.IdiomaActual?.Id ?? "ES").ToUpperInvariant())
+            {
+                case "EN": return System.Globalization.CultureInfo.GetCultureInfo("en-US");
+                case "PT": return System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+                case "RU": return System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+                default:   return System.Globalization.CultureInfo.GetCultureInfo("es-AR");
+            }
+        }
+
+        public static string MontoAbreviado(double valor)
+        {
+            double a = System.Math.Abs(valor);
+            string signo = valor < 0 ? "-" : "";
+            if (a >= 1000000) return signo + "$ " + (a / 1000000).ToString("0.#") + " M";
+            if (a >= 1000) return signo + "$ " + (a / 1000).ToString("0.#") + " K";
+            return signo + "$ " + a.ToString("0");
+        }
 
         public static string Regla(string tipo) => Tr("cdc.regla." + (tipo ?? "").ToLowerInvariant(), tipo ?? "");
 
-        /// <summary>Valor de un KPI con su unidad.</summary>
         public static string ValorKpi(BE.UnidadKpi unidad, decimal valor)
         {
             switch (unidad)
@@ -166,7 +169,6 @@ namespace GUI.Inteligencia
             }
         }
 
-        /// <summary>Variación con flecha: "▲ 4 pp", "▼ 3,2 %", "= estable" o "sin comparación".</summary>
         public static string Variacion(BE.KpiComercial k)
         {
             switch (k.Tendencia)
@@ -180,9 +182,6 @@ namespace GUI.Inteligencia
             return flecha + ValorKpi(k.Unidad, Math.Abs(k.Variacion ?? 0m));
         }
 
-        // ── Glosario de métricas (F1 del Centro de decisiones, botón Glosario e Informe PDF) ──
-
-        /// <summary>(clave del nombre, nombre por defecto, clave base del glosario).</summary>
         public static readonly (string ClaveNombre, string Nombre, string Clave)[] Metricas =
         {
             ("kpi.mrr", "Ingreso recurrente mensual (MRR)", "glos.mrr"),
@@ -205,7 +204,6 @@ namespace GUI.Inteligencia
             ("glos.metasemaforo.nombre", "Semáforo de una meta", "glos.metasemaforo")
         };
 
-        // Fallbacks en español (los mismos textos que traducciones.tsv).
         private static readonly string[][] GlosarioEs =
         {
             new[] { "Σ precio mensual del plan de los clientes que pagan hoy (con plan, sin pausa vigente, sin la suscripción vencida y sin suspensión por falta de pago). Al fin del período: MRR de hoy − altas + bajas posteriores al período; al inicio: MRR al fin − altas + bajas del período. Fuente: Cliente, PlanSuscripcion, HistorialRenovacion.", "Si cae, revisar las bajas y las renovaciones en juego." },
@@ -232,7 +230,6 @@ namespace GUI.Inteligencia
         public static string GlosarioDecision(int i) => Tr(Metricas[i].Clave + ".decision", GlosarioEs[i][1]);
         public static string GlosarioNombre(int i) => Tr(Metricas[i].ClaveNombre, Metricas[i].Nombre);
 
-        /// <summary>Glosario completo en texto (para la ayuda F1 y el botón Glosario).</summary>
         public static string GlosarioTexto()
         {
             var sb = new StringBuilder();

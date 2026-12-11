@@ -8,26 +8,17 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// A02 Serialización: muestra los errores inesperados serializados en XML
-    /// (Servicios.Serializacion.RegistroErrores), permite importar un archivo XML o JSON de errores
-    /// (deserializar, por ejemplo traído de otra PC) y exportar la lista que se está viendo
-    /// (serializar, en XML o JSON según la extensión elegida). Se abre desde la Bitácora; exige la
-    /// patente de Auditoría (BLL.ErroresSerializados). El nombre de la clase conserva "Xml" (formato
-    /// original) para no renombrar el formulario. Hecho con el Diseñador (ErroresXmlForm.Designer.cs).
-    /// </summary>
     public partial class ErroresXmlForm : FormBase, IIdiomaObserver
     {
         private readonly BLL.ErroresSerializados _bll = new BLL.ErroresSerializados();
         private List<BE.RegistroError> _errores = new List<BE.RegistroError>();
-        private string _origen;   // null = errores de esta PC; si no, el archivo importado
+        private string _origen;
 
         protected override Label MensajeLabel => lblMensaje;
 
         public ErroresXmlForm()
         {
             InitializeComponent();
-            // Estilo de la aplicación (encabezado rosa, filas alternadas); la disposición está en el Diseñador.
             EstiloFormulario.Grilla(dgvErrores);
             EstiloFormulario.BotonSecundario(btnRecargar);
             EstiloFormulario.BotonSecundario(btnImportar);
@@ -75,10 +66,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // Carpeta inicial de los diálogos: %LOCALAPPDATA%\WardrobeFlow\Errores\Exportados (la crea si
-        // falta), aparte del registro mensual errores_AAAAMM.xml, así una exportación nunca se mezcla
-        // con los errores de esta PC. La importación igual puede abrir un archivo de cualquier carpeta.
-        // Si no se pudiera crear, el diálogo abre en su carpeta por defecto.
         private string CarpetaInicial()
         {
             try { return Servicios.Serializacion.RegistroErrores.PrepararCarpetaExportados(); }
@@ -113,8 +100,6 @@ namespace GUI
         {
             using (var dlg = new SaveFileDialog
             {
-                // XML o JSON: el formato lo decide la extensión elegida (BLL → FabricaSerializadores).
-                // DefaultExt: si se escribe un nombre sin extensión, toma la del tipo elegido.
                 Filter = Tr("dlg.filtro.serial.guardar", "Archivos XML (*.xml)|*.xml|Archivos JSON (*.json)|*.json"),
                 DefaultExt = "xml",
                 AddExtension = true,
@@ -149,7 +134,6 @@ namespace GUI
             foreach (var e in _errores)
                 tabla.Rows.Add(e.Fecha.ToString("g"), e.Usuario, e.Modulo, NombreCorto(e.Tipo), e.Mensaje);
             dgvErrores.DataSource = tabla;
-            // Sin ordenar por columna: la fila se mapea por índice a _errores.
             foreach (DataGridViewColumn col in dgvErrores.Columns) col.SortMode = DataGridViewColumnSortMode.NotSortable;
             if (_errores.Count == 0) txtDetalle.Text = Tr("lbl.errxml.vacio", "No hay errores registrados.");
             btnExportar.Enabled = _errores.Count > 0;

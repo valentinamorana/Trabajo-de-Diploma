@@ -35,9 +35,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvPlanilla)).BeginInit();
             this.panelStatus.SuspendLayout();
             this.SuspendLayout();
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(240)))));
             this.panelTop.Controls.Add(this.btnInformarFaltantes);
             this.panelTop.Controls.Add(this.btnConfirmarPrendas);
@@ -51,9 +48,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 8, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(1000, 52);
             this.panelTop.TabIndex = 0;
-            //
-            // btnInformarFaltantes
-            //
             this.btnInformarFaltantes.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(166)))), ((int)(((byte)(101)))), ((int)(((byte)(14)))));
             this.btnInformarFaltantes.Enabled = false;
             this.btnInformarFaltantes.FlatAppearance.BorderSize = 0;
@@ -67,9 +61,6 @@ namespace GUI
             this.btnInformarFaltantes.Text = "Informar faltantes";
             this.btnInformarFaltantes.UseVisualStyleBackColor = false;
             this.btnInformarFaltantes.Click += new System.EventHandler(this.BtnInformarFaltantes_Click);
-            //
-            // btnConfirmarPrendas
-            //
             this.btnConfirmarPrendas.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(100)))), ((int)(((byte)(170)))));
             this.btnConfirmarPrendas.Enabled = false;
             this.btnConfirmarPrendas.FlatAppearance.BorderSize = 0;
@@ -83,9 +74,6 @@ namespace GUI
             this.btnConfirmarPrendas.Text = "Confirmar prendas disponibles";
             this.btnConfirmarPrendas.UseVisualStyleBackColor = false;
             this.btnConfirmarPrendas.Click += new System.EventHandler(this.BtnConfirmarPrendas_Click);
-            //
-            // btnSepararPrendas
-            //
             this.btnSepararPrendas.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.btnSepararPrendas.Enabled = false;
             this.btnSepararPrendas.FlatAppearance.BorderSize = 0;
@@ -99,9 +87,6 @@ namespace GUI
             this.btnSepararPrendas.Text = "Separar prendas";
             this.btnSepararPrendas.UseVisualStyleBackColor = false;
             this.btnSepararPrendas.Click += new System.EventHandler(this.BtnSepararPrendas_Click);
-            //
-            // btnImprimirPlanilla
-            //
             this.btnImprimirPlanilla.Enabled = false;
             this.btnImprimirPlanilla.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnImprimirPlanilla.Location = new System.Drawing.Point(542, 11);
@@ -111,9 +96,6 @@ namespace GUI
             this.btnImprimirPlanilla.Tag = "btn.documentos";
             this.btnImprimirPlanilla.Text = "Documentos ▾";
             this.btnImprimirPlanilla.Click += new System.EventHandler(this.BtnImprimirPlanilla_Click);
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(680, 11);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -121,18 +103,12 @@ namespace GUI
             this.btnRefrescar.TabIndex = 4;
             this.btnRefrescar.Text = "Actualizar";
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // lblConteo
-            //
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Location = new System.Drawing.Point(780, 16);
             this.lblConteo.Name = "lblConteo";
             this.lblConteo.Size = new System.Drawing.Size(210, 23);
             this.lblConteo.TabIndex = 5;
-            //
-            // dgvCola
-            //
             this.dgvCola.AllowUserToAddRows = false;
             this.dgvCola.AllowUserToDeleteRows = false;
             estiloAlterno.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -149,9 +125,6 @@ namespace GUI
             this.dgvCola.Size = new System.Drawing.Size(1000, 222);
             this.dgvCola.TabIndex = 1;
             this.dgvCola.SelectionChanged += new System.EventHandler(this.DgvCola_SelectionChanged);
-            //
-            // panelPlanilla
-            //
             this.panelPlanilla.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(250)))));
             this.panelPlanilla.Controls.Add(this.dgvPlanilla);
             this.panelPlanilla.Controls.Add(this.lblPlanillaTitulo);
@@ -161,9 +134,6 @@ namespace GUI
             this.panelPlanilla.Padding = new System.Windows.Forms.Padding(8);
             this.panelPlanilla.Size = new System.Drawing.Size(1000, 260);
             this.panelPlanilla.TabIndex = 2;
-            //
-            // dgvPlanilla
-            //
             this.dgvPlanilla.AllowUserToAddRows = false;
             this.dgvPlanilla.AllowUserToDeleteRows = false;
             this.dgvPlanilla.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
@@ -176,9 +146,6 @@ namespace GUI
             this.dgvPlanilla.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvPlanilla.Size = new System.Drawing.Size(984, 218);
             this.dgvPlanilla.TabIndex = 1;
-            //
-            // lblPlanillaTitulo
-            //
             this.lblPlanillaTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblPlanillaTitulo.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.lblPlanillaTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -188,9 +155,6 @@ namespace GUI
             this.lblPlanillaTitulo.TabIndex = 0;
             this.lblPlanillaTitulo.Tag = "lbl.cs.planilla";
             this.lblPlanillaTitulo.Text = "Planilla de control de existencias: seleccione un pedido de la cola";
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(240)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -199,18 +163,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(1000, 26);
             this.panelStatus.TabIndex = 3;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(984, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // ControlStockForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1000, 560);
@@ -229,7 +187,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvPlanilla)).EndInit();
             this.panelStatus.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         #endregion

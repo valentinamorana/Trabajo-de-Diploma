@@ -6,15 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Historial de cambios de un Pedido: T06b.
-    ///
-    /// Muestra todos los eventos registrados sobre el pedido (quién, cuándo, qué campo,
-    /// valor anterior y valor nuevo). Permite filtrar por fecha y por tipo de acción,
-    /// y restaurar el pedido al estado previo a cualquier operación registrada.
-    ///
-    /// Accesible desde PedidosVenta y PedidosRealizados mediante un botón "Historial".
-    /// </summary>
     public partial class PedidoHistorialForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -34,8 +25,6 @@ namespace GUI
             dtpHasta.Value = DateTime.Today;
         }
 
-        // ── Ciclo de vida ─────────────────────────────────────────────────────
-
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -43,18 +32,14 @@ namespace GUI
             Buscar();
         }
 
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
-
         public void UpdateLanguage(Idioma idioma)
         {
             Traducir(idioma);
         }
 
-        // ── Traducción ────────────────────────────────────────────────────────
-
         private void Traducir(Idioma idioma)
         {
-            _idioma = idioma;   // sincronizar antes de llamar a TraducirHeadersGrilla()
+            _idioma = idioma;
             this.Text           = Tr("frm.historial",      "Historial de Cambios: Pedido");
             grpFiltros.Text     = Tr("lbl.hist.filtros",   "Filtros");
             lblDesde.Text       = Tr("lbl.hist.desde",     "Desde:");
@@ -71,7 +56,6 @@ namespace GUI
 
         private void RellenarComboAcciones()
         {
-            // Opciones fijas de acción: incluye "Todas" como opción vacía
             var items = new List<ComboItem>
             {
                 new ComboItem("",           Tr("combo.hist.todas",      "(Todas)")),
@@ -90,7 +74,6 @@ namespace GUI
             cmbAccion.ValueMember   = "Value";
             cmbAccion.DataSource    = items;
 
-            // Restaurar selección previa
             foreach (ComboItem it in items)
                 if (it.Value == prevValue) { cmbAccion.SelectedItem = it; break; }
         }
@@ -114,8 +97,6 @@ namespace GUI
             RH("ValorAnterior", "col.hist.anterior",  "Valor Anterior");
             RH("ValorNuevo",    "col.hist.nuevo",     "Valor Nuevo");
         }
-
-        // ── Búsqueda ──────────────────────────────────────────────────────────
 
         private void Buscar()
         {
@@ -147,10 +128,8 @@ namespace GUI
         {
             if (!dgv.Columns.Contains("IdHistorial")) return;
 
-            // Ocultar columna PK interna
             dgv.Columns["IdHistorial"].Visible = false;
 
-            // Anchos razonables
             void W(string col, int w)
             {
                 if (dgv.Columns.Contains(col)) dgv.Columns[col].Width = w;
@@ -163,8 +142,6 @@ namespace GUI
             W("ValorAnterior",160);
             W("ValorNuevo",   160);
         }
-
-        // ── Restaurar ─────────────────────────────────────────────────────────
 
         private void Restaurar()
         {
@@ -192,15 +169,13 @@ namespace GUI
             {
                 _pedidoBLL.RestaurarOperacion(this.Text, _idPedido, idOperacion);
                 MostrarOk(Tr("msg.hist.restaurado", "Pedido #{0} restaurado correctamente.", new object[] { _idPedido }));
-                Buscar();   // Recargar historial para ver el evento RESTAURAR
+                Buscar();
             }
             catch (Exception ex)
             {
                 MostrarError(ex);
             }
         }
-
-        // ── Eventos ───────────────────────────────────────────────────────────
 
         private void BtnBuscar_Click(object sender, EventArgs e)     => Buscar();
         private void BtnRestaurar_Click(object sender, EventArgs e)  => Restaurar();
@@ -217,9 +192,6 @@ namespace GUI
         private void ChkHasta_CheckedChanged(object sender, EventArgs e)
             => dtpHasta.Enabled = chkHasta.Checked;
 
-        // ── Helper interno ────────────────────────────────────────────────────
-
-        /// <summary>Par clave/label para el ComboBox de acciones.</summary>
         private class ComboItem
         {
             public string Value { get; }

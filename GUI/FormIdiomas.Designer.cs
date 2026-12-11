@@ -41,9 +41,6 @@ namespace GUI
             this.tlpTrad.SuspendLayout();
             this.panelBottom.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // lblTituloIdiomas
-            // 
             this.lblTituloIdiomas.AutoSize = true;
             this.lblTituloIdiomas.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblTituloIdiomas.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -52,9 +49,6 @@ namespace GUI
             this.lblTituloIdiomas.Size = new System.Drawing.Size(141, 19);
             this.lblTituloIdiomas.TabIndex = 0;
             this.lblTituloIdiomas.Text = "Idiomas del sistema";
-            // 
-            // dgvIdiomas
-            // 
             this.dgvIdiomas.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvIdiomas.BackgroundColor = System.Drawing.Color.White;
@@ -63,9 +57,6 @@ namespace GUI
             this.dgvIdiomas.Size = new System.Drawing.Size(860, 120);
             this.dgvIdiomas.TabIndex = 0;
             this.dgvIdiomas.SelectionChanged += new System.EventHandler(this.DgvIdiomas_SelectionChanged);
-            // 
-            // btnActivar
-            // 
             this.btnActivar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(160)))), ((int)(((byte)(80)))));
             this.btnActivar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnActivar.ForeColor = System.Drawing.Color.White;
@@ -76,9 +67,6 @@ namespace GUI
             this.btnActivar.Text = "Activar";
             this.btnActivar.UseVisualStyleBackColor = false;
             this.btnActivar.Click += new System.EventHandler(this.BtnActivar_Click);
-            // 
-            // btnDesactivar
-            // 
             this.btnDesactivar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
             this.btnDesactivar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDesactivar.ForeColor = System.Drawing.Color.White;
@@ -89,9 +77,6 @@ namespace GUI
             this.btnDesactivar.Text = "Desactivar";
             this.btnDesactivar.UseVisualStyleBackColor = false;
             this.btnDesactivar.Click += new System.EventHandler(this.BtnDesactivar_Click);
-            //
-            // btnNuevoIdioma
-            //
             this.btnNuevoIdioma.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnNuevoIdioma.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNuevoIdioma.FlatAppearance.BorderSize = 0;
@@ -104,9 +89,6 @@ namespace GUI
             this.btnNuevoIdioma.Text = "Nuevo idioma";
             this.btnNuevoIdioma.UseVisualStyleBackColor = false;
             this.btnNuevoIdioma.Click += new System.EventHandler(this.BtnNuevoIdioma_Click);
-            //
-            // btnRenombrarIdioma
-            //
             this.btnRenombrarIdioma.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnRenombrarIdioma.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRenombrarIdioma.FlatAppearance.BorderSize = 0;
@@ -119,9 +101,6 @@ namespace GUI
             this.btnRenombrarIdioma.Text = "Renombrar";
             this.btnRenombrarIdioma.UseVisualStyleBackColor = false;
             this.btnRenombrarIdioma.Click += new System.EventHandler(this.BtnRenombrarIdioma_Click);
-            //
-            // lblTituloTrad
-            // 
             this.lblTituloTrad.AutoSize = true;
             this.lblTituloTrad.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblTituloTrad.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -132,18 +111,12 @@ namespace GUI
             this.lblTituloTrad.Size = new System.Drawing.Size(263, 19);
             this.lblTituloTrad.TabIndex = 0;
             this.lblTituloTrad.Text = "Traducciones del idioma seleccionado";
-            // 
-            // dgvTraducciones
-            // 
             this.dgvTraducciones.BackgroundColor = System.Drawing.Color.White;
             this.dgvTraducciones.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvTraducciones.Location = new System.Drawing.Point(3, 31);
             this.dgvTraducciones.Name = "dgvTraducciones";
             this.dgvTraducciones.Size = new System.Drawing.Size(555, 288);
             this.dgvTraducciones.TabIndex = 3;
-            // 
-            // lblTituloControles
-            // 
             this.lblTituloControles.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.lblTituloControles.Margin = new System.Windows.Forms.Padding(3, 3, 3, 6);
             this.lblTituloControles.AutoSize = true;
@@ -154,18 +127,12 @@ namespace GUI
             this.lblTituloControles.Size = new System.Drawing.Size(151, 19);
             this.lblTituloControles.TabIndex = 4;
             this.lblTituloControles.Text = "Controles traducibles";
-            // 
-            // dgvControles
-            // 
             this.dgvControles.BackgroundColor = System.Drawing.Color.White;
             this.dgvControles.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dgvControles.Location = new System.Drawing.Point(564, 31);
             this.dgvControles.Name = "dgvControles";
             this.dgvControles.Size = new System.Drawing.Size(297, 288);
             this.dgvControles.TabIndex = 6;
-            // 
-            // btnGuardar
-            // 
             this.btnGuardar.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.btnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnGuardar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -178,18 +145,12 @@ namespace GUI
             this.btnGuardar.Text = "Guardar cambios";
             this.btnGuardar.UseVisualStyleBackColor = false;
             this.btnGuardar.Click += new System.EventHandler(this.BtnGuardar_Click);
-            // 
-            // lblMensaje
-            // 
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(864, 22);
             this.lblMensaje.TabIndex = 5;
-            // 
-            // panelIdiomas
-            // 
             this.panelIdiomas.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(252)))), ((int)(((byte)(228)))), ((int)(((byte)(235)))));
             this.panelIdiomas.Controls.Add(this.lblTituloIdiomas);
             this.panelIdiomas.Controls.Add(this.dgvIdiomas);
@@ -200,9 +161,6 @@ namespace GUI
             this.panelIdiomas.Padding = new System.Windows.Forms.Padding(8);
             this.panelIdiomas.Size = new System.Drawing.Size(880, 210);
             this.panelIdiomas.TabIndex = 0;
-            // 
-            // panelBotonesIdioma
-            // 
             this.panelBotonesIdioma.Controls.Add(this.btnActivar);
             this.panelBotonesIdioma.Controls.Add(this.btnDesactivar);
             this.panelBotonesIdioma.Controls.Add(this.btnNuevoIdioma);
@@ -211,9 +169,6 @@ namespace GUI
             this.panelBotonesIdioma.Name = "panelBotonesIdioma";
             this.panelBotonesIdioma.Size = new System.Drawing.Size(560, 36);
             this.panelBotonesIdioma.TabIndex = 1;
-            // 
-            // panelTrad
-            // 
             this.panelTrad.Controls.Add(this.tlpTrad);
             this.panelTrad.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelTrad.Location = new System.Drawing.Point(0, 210);
@@ -221,13 +176,6 @@ namespace GUI
             this.panelTrad.Padding = new System.Windows.Forms.Padding(8);
             this.panelTrad.Size = new System.Drawing.Size(880, 380);
             this.panelTrad.TabIndex = 1;
-            //
-            // tlpTrad: antes los controles estaban posicionados a mano FUERA del panel
-            // (btnGuardar en y=627 y dgvControles en x=1256 dentro de un panel de 880x380), así
-            // que ni "Guardar cambios" ni la grilla de controles se veían. La TableLayoutPanel
-            // reparte el espacio: traducciones (65%) | controles (35%), títulos arriba y el
-            // botón abajo, y acompaña el redimensionado del formulario.
-            //
             this.tlpTrad.ColumnCount = 2;
             this.tlpTrad.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 65F));
             this.tlpTrad.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 35F));
@@ -245,9 +193,6 @@ namespace GUI
             this.tlpTrad.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
             this.tlpTrad.Size = new System.Drawing.Size(864, 364);
             this.tlpTrad.TabIndex = 0;
-            //
-            // panelBottom
-            // 
             this.panelBottom.Controls.Add(this.lblMensaje);
             this.panelBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panelBottom.Location = new System.Drawing.Point(0, 590);
@@ -255,9 +200,6 @@ namespace GUI
             this.panelBottom.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelBottom.Size = new System.Drawing.Size(880, 30);
             this.panelBottom.TabIndex = 2;
-            // 
-            // FormIdiomas
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
@@ -281,7 +223,6 @@ namespace GUI
             this.panelTrad.ResumeLayout(false);
             this.panelBottom.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         #endregion

@@ -4,19 +4,12 @@ using System;
 
 namespace BLL
 {
-    // Partial de BLL.Usuario: reseteo y recuperación de contraseña (individual
-    // y cambio de clave propia). Ver BLL.Usuario (Usuario.cs) para el resto de grupos.
     public partial class Usuario
     {
-        // Resetea la contraseña de un usuario generando una nueva automáticamente.
-        // El administrador NO ingresa la contraseña: se genera aquí y se exporta
-        // a un archivo .txt en CredencialesGeneradas/.
-        // Devuelve la ruta del archivo de credenciales generado.
         public string ResetearClave(string modulo, int idUsuario, string usernameObjetivo)
         {
             ValidarEsAdministrador();
 
-            // T07: Verificar integridad de la base ANTES de modificar usuarios.
             Configuracion.AsegurarIntegridadUsuarios();
 
             var admin = SessionManager.GetInstance().Usuario;
@@ -41,12 +34,6 @@ namespace BLL
             return rutaArchivo;
         }
 
-        // Las claves de emergencia (autodesbloqueo de Admin) viven en BLL.RecuperacionAdmin (SRP).
-
-        // Cambio de clave por el PROPIO usuario en sesión. Lo usa el cambio OBLIGATORIO posterior
-        // al login (cuando RequiereCambioClave=1) y también puede usarlo "Mi Perfil".
-        // Valida la clave nueva, exige que difiera de la actual, persiste, baja el flag y
-        // actualiza la sesión. No requiere ser administrador: cada uno cambia SU propia clave.
         public void CambiarClavePropia(string modulo, string claveNueva)
         {
             if (!SessionManager.IsLoggedIn)
@@ -59,7 +46,6 @@ namespace BLL
             if (!valida)
                 throw new BE.AppException(clave, mensaje);
 
-            // La clave nueva no puede ser la misma que la actual (evita "cambiarla" por la temporal).
             if (Encriptador.VerificarContrasena(claveNueva, u.Contraseña))
                 throw new BE.AppException("err.bll.usuario.clave_igual_actual",
                     "La nueva contraseña no puede ser igual a la actual.");
@@ -67,16 +53,53 @@ namespace BLL
             string hash = Encriptador.Hash(claveNueva);
             usuarioDAL.CambiarClave(u.Id, hash);
 
-            // Reflejar el cambio en la sesión para que no se vuelva a pedir.
             u.Contraseña          = hash;
             u.RequiereCambioClave = false;
 
             bitacora.Registrar(modulo, BE.ActividadesBitacora.CambioContrasenaPropia, BE.Criticidad.Media);
         }
 
-        // Registra una solicitud de recuperación de clave en la bitácora.
-        // Retorna true si el usuario existe, false si no se encontró.
-        // Lanza excepción solo si ocurre un error inesperado en BD.
+        public void CambiarClavePropia(string modulo, string claveActual, string claveNueva)
+        {
+            if (!SessionManager.IsLoggedIn)
+                throw new BE.SesionException("err.seg.sesion_no_iniciada",
+                    "La sesión no está iniciada. Inicie sesión primero.");
+
+            var u = SessionManager.GetInstance().Usuario;
+
+            string hashActual = usuarioDAL.ObtenerPorId(u.Id)?.Contraseña ?? u.Contraseña;
+            if (string.IsNullOrEmpty(claveActual) || !Encriptador.VerificarContrasena(claveActual, hashActual))
+                throw new BE.AppException("err.bll.usuario.clave_actual_incorrecta",
+                    "La contraseña actual no es correcta.");
+
+            var (valida, clave, mensaje) = Encriptador.ValidarContrasena(claveNueva);
+            if (!valida)
+                throw new BE.AppException(clave, mensaje);
+
+            if (Encriptador.VerificarContrasena(claveNueva, hashActual))
+                throw new BE.AppException("err.bll.usuario.clave_igual_actual",
+                    "La nueva contraseña no puede ser igual a la actual.");
+
+            versionUsuario.GrabarVersion(u.Id, u.Username, DetalleCambioClavePropia);
+
+            string hash = Encriptador.Hash(claveNueva);
+            usuarioDAL.CambiarClave(u.Id, hash);
+
+            u.Contraseña          = hash;
+            u.RequiereCambioClave = false;
+
+            bitacora.Registrar(modulo, BE.ActividadesBitacora.CambioContrasenaPropia, BE.Criticidad.Media);
+        }
+
+        public const string DetalleCambioClavePropia = "Cambio de contraseña propia";
+
+        private VersionUsuario _versionUsuario;
+        internal VersionUsuario versionUsuario
+        {
+            get => _versionUsuario ?? (_versionUsuario = new VersionUsuario());
+            set => _versionUsuario = value;
+        }
+
         public bool SolicitarRecuperacionClave(string username)
         {
             if (string.IsNullOrWhiteSpace(username)) return false;
@@ -94,18 +117,11 @@ namespace BLL
             return true;
         }
 
-        // Expone la validación de contraseña para que la GUI pueda dar feedback
-        // temprano sin acceder directamente a la capa Seguridad.
         public (bool valida, string clave, string mensaje) ValidarContrasena(string contrasena)
         {
             return Encriptador.ValidarContrasena(contrasena);
         }
 
-        // Valida credenciales sin abrir sesión: para operaciones que requieren confirmación de admin.
-        // Retorna true solo si el usuario existe, no está bloqueado, la clave es correcta y tiene rol Administrador.
-        // Cuenta los intentos fallidos en el contador de la sesión (el mismo del login: tras el
-        // límite deja de validar) y registra cada rechazo en la bitácora. Siempre corre PBKDF2,
-        // también con un usuario inexistente (hash señuelo), para no revelar qué usuarios existen.
         public bool ValidarCredencialesAdmin(string username, string password)
         {
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))

@@ -5,11 +5,6 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: SugerenciaPromocion (PN03, «Sugerencia de promoción»).
-    /// Siempre apunta a un plan. Las decisiones de Administración (aceptar → Evaluada, descartar
-    /// → Descartada) son claims atómicos sobre el estado Pendiente.
-    /// </summary>
     public class SugerenciaPromocion : BaseDAL, Interfaces.ISugerenciaPromocionDAL
     {
         private const string SELECT_BASE =
@@ -52,7 +47,6 @@ namespace DAL
 
         public int Alta(BE.SugerenciaPromocion sugerencia)
         {
-            // { Value = ... }: TipoDescuento/OrigenMetrica pueden valer 0 (Porcentaje/Abandono).
             SqlParameter[] p =
             {
                 new SqlParameter("@IdPlan",               SqlDbType.Int) { Value = (object)sugerencia.IdPlan ?? DBNull.Value },

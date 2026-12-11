@@ -3,9 +3,6 @@ using System.Data;
 
 namespace BLL.Interfaces
 {
-    /// <summary>
-    /// Consultas de auditoría (Bitácora del sistema y de negocio).
-    /// </summary>
     public interface IBitacoraService
     {
         void RegistrarSinSesion(string modulo, string actividad, BE.Criticidad criticidad,

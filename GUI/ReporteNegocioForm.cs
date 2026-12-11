@@ -7,18 +7,8 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Un reporte de decisión (Bloque 3 + PdN10) en su propia pantalla: Análisis de Abandono, Ventas
-    /// por Vendedor, Rotación de Prendas, Tiempos de Mantenimiento, Escasez de Stock o Recomendación de
-    /// Prendas. Cada uno tiene su ítem en el menú de su rol (Inventario o Ventas) y su
-    /// patente (BLL.MenuVisibilidad.Hojas); antes convivían en «Analítica de Negocio» con un selector.
-    /// Lo propio de cada reporte (filtros, columnas, generador de exportación) vive en GUI.Analitica;
-    /// cada uno exporta a PDF (se guarda y se abre con el visor) o CSV con su propio Factory Method de
-    /// GUI.Exportacion.
-    /// </summary>
     public partial class ReporteNegocioForm : FormBase, IIdiomaObserver
     {
-        // Un creador por reporte.
         private static readonly Dictionary<BE.ReporteAnalitica, Func<VistaReporteAnalitica>> Vistas =
             new Dictionary<BE.ReporteAnalitica, Func<VistaReporteAnalitica>>
             {
@@ -32,7 +22,6 @@ namespace GUI
 
         private readonly VistaReporteAnalitica _vista;
 
-        /// <summary>Reporte que muestra la pantalla (el Menú reusa la que ya está abierta con el mismo).</summary>
         public BE.ReporteAnalitica Reporte { get; }
 
         protected override Label MensajeLabel => lblResultado;
@@ -57,7 +46,6 @@ namespace GUI
             if (filtros != null) pnlFiltros.Controls.Add(filtros);
             Traducir(GestorIdioma.IdiomaActual);
 
-            // Si Cargar falla (p. ej. la BD), se reintenta al pulsar Generar.
             try { _vista.AsegurarCargada(); }
             catch (Exception ex) { MostrarError(ex); }
         }
@@ -86,8 +74,6 @@ namespace GUI
             {
                 if (_vista.AsegurarCargada())
                 {
-                    // Se reintentó la carga de los filtros que había fallado, pero NO se genera: el
-                    // usuario tiene que ver y elegir los filtros (p. ej. el cliente) antes del reporte.
                     lblResultado.ForeColor = System.Drawing.Color.DimGray;
                     lblResultado.Text = Tr("analitica.filtroscargados", "Se cargaron los filtros del reporte: revíselos y pulse Generar.");
                     return;
@@ -95,7 +81,6 @@ namespace GUI
                 var resultado = _vista.Generar();
                 if (resultado == null)
                 {
-                    // Falta un filtro obligatorio: no se eligió o no hay opciones (p. ej. no hay clientes).
                     dgv.DataSource = null;
                     btnExportarPdf.Enabled = btnExportarCsv.Enabled = false;
                     lblResultado.ForeColor = System.Drawing.Color.DimGray;
@@ -124,10 +109,6 @@ namespace GUI
 
         private void Exportar(string formato)
         {
-            // Si todavía no se generó el reporte, dgv.DataSource es null: Datos queda null
-            // pero Encabezados no: ReporteExportable.EsTabular exige AMBOS no-null, así que sin
-            // este guard cae en la rama "de texto" de los exportadores (TextoPlano vacío) y
-            // muestra éxito con un CSV vacío / PDF en blanco en vez del aviso "no hay datos".
             var datos = dgv.DataSource as DataTable;
             if (datos == null || datos.Rows.Count == 0)
             {

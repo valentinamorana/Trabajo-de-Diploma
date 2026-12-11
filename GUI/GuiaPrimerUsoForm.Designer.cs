@@ -13,10 +13,6 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.lblTitulo = new System.Windows.Forms.Label();
@@ -38,9 +34,6 @@ namespace GUI
             this.flpCuerpo.SuspendLayout();
             this.tblPasos.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // lblTitulo
-            // 
             this.lblTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.lblTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblTitulo.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -52,9 +45,6 @@ namespace GUI
             this.lblTitulo.TabIndex = 1;
             this.lblTitulo.Text = "Bienvenido a WardrobeFlow";
             this.lblTitulo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // flpCuerpo
-            // 
             this.flpCuerpo.Controls.Add(this.lblIntro);
             this.flpCuerpo.Controls.Add(this.tblPasos);
             this.flpCuerpo.Controls.Add(this.chkNoMostrar);
@@ -68,9 +58,6 @@ namespace GUI
             this.flpCuerpo.Size = new System.Drawing.Size(610, 330);
             this.flpCuerpo.TabIndex = 0;
             this.flpCuerpo.WrapContents = false;
-            // 
-            // lblIntro
-            // 
             this.lblIntro.AutoSize = true;
             this.lblIntro.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblIntro.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
@@ -81,9 +68,6 @@ namespace GUI
             this.lblIntro.Size = new System.Drawing.Size(400, 19);
             this.lblIntro.TabIndex = 0;
             this.lblIntro.Text = "Hola, usuario. Estos son los primeros pasos para su rol:";
-            // 
-            // tblPasos
-            // 
             this.tblPasos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 36F));
             this.tblPasos.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
             this.tblPasos.RowStyles.Add(new System.Windows.Forms.RowStyle());
@@ -110,9 +94,6 @@ namespace GUI
             this.tblPasos.RowCount = 5;
             this.tblPasos.Size = new System.Drawing.Size(546, 200);
             this.tblPasos.TabIndex = 1;
-            // 
-            // lblNumero1
-            // 
             this.lblNumero1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.lblNumero1.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNumero1.ForeColor = System.Drawing.Color.White;
@@ -123,9 +104,6 @@ namespace GUI
             this.lblNumero1.TabIndex = 0;
             this.lblNumero1.Text = "1";
             this.lblNumero1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblPaso1
-            // 
             this.lblPaso1.AutoSize = true;
             this.lblPaso1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
             this.lblPaso1.Location = new System.Drawing.Point(36, 4);
@@ -135,9 +113,6 @@ namespace GUI
             this.lblPaso1.Size = new System.Drawing.Size(120, 15);
             this.lblPaso1.TabIndex = 1;
             this.lblPaso1.Text = "Qué hace el sistema para su rol.";
-            // 
-            // lblNumero2
-            // 
             this.lblNumero2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.lblNumero2.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNumero2.ForeColor = System.Drawing.Color.White;
@@ -148,9 +123,6 @@ namespace GUI
             this.lblNumero2.TabIndex = 2;
             this.lblNumero2.Text = "2";
             this.lblNumero2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblPaso2
-            // 
             this.lblPaso2.AutoSize = true;
             this.lblPaso2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
             this.lblPaso2.Location = new System.Drawing.Point(36, 4);
@@ -160,9 +132,6 @@ namespace GUI
             this.lblPaso2.Size = new System.Drawing.Size(120, 15);
             this.lblPaso2.TabIndex = 3;
             this.lblPaso2.Text = "Por dónde empezar.";
-            // 
-            // lblNumero3
-            // 
             this.lblNumero3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.lblNumero3.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNumero3.ForeColor = System.Drawing.Color.White;
@@ -173,9 +142,6 @@ namespace GUI
             this.lblNumero3.TabIndex = 4;
             this.lblNumero3.Text = "3";
             this.lblNumero3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblPaso3
-            // 
             this.lblPaso3.AutoSize = true;
             this.lblPaso3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
             this.lblPaso3.Location = new System.Drawing.Point(36, 4);
@@ -185,9 +151,6 @@ namespace GUI
             this.lblPaso3.Size = new System.Drawing.Size(120, 15);
             this.lblPaso3.TabIndex = 5;
             this.lblPaso3.Text = "Qué muestra su Panel de Control.";
-            // 
-            // lblNumero4
-            // 
             this.lblNumero4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.lblNumero4.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNumero4.ForeColor = System.Drawing.Color.White;
@@ -198,9 +161,6 @@ namespace GUI
             this.lblNumero4.TabIndex = 6;
             this.lblNumero4.Text = "4";
             this.lblNumero4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblPaso4
-            // 
             this.lblPaso4.AutoSize = true;
             this.lblPaso4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
             this.lblPaso4.Location = new System.Drawing.Point(36, 4);
@@ -210,9 +170,6 @@ namespace GUI
             this.lblPaso4.Size = new System.Drawing.Size(120, 15);
             this.lblPaso4.TabIndex = 7;
             this.lblPaso4.Text = "La barra inferior le indica dónde está y qué puede hacer en cada pantalla.";
-            // 
-            // lblNumero5
-            // 
             this.lblNumero5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.lblNumero5.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNumero5.ForeColor = System.Drawing.Color.White;
@@ -223,9 +180,6 @@ namespace GUI
             this.lblNumero5.TabIndex = 8;
             this.lblNumero5.Text = "5";
             this.lblNumero5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblPaso5
-            // 
             this.lblPaso5.AutoSize = true;
             this.lblPaso5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
             this.lblPaso5.Location = new System.Drawing.Point(36, 4);
@@ -235,9 +189,6 @@ namespace GUI
             this.lblPaso5.Size = new System.Drawing.Size(120, 15);
             this.lblPaso5.TabIndex = 9;
             this.lblPaso5.Text = "Presione F1 en cualquier pantalla para ver su ayuda.";
-            // 
-            // chkNoMostrar
-            // 
             this.chkNoMostrar.AutoSize = true;
             this.chkNoMostrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(70)))), ((int)(((byte)(80)))));
             this.chkNoMostrar.Location = new System.Drawing.Point(18, 255);
@@ -247,9 +198,6 @@ namespace GUI
             this.chkNoMostrar.TabIndex = 2;
             this.chkNoMostrar.Text = "No volver a mostrar al iniciar sesión";
             this.chkNoMostrar.UseVisualStyleBackColor = true;
-            // 
-            // btnComenzar
-            // 
             this.btnComenzar.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.btnComenzar.AutoSize = true;
             this.btnComenzar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
@@ -265,9 +213,6 @@ namespace GUI
             this.btnComenzar.TabIndex = 3;
             this.btnComenzar.Text = "Comenzar";
             this.btnComenzar.UseVisualStyleBackColor = false;
-            // 
-            // GuiaPrimerUsoForm
-            // 
             this.AcceptButton = this.btnComenzar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

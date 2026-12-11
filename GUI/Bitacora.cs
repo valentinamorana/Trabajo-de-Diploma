@@ -8,29 +8,10 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: Módulo de Auditoría (Bitácora).
-    ///
-    /// Presenta dos pestañas:
-    ///   Tab 1: Sistema    : eventos de seguridad (login, logout, resets, intentos fallidos)
-    ///   Tab 2: Negocio    : eventos de negocio (ventas, despachos, stock, clientes)
-    ///
-    /// Filtro de fecha unificado: sólo "Últimos N días" (0 = sin filtro de fecha).
-    /// Criticidad: "Todas" + valores reales 1-6, sin "None (0)".
-    /// Exportación PDF: genera el archivo directamente (ExportadorPdf, sin impresora virtual).
-    ///
-    /// Accesible para Administrador y Auditor (mnuAuditoria).
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarError() → heredado. Como este formulario no tiene lblMensaje,
-    ///     MensajeLabel retorna null y FormBase usa MessageBox automáticamente.
-    /// </summary>
     public partial class Bitacora : FormBase, IIdiomaObserver
     {
         private readonly BLL.Bitacora bllBitacora = new BLL.Bitacora();
 
-        // ── Combo Tipo Evento (DB keys paralelas a los ítems del combo) ──────────
         private readonly List<string> _tipoEventoDB = new List<string>();
 
         private readonly string _tabInicial;
@@ -50,16 +31,13 @@ namespace GUI
                 tabControl.SelectedTab = tabPageSistema;
         }
 
-        // ── Observer de idioma ────────────────────────────────────────────────
-
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
-            Traducir(GestorIdioma.IdiomaActual);  // calls RellenarComboCriticidad internally
+            Traducir(GestorIdioma.IdiomaActual);
             InicializarDisenoMockup();
         }
 
-        // A02 Serialización: abre los errores inesperados serializados (XML/JSON, ErroresXmlForm).
         private Button _btnErroresXml;
 
         private void AgregarBotonErroresXml()
@@ -85,7 +63,6 @@ namespace GUI
         private void InicializarDisenoMockup()
         {
             AgregarBotonErroresXml();
-            // ── Gradient en panelTop ──────────────────────────────────────────
             panelTop.Paint += (s, pe) =>
             {
                 using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(
@@ -97,7 +74,6 @@ namespace GUI
             };
             panelTop.Invalidate();
 
-            // ── Colores de headers DGV ────────────────────────────────────────
             foreach (var dgv in new[] { dgvSistema, dgvNegocio })
             {
                 dgv.EnableHeadersVisualStyles = false;
@@ -107,7 +83,6 @@ namespace GUI
                 dgv.GridColor = Tema.Borde;
             }
 
-            // ── Leyenda de criticidad en tab Sistema ──────────────────────────
             var leyenda = new Panel
             {
                 Dock      = DockStyle.Top,
@@ -118,7 +93,6 @@ namespace GUI
             {
                 var g = pe.Graphics;
                 int x = 10;
-                // (trad-key, fallback, back, fore)
                 var niveles = new (string key, string fb, Color back, Color fore)[]
                 {
                     ("stat.ninguno",    "Ninguno",     Tema.PanelClaro, Color.Gray),
@@ -145,15 +119,12 @@ namespace GUI
                 }
             };
 
-            // Insertar leyenda DEBAJO del panelFiltrosSistema dentro de tabPageSistema
             _leyendaCriticidad = leyenda;
             tabPageSistema.Controls.Add(leyenda);
             tabPageSistema.Controls.SetChildIndex(leyenda, tabPageSistema.Controls.IndexOf(panelFiltrosSistema));
 
-            // ── Row coloring para Negocio ─────────────────────────────────────
             dgvNegocio.DataBindingComplete += (s, e2) => ColorearPorTipoNegocio();
 
-            // ── Status bar inferior ───────────────────────────────────────────
             var sbar = new Panel
             {
                 Dock      = DockStyle.Bottom,
@@ -205,12 +176,12 @@ namespace GUI
 
         public void UpdateLanguage(Idioma idioma)
         {
-            Traducir(idioma);   // includes RellenarComboCriticidad
+            Traducir(idioma);
             TraducirHeadersGrilla(dgvSistema, idioma, esSistema: true);
             TraducirHeadersGrilla(dgvNegocio, idioma, esSistema: false);
             ActualizarLabelEstadisticas(dgvSistema, lblResultadosSistema);
             ActualizarLabelEstadisticas(dgvNegocio, lblResultadosNegocio);
-            _leyendaCriticidad?.Invalidate();   // repinta leyenda con nuevo idioma
+            _leyendaCriticidad?.Invalidate();
         }
 
         private void ActualizarLabelEstadisticas(DataGridView dgv, Label lbl)
@@ -244,10 +215,8 @@ namespace GUI
                 this.Text = t[this.Tag.ToString()].Texto;
             lblBitTitulo.Text    = Tr("frm.bitacora",          "Auditoría: Bitácoras");
             lblBitSubtitulo.Text = Tr("frm.bitacora.subtitulo","Registro de eventos del sistema y operaciones de negocio");
-            // Tabs
             if (t.ContainsKey("tab.sistema")) tabPageSistema.Text = t["tab.sistema"].Texto;
             if (t.ContainsKey("tab.negocio")) tabPageNegocio.Text = t["tab.negocio"].Texto;
-            // Filtros sistema
             Aplicar(lblUltimosSistema,    t);
             Aplicar(lblDiasSistema,       t);
             Aplicar(btnUltimosDias,       t);
@@ -256,7 +225,6 @@ namespace GUI
             Aplicar(lblCriticidadSistema, t);
             Aplicar(btnBuscar,            t);
             Aplicar(btnLimpiar,           t);
-            // Filtros negocio
             Aplicar(lblUltimosNegocio,    t);
             Aplicar(lblDiasNegocio,       t);
             Aplicar(btnNegUltimosDias,    t);
@@ -265,7 +233,6 @@ namespace GUI
             Aplicar(lblIdCliente,         t);
             Aplicar(btnNegBuscar,         t);
             Aplicar(btnNegLimpiar,        t);
-            // Botones Exportar PDF (sin Tag en Designer → texto directo)
             string exportPdf = Tr("btn.exportar.pdf", "Exportar PDF");
             btnExportSistema.Text  = exportPdf;
             btnExportNegocio.Text  = exportPdf;
@@ -275,11 +242,6 @@ namespace GUI
             RellenarComboTipoEvento();
         }
 
-        /// <summary>
-        /// Rellena el combo de criticidad con los 8 ítems traducidos al idioma dado,
-        /// respetando el índice previamente seleccionado (para que el cambio de idioma
-        /// no pierda la selección del usuario).
-        /// </summary>
         private void RellenarComboCriticidad()
         {
             int idx = cmbCriticidad.SelectedIndex;
@@ -297,11 +259,6 @@ namespace GUI
                 (idx >= 0 && idx < cmbCriticidad.Items.Count) ? idx : 0;
         }
 
-        /// <summary>
-        /// Rellena el combo de tipo de evento de negocio con ítems traducidos.
-        /// Usa _tipoEventoDB como lista paralela de claves reales de BD,
-        /// para que el filtro pueda usar el valor correcto aunque el idioma cambie.
-        /// </summary>
         private void RellenarComboTipoEvento()
         {
             int idx = cmbTipoEvento.SelectedIndex;
@@ -326,12 +283,10 @@ namespace GUI
             Add("AltaCliente",        "tevt.altacliente",    "Alta Cliente");
             Add("ModificacionCliente","tevt.modcliente",     "Modificación Cliente");
             Add("BajaCliente",        "tevt.bajacliente",    "Baja Cliente");
-            // PN01: armado del pedido con control de stock.
             Add("EnvioControlStock",  "tevt.enviocontrol",   "Envío a control de stock");
             Add("InformeFaltantes",   "tevt.faltantes",      "Informe de faltantes");
             Add("SeparacionPrendas",  "tevt.separacion",     "Separación de prendas");
             Add("Desistimiento",      "tevt.desistimiento",  "Desistimiento");
-            // PN03: Centro de decisiones comerciales.
             Add("DecisionComercial",  "tevt.decisioncomercial", "Decisión comercial");
 
             cmbTipoEvento.SelectedIndex =
@@ -355,7 +310,9 @@ namespace GUI
             SeleccionarTab(_tabInicial);
         }
 
-        private void BtnUltimosDias_Click(object sender, EventArgs e)
+        private void BtnUltimosDias_Click(object sender, EventArgs e) => CargarSistema();
+
+        private void CargarSistema()
         {
             int dias = (int)nudDias.Value;
             DataTable dt;
@@ -377,7 +334,6 @@ namespace GUI
             txtUsuario.Text = "0";
             txtActividad.Clear();
             nudDias.Value   = 7;
-            // Refill combo first (keeps index 0), then explicitly reset to 0
             RellenarComboCriticidad();
             cmbCriticidad.SelectedIndex = 0;
             CargarSistema();
@@ -395,7 +351,9 @@ namespace GUI
             ColorearPorCriticidad(dgvSistema);
         }
 
-        private void BtnNegUltimosDias_Click(object sender, EventArgs e)
+        private void BtnNegUltimosDias_Click(object sender, EventArgs e) => CargarNegocio();
+
+        private void CargarNegocio()
         {
             int dias = (int)nudNegDias.Value;
             DateTime? desde = dias > 0 ? DateTime.Now.AddDays(-dias) : (DateTime?)null;
@@ -422,30 +380,6 @@ namespace GUI
             MostrarMenuExportar((Control)sender, dgvNegocio,
                 Tr("bit.pdf.titulonegocio", "WardrobeFlow: Bitácora de Negocio"));
         }
-
-        // ── Carga ─────────────────────────────────────────────────────────────
-
-        private void CargarSistema()
-        {
-            try
-            {
-                var dt = bllBitacora.ObtenerTodosSistema();
-                MostrarEnGrilla(dgvSistema, lblResultadosSistema, dt);
-            }
-            catch (Exception ex) { MostrarError(ex); }
-        }
-
-        private void CargarNegocio()
-        {
-            try
-            {
-                var dt = bllBitacora.ObtenerTodosNegocio();
-                MostrarEnGrilla(dgvNegocio, lblResultadosNegocio, dt);
-            }
-            catch (Exception ex) { MostrarError(ex); }
-        }
-
-        // ── Eventos ───────────────────────────────────────────────────────────
 
         private void BtnBuscarSistema_Click(object sender, EventArgs e)
         {
@@ -484,17 +418,8 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // EXPORTAR PDF: Patrón Factory Method (ver GUI/Exportacion)
-        // ══════════════════════════════════════════════════════════════════════
-
-        /// <summary>
-        /// Despliega un menú con los formatos de exportación disponibles (PDF / CSV)
-        /// junto al botón de exportar. Cada opción usa el mismo Factory Method.
-        /// </summary>
         private void MostrarMenuExportar(Control ancla, DataGridView dgv, string titulo)
         {
-            // El menú (menuExportar) está en el Diseñador; acá se recuerda qué grilla se exporta.
             _exportarGrilla = dgv;
             _exportarTitulo = titulo;
             mnuExportarPdf.Text = Tr("bit.menu.exportarpdf", "Exportar a PDF");
@@ -515,12 +440,6 @@ namespace GUI
             if (_exportarGrilla != null) ExportarReporte(_exportarGrilla, _exportarTitulo, "csv");
         }
 
-        /// <summary>
-        /// Arma el reporte tabular (con los HeaderText ya traducidos del DataGridView)
-        /// y delega la exportación en el producto que fabrica el GeneradorBitacora
-        /// (Factory Method). El render del PDF/CSV vive en GUI.Exportacion: este
-        /// formulario es solo el cliente del patrón.
-        /// </summary>
         private void ExportarReporte(DataGridView dgv, string titulo, string formato)
         {
             var headers = new string[dgv.Columns.Count];
@@ -535,18 +454,14 @@ namespace GUI
                 Datos         = dgv.DataSource as DataTable
             };
 
-            // Creator → Factory Method → Product (Exportador concreto según el formato)
             Exportacion.GeneradorReporte generador  = new Exportacion.GeneradorBitacora();
             generador.Exportar(formato, reporte, this);
         }
-
-        // ── Helpers ───────────────────────────────────────────────────────────
 
         private void MostrarEnGrilla(DataGridView dgv, Label lbl, DataTable datos, string contexto = null)
         {
             dgv.DataSource = datos;
 
-            // Traducir los headers de columna al idioma activo
             bool esSistema = (dgv == dgvSistema);
             TraducirHeadersGrilla(dgv, GestorIdioma.IdiomaActual, esSistema);
 
@@ -571,11 +486,6 @@ namespace GUI
             }
         }
 
-        /// <summary>
-        /// Renombra el HeaderText de las columnas de la grilla de bitácora
-        /// según el idioma activo, sin cambiar los nombres internos del DataTable
-        /// (ColorearPorCriticidad sigue usando el nombre "criticidad").
-        /// </summary>
         private void TraducirHeadersGrilla(DataGridView dgv, Idioma idioma, bool esSistema)
         {
             if (dgv == null || dgv.Columns.Count == 0) return;
@@ -706,6 +616,5 @@ namespace GUI
                 fila.DefaultCellStyle.ForeColor = fore;
             }
         }
-
     }
 }

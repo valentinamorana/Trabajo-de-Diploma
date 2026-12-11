@@ -58,7 +58,6 @@ namespace GUI
             this.panelBotonesHist.SuspendLayout();
             this.SuspendLayout();
 
-            // ── tabs ───────────────────────────────────────────────────────────
             this.tabs.Controls.Add(this.tabDiagnostico);
             this.tabs.Controls.Add(this.tabHistorial);
             this.tabs.Dock     = DockStyle.Fill;
@@ -68,7 +67,6 @@ namespace GUI
             this.tabs.Size     = new Size(820, 560);
             this.tabs.TabIndex = 0;
 
-            // ── tabDiagnostico ─────────────────────────────────────────────────
             this.tabDiagnostico.Controls.Add(this.contenedorDiag);
             this.tabDiagnostico.Controls.Add(this.panelBotonesDiag);
             this.tabDiagnostico.Controls.Add(this.panelEstado);
@@ -80,7 +78,6 @@ namespace GUI
             this.tabDiagnostico.Text     = "Diagnóstico";
             this.tabDiagnostico.UseVisualStyleBackColor = true;
 
-            // ── panelEstado ────────────────────────────────────────────────────
             this.panelEstado.BackColor = Color.FromArgb(245, 245, 250);
             this.panelEstado.Controls.Add(this.lblEstadoDVV);
             this.panelEstado.Controls.Add(this.lblDVVDetalle);
@@ -104,7 +101,6 @@ namespace GUI
             this.lblDVVDetalle.Name      = "lblDVVDetalle";
             this.lblDVVDetalle.TabIndex  = 1;
 
-            // ── panelBotonesDiag ──────────────────────────────────────────────
             this.panelBotonesDiag.BackColor = Color.FromArgb(245, 245, 250);
             this.panelBotonesDiag.Controls.Add(this.btnRecalcularTodo);
             this.panelBotonesDiag.Controls.Add(this.btnEspejo);
@@ -150,7 +146,6 @@ namespace GUI
             this.btnActualizar.Width     = 100;
             this.btnActualizar.Click += new System.EventHandler(this.BtnActualizar_Click);
 
-            // ── contenedorDiag ─────────────────────────────────────────────────
             this.contenedorDiag.Controls.Add(this.gridRotas);
             this.contenedorDiag.Controls.Add(this.lblGridVacio);
             this.contenedorDiag.Controls.Add(this.lblFilasRotas);
@@ -160,7 +155,6 @@ namespace GUI
             this.contenedorDiag.Size     = new Size(806, 372);
             this.contenedorDiag.TabIndex = 2;
 
-            // ── gridRotas ──────────────────────────────────────────────────────
             this.gridRotas.AllowUserToAddRows    = false;
             this.gridRotas.AllowUserToDeleteRows = false;
             this.gridRotas.AutoSizeColumnsMode   = DataGridViewAutoSizeColumnsMode.Fill;
@@ -201,7 +195,6 @@ namespace GUI
             this.colEstado.Name       = "colEstado";
             this.colEstado.ReadOnly   = true;
 
-            // ── lblGridVacio ───────────────────────────────────────────────────
             this.lblGridVacio.BackColor  = Color.White;
             this.lblGridVacio.Dock       = DockStyle.Fill;
             this.lblGridVacio.Font       = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -212,7 +205,6 @@ namespace GUI
             this.lblGridVacio.TextAlign  = ContentAlignment.MiddleCenter;
             this.lblGridVacio.Visible    = false;
 
-            // ── lblFilasRotas ──────────────────────────────────────────────────
             this.lblFilasRotas.Dock     = DockStyle.Top;
             this.lblFilasRotas.Font     = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.lblFilasRotas.Height   = 22;
@@ -221,7 +213,6 @@ namespace GUI
             this.lblFilasRotas.TabIndex = 2;
             this.lblFilasRotas.Text     = "Filas con DVH inválido:";
 
-            // ── tabHistorial ───────────────────────────────────────────────────
             this.tabHistorial.Controls.Add(this.gridHistorial);
             this.tabHistorial.Controls.Add(this.panelBotonesHist);
             this.tabHistorial.Location = new Point(4, 24);
@@ -232,7 +223,6 @@ namespace GUI
             this.tabHistorial.Text     = "Historial de Verificaciones";
             this.tabHistorial.UseVisualStyleBackColor = true;
 
-            // ── gridHistorial ──────────────────────────────────────────────────
             this.gridHistorial.AllowUserToAddRows    = false;
             this.gridHistorial.AllowUserToDeleteRows = false;
             this.gridHistorial.AutoSizeColumnsMode   = DataGridViewAutoSizeColumnsMode.Fill;
@@ -284,7 +274,6 @@ namespace GUI
             this.hOrigen.Name       = "hOrigen";
             this.hOrigen.ReadOnly   = true;
 
-            // ── panelBotonesHist ───────────────────────────────────────────────
             this.panelBotonesHist.BackColor = Color.FromArgb(245, 245, 250);
             this.panelBotonesHist.Controls.Add(this.btnActualizarHist);
             this.panelBotonesHist.Dock          = DockStyle.Bottom;
@@ -306,7 +295,6 @@ namespace GUI
             this.btnActualizarHist.Width     = 100;
             this.btnActualizarHist.Click += new System.EventHandler(this.BtnActualizarHist_Click);
 
-            // ── DiagnosticoIntegridadForm ────────────────────────────────────────
             this.ClientSize    = new Size(820, 560);
             this.Controls.Add(this.tabs);
             this.Font          = new Font("Segoe UI", 9F);

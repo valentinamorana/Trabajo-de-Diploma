@@ -48,7 +48,6 @@ namespace GUI.Inteligencia
             ((System.ComponentModel.ISupportInitialize)(this.numObjetivo)).BeginInit();
             this.SuspendLayout();
 
-            // ── pnlFiltros: mes y actualizar ──────────────────────────────────
             this.pnlFiltros.Controls.Add(this.lblMes);
             this.pnlFiltros.Controls.Add(this.dtpMes);
             this.pnlFiltros.Controls.Add(this.btnActualizar);
@@ -75,14 +74,12 @@ namespace GUI.Inteligencia
             this.btnActualizar.Text = "Actualizar";
             this.btnActualizar.Click += new System.EventHandler(this.BtnActualizar_Click);
 
-            // ── lblInfo ───────────────────────────────────────────────────────
             this.lblInfo.Dock = DockStyle.Top;
             this.lblInfo.ForeColor = Tema.TextoMuted;
             this.lblInfo.Height = 36;
             this.lblInfo.Name = "lblInfo";
             this.lblInfo.Padding = new Padding(6, 0, 6, 0);
 
-            // ── split: grilla arriba, gráfico abajo ───────────────────────────
             this.split.Dock = DockStyle.Fill;
             this.split.Name = "split";
             this.split.Orientation = Orientation.Horizontal;
@@ -107,7 +104,6 @@ namespace GUI.Inteligencia
             this.chartMetas.Dock = DockStyle.Fill;
             this.chartMetas.Name = "chartMetas";
 
-            // ── pnlEditor: fijar o quitar la meta ─────────────────────────────
             this.pnlEditor.Controls.Add(this.lblIndicador);
             this.pnlEditor.Controls.Add(this.cmbIndicador);
             this.pnlEditor.Controls.Add(this.lblObjetivo);
@@ -153,13 +149,11 @@ namespace GUI.Inteligencia
             this.btnEliminar.Text = "Eliminar meta";
             this.btnEliminar.Click += new System.EventHandler(this.BtnEliminar_Click);
 
-            // ── lblMensaje ────────────────────────────────────────────────────
             this.lblMensaje.Dock = DockStyle.Bottom;
             this.lblMensaje.Height = 24;
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Padding = new Padding(6, 4, 6, 0);
 
-            // ── PanelMetasComerciales ─────────────────────────────────────────
             this.BackColor = Tema.Papel;
             this.Controls.Add(this.split);
             this.Controls.Add(this.lblInfo);

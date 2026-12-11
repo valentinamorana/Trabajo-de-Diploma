@@ -24,7 +24,6 @@ namespace GUI
             this.tabs                 = new TabControl();
             this.tabCuentas           = new TabPage();
             this.tabDatos             = new TabPage();
-            // Pestaña "Cuentas"
             this.panelCuentas         = new Panel();
             this.btnRefrescar         = new Button();
             this.separador1           = new Label();
@@ -40,7 +39,6 @@ namespace GUI
             this.btnPurgar            = new Button();
             this.dgvUsuarios          = new DataGridView();
             this.lblListaTitulo       = new Label();
-            // Pestaña "Datos administrativos"
             this.panelBusqueda        = new Panel();
             this.lblBuscar            = new Label();
             this.txtBuscar            = new TextBox();
@@ -76,7 +74,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgvDatos)).BeginInit();
             this.SuspendLayout();
 
-            // ── panelHeader / lblTitulo ────────────────────────────────────────
             this.panelHeader.BackColor = Tema.RosaOscuro;
             this.panelHeader.Controls.Add(this.lblTitulo);
             this.panelHeader.Dock     = DockStyle.Top;
@@ -94,7 +91,6 @@ namespace GUI
             this.lblTitulo.TabIndex  = 0;
             this.lblTitulo.Text      = "Administración de Usuarios";
 
-            // ── lblMensaje: barra de resultado común a las dos pestañas ───────
             this.lblMensaje.BackColor = Tema.PanelClaro;
             this.lblMensaje.Dock      = DockStyle.Bottom;
             this.lblMensaje.Font      = new Font("Segoe UI", 8.5F);
@@ -105,7 +101,6 @@ namespace GUI
             this.lblMensaje.TabIndex  = 2;
             this.lblMensaje.TextAlign = ContentAlignment.MiddleLeft;
 
-            // ── tabs ───────────────────────────────────────────────────────────
             this.tabs.Controls.Add(this.tabCuentas);
             this.tabs.Controls.Add(this.tabDatos);
             this.tabs.Dock          = DockStyle.Fill;
@@ -116,7 +111,6 @@ namespace GUI
             this.tabs.TabIndex      = 1;
             this.tabs.SelectedIndexChanged += new System.EventHandler(this.Tabs_SelectedIndexChanged);
 
-            // ══ Pestaña "Cuentas": reset de contraseña, desbloqueo, archivado y purga ══
             this.tabCuentas.BackColor = Color.White;
             this.tabCuentas.Controls.Add(this.dgvUsuarios);
             this.tabCuentas.Controls.Add(this.lblListaTitulo);
@@ -230,7 +224,6 @@ namespace GUI
             this.btnDesbloquear.UseVisualStyleBackColor = false;
             this.btnDesbloquear.Click    += new System.EventHandler(this.BtnDesbloquear_Click);
 
-            // btnArchivar: RF-10, archivar (baja lógica) el usuario seleccionado.
             this.btnArchivar.BackColor = Color.FromArgb(170, 50, 50);
             this.btnArchivar.Cursor    = Cursors.Hand;
             this.btnArchivar.Enabled   = false;
@@ -304,7 +297,6 @@ namespace GUI
             this.lblListaTitulo.Tag       = "lbl.listatitulo";
             this.lblListaTitulo.Text      = "Usuarios registrados en el sistema";
 
-            // ══ Pestaña "Datos administrativos": alta, datos no sensibles, rol e historial ══
             this.tabDatos.BackColor = Color.White;
             this.tabDatos.Controls.Add(this.dgvDatos);
             this.tabDatos.Controls.Add(this.panelEdicion);
@@ -370,7 +362,6 @@ namespace GUI
             this.btnVerTodos.UseVisualStyleBackColor = false;
             this.btnVerTodos.Click    += new System.EventHandler(this.BtnVerTodos_Click);
 
-            // btnNuevo: ÚNICO punto de alta de usuarios del sistema.
             this.btnNuevo.BackColor = Tema.RosaPrimario;
             this.btnNuevo.Cursor    = Cursors.Hand;
             this.btnNuevo.FlatAppearance.BorderSize = 0;
@@ -550,7 +541,6 @@ namespace GUI
             this.btnCambiarRol.UseVisualStyleBackColor = false;
             this.btnCambiarRol.Click    += new System.EventHandler(this.BtnCambiarRol_Click);
 
-            // btnHistorial: Historial de Cambios (Memento) del usuario seleccionado.
             this.btnHistorial.BackColor = Color.White;
             this.btnHistorial.Cursor    = Cursors.Hand;
             this.btnHistorial.FlatAppearance.BorderColor = Tema.RosaOscuro;
@@ -566,7 +556,6 @@ namespace GUI
             this.btnHistorial.UseVisualStyleBackColor = false;
             this.btnHistorial.Click    += new System.EventHandler(this.BtnHistorial_Click);
 
-            // ── Usuarios ─────────────────────────────────────────────────────────
             this.AutoScaleDimensions = new SizeF(6F, 13F);
             this.AutoScaleMode       = AutoScaleMode.Font;
             this.BackColor           = Color.White;
@@ -574,7 +563,7 @@ namespace GUI
             this.Controls.Add(this.tabs);
             this.Controls.Add(this.lblMensaje);
             this.Controls.Add(this.panelHeader);
-            this.Font                = new Font("Segoe UI", 8.25F);   // escala tipográfica de Tema
+            this.Font                = new Font("Segoe UI", 8.25F);
             this.MinimumSize         = new Size(840, 600);
             this.Name                = "Usuarios";
             this.Tag                 = "frm.adminusuarios";
@@ -602,7 +591,6 @@ namespace GUI
         private TabControl   tabs;
         private TabPage      tabCuentas;
         private TabPage      tabDatos;
-        // Pestaña "Cuentas"
         private Panel        panelCuentas;
         private Button       btnRefrescar;
         private Label        separador1;
@@ -618,7 +606,6 @@ namespace GUI
         private Button       btnPurgar;
         private DataGridView dgvUsuarios;
         private Label        lblListaTitulo;
-        // Pestaña "Datos administrativos"
         private Panel        panelBusqueda;
         private Label        lblBuscar;
         private TextBox      txtBuscar;

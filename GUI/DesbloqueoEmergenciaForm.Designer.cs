@@ -27,7 +27,6 @@ namespace GUI
             this.btnCancelar    = new System.Windows.Forms.Button();
             this.SuspendLayout();
 
-            // ── lblTitulo ──────────────────────────────────────────────────────
             this.lblTitulo.AutoSize  = true;
             this.lblTitulo.Font      = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -37,7 +36,6 @@ namespace GUI
             this.lblTitulo.Tag       = "emg.encabezado";
             this.lblTitulo.Text      = "Cuenta de Administrador bloqueada";
 
-            // ── lblInfo ────────────────────────────────────────────────────────
             this.lblInfo.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblInfo.Location  = new System.Drawing.Point(22, 50);
             this.lblInfo.Name      = "lblInfo";
@@ -46,7 +44,6 @@ namespace GUI
             this.lblInfo.Tag       = "emg.info";
             this.lblInfo.Text      = "Ingrese su usuario y una de sus claves de emergencia de un solo uso para desbloquear la cuenta.";
 
-            // ── lblUsuario ─────────────────────────────────────────────────────
             this.lblUsuario.AutoSize = true;
             this.lblUsuario.Location = new System.Drawing.Point(22, 100);
             this.lblUsuario.Name     = "lblUsuario";
@@ -54,13 +51,11 @@ namespace GUI
             this.lblUsuario.Tag      = "emg.usuario";
             this.lblUsuario.Text     = "Usuario:";
 
-            // ── txtUsuario ─────────────────────────────────────────────────────
             this.txtUsuario.Location = new System.Drawing.Point(24, 120);
             this.txtUsuario.Name     = "txtUsuario";
             this.txtUsuario.Size     = new System.Drawing.Size(382, 24);
             this.txtUsuario.TabIndex = 3;
 
-            // ── lblClave ───────────────────────────────────────────────────────
             this.lblClave.AutoSize = true;
             this.lblClave.Location = new System.Drawing.Point(22, 150);
             this.lblClave.Name     = "lblClave";
@@ -68,10 +63,6 @@ namespace GUI
             this.lblClave.Tag      = "emg.clave";
             this.lblClave.Text     = "Clave de emergencia:";
 
-            // ── txtClave ───────────────────────────────────────────────────────
-            // Enmascarado por diseño (PasswordChar), como el resto de los campos de contraseña
-            // del sistema: antes quedaba completamente visible mientras se escribía. btnMostrarClave
-            // (mismo mecanismo que Login.btnMostrarClave) permite revelarla temporalmente.
             this.txtClave.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtClave.Font            = new System.Drawing.Font("Consolas", 11F);
             this.txtClave.Location        = new System.Drawing.Point(24, 170);
@@ -80,7 +71,6 @@ namespace GUI
             this.txtClave.Size            = new System.Drawing.Size(350, 29);
             this.txtClave.TabIndex        = 5;
 
-            // ── btnMostrarClave: ojito mostrar/ocultar clave de emergencia ──────
             this.btnMostrarClave.Cursor                    = System.Windows.Forms.Cursors.Hand;
             this.btnMostrarClave.FlatAppearance.BorderSize = 0;
             this.btnMostrarClave.FlatStyle                 = System.Windows.Forms.FlatStyle.Flat;
@@ -95,14 +85,12 @@ namespace GUI
             this.btnMostrarClave.UseVisualStyleBackColor   = true;
             this.btnMostrarClave.Click += new System.EventHandler(this.BtnMostrarClave_Click);
 
-            // ── lblError ───────────────────────────────────────────────────────
             this.lblError.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(178)))), ((int)(((byte)(58)))), ((int)(((byte)(58)))));
             this.lblError.Location  = new System.Drawing.Point(22, 200);
             this.lblError.Name      = "lblError";
             this.lblError.Size      = new System.Drawing.Size(386, 32);
             this.lblError.TabIndex  = 6;
 
-            // ── btnDesbloquear ─────────────────────────────────────────────────
             this.btnDesbloquear.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnDesbloquear.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnDesbloquear.FlatAppearance.BorderSize = 0;
@@ -117,7 +105,6 @@ namespace GUI
             this.btnDesbloquear.UseVisualStyleBackColor = false;
             this.btnDesbloquear.Click += new System.EventHandler(this.BtnDesbloquear_Click);
 
-            // ── btnCancelar ────────────────────────────────────────────────────
             this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancelar.FlatStyle    = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancelar.Location     = new System.Drawing.Point(340, 240);
@@ -127,7 +114,6 @@ namespace GUI
             this.btnCancelar.Tag          = "btn.cancelar";
             this.btnCancelar.Text         = "Cancelar";
 
-            // ── DesbloqueoEmergenciaForm ───────────────────────────────────────
             this.AcceptButton    = this.btnDesbloquear;
             this.BackColor       = System.Drawing.Color.White;
             this.CancelButton    = this.btnCancelar;

@@ -4,34 +4,12 @@ using System.Linq;
 
 namespace BLL.Inteligencia
 {
-    /// <summary>
-    /// PN03 «Inteligencia comercial y promociones»: servicio del Centro de decisiones comerciales:
-    ///
-    ///   Analizar ......... KPI con variación contra el período anterior, tendencia de 6 meses con
-    ///                      proyección de 3 (ProyeccionSerie), riesgo por plan, stock y rotación   → Analizar
-    ///   Recomendar/decidir motor de reglas sobre el contexto (MotorRecomendaciones) + la última
-    ///                      decisión de cada recomendación (DecisionesComerciales)                  → Recomendar
-    ///   Simular .......... "¿Qué pasa si…?" con los umbrales vigentes (SimuladorPromocion)          → Simular
-    ///   Aplicar .......... la GUI abre el flujo existente (Sugerir → Administración → Contabilidad)
-    ///   Medir resultado .. «Resultado de la promoción» (AnalisisPromociones) en plata y con
-    ///                      veredicto (MedicionPromociones); cierra el ciclo de las decisiones          → MedirPromociones / MedirDecisiones
-    ///   Metas ............ objetivo mensual por indicador, real, proyección al cierre y semáforo; una
-    ///                      meta en riesgo sube la prioridad de lo que la mueve (MetasComerciales)        → SeguirMetas
-    ///   Avisos ........... qué hay para decidir hoy, al iniciar sesión (AvisosComerciales)               → ResumirAvisos
-    ///
-    /// Toda la lógica vive acá y en las clases puras que usa; la GUI solo dibuja. Consultar exige la
-    /// patente de Gerencia de PN03 (mnuSugerenciaPromocion), como "Analizar métricas". Robustez: si una
-    /// fuente secundaria falla (abandono, mantenimiento, promociones, prendas), el panel sale
-    /// igual con un aviso; solo planes, clientes, movimientos y cobros son imprescindibles.
-    /// </summary>
     public class InteligenciaComercial
     {
         public const int MesesTendencia = 6;
         public const int MesesProyeccion = 3;
         public const int TopRotacion = 4;
-        /// <summary>Ventana con la que se mide la retención histórica de las promociones de cada plan.</summary>
         public const int DiasHistoriaPromociones = 365;
-        /// <summary>Suscripciones vencidas hace más de estos días no se consideran en juego.</summary>
         public const int DiasVencimientoConsiderados = 30;
 
         private readonly DAL.Interfaces.IInteligenciaComercialDAL dal;
@@ -70,8 +48,6 @@ namespace BLL.Inteligencia
             decisiones = dalDecision != null ? new DecisionesComerciales(dalDecision) : null;
             this.motor = motor ?? new MotorRecomendaciones();
             metas = dalMetas != null ? new MetasComerciales(dalMetas, () => this.hoy().Date.Add(DateTime.Now.TimeOfDay)) : null;
-            // AnalisisPromociones reutiliza el «Resultado de la promoción» existente; acá no se usa su
-            // rotación ni su abandono (los pide el constructor), por eso van vacíos.
             analisisPromociones = dalPromocion != null
                 ? new AnalisisPromociones(new SinRotacion(), new SinAbandono(), dalPlan, dalPromocion, dalSugerencia, this.hoy)
                 : null;
@@ -79,21 +55,12 @@ namespace BLL.Inteligencia
 
         public UmbralesComerciales Umbrales => umbrales;
         public DecisionesComerciales Decisiones => decisiones;
-        /// <summary>Metas comerciales mensuales (null si el servicio se armó sin su DAL).</summary>
         public MetasComerciales Metas => metas;
 
-        /// <summary>
-        /// ¿El usuario de la sesión tiene la patente de edición? Decide qué opciones de las recomendaciones ve
-        /// (AccionesRecomendacion.FiltrarPorPermiso). Por defecto, la sesión real; las pruebas lo reemplazan.
-        /// </summary>
         public Func<string, bool> TienePermiso { get; set; } = PermisosAccion.Puede;
 
         private static void Exigir() =>
             PermisosAccion.Exigir(BE.Patentes.SugerenciaPromocion, BE.Patentes.SugerenciaPromocion);
-
-        // ══════════════════════════════════════════════════════════════════════
-        // Analizar
-        // ══════════════════════════════════════════════════════════════════════
 
         public BE.PanelComercial Analizar(string modulo, DateTime desde, DateTime hasta, int? idPlan = null, bool registrarEnBitacora = true)
         {
@@ -110,8 +77,6 @@ namespace BLL.Inteligencia
             DateTime mesInicio = mesFin.AddMonths(-(MesesTendencia - 1));
             DateTime lecturaDesde = antDesde < mesInicio ? antDesde : mesInicio;
             DateTime hoyDia = hoy().Date;
-            // Altas y bajas se leen hasta HOY (aunque el período termine antes): con las posteriores al
-            // período se reconstruye el estado al fin del período (clientes y MRR).
             DateTime lecturaHasta = hoyDia.AddDays(1) > finExcl ? hoyDia.AddDays(1) : finExcl;
 
             var panel = new BE.PanelComercial
@@ -121,7 +86,6 @@ namespace BLL.Inteligencia
             };
             var valoresUmbral = umbrales.ObtenerValores();
 
-            // ── Fuentes imprescindibles ────────────────────────────────────────
             var planes = dalPlan.ObtenerTodos() ?? new List<BE.PlanSuscripcion>();
             var clientes = dal.ObtenerClientes() ?? new List<BE.ClienteComercial>();
             var movimientos = dal.ObtenerMovimientos(lecturaDesde, lecturaHasta) ?? new List<BE.MovimientoSuscripcion>();
@@ -132,14 +96,13 @@ namespace BLL.Inteligencia
             bool EnPlan(int? id) => !idPlan.HasValue || id == idPlan;
             bool EnPeriodo(DateTime f) => f >= inicio && f < finExcl;
             bool EnAnterior(DateTime f) => f >= antDesde && f < inicio;
-            bool Posterior(DateTime f) => f >= finExcl;   // después del período, hasta hoy
+            bool Posterior(DateTime f) => f >= finExcl;
             var precio = planes.GroupBy(p => p.IdPlan).ToDictionary(g => g.Key, g => g.First().Precio);
             decimal Precio(int? id) => id.HasValue && precio.TryGetValue(id.Value, out var v) ? v : 0m;
 
             var suscriptores = clientes.Where(c => c.IdPlan.HasValue).ToList();
             var bajas = movimientos.Where(m => m.Resultado == BE.EstadoRenovacion.Baja).ToList();
 
-            // ── Fuentes secundarias (si fallan, aviso y sigue) ─────────────────
             var enRiesgo = Intentar(() => abandono?.Detectar(), panel, "aviso.riesgo",
                 "No se pudo calcular el análisis de abandono: los clientes en riesgo figuran en 0.") ?? new List<BE.ClienteEnRiesgo>();
             var prendas = Intentar(() => dal.ObtenerPrendas(inicio, finExcl), panel, "aviso.prendas",
@@ -152,7 +115,6 @@ namespace BLL.Inteligencia
             var vigentes = Intentar(() => dalPromocion?.ObtenerTodas()?.Where(p => p.EstaVigente()).ToList(), panel, "aviso.promociones",
                 "No se pudo medir el resultado de las promociones.") ?? new List<BE.Promocion>();
 
-            // ── Métricas por plan ──────────────────────────────────────────────
             var metricas = new List<BE.MetricaPlanComercial>();
             foreach (var plan in planes.Where(p => p.Estado || suscriptores.Any(c => c.IdPlan == p.IdPlan)))
             {
@@ -163,7 +125,6 @@ namespace BLL.Inteligencia
                 int bajasA = bajas.Where(b => b.IdPlanAnterior == plan.IdPlan && EnAnterior(b.Fecha)).Select(b => b.IdCliente).Distinct().Count();
                 int altasPost = altas.Where(a => a.IdPlan == plan.IdPlan && Posterior(a.Fecha)).Select(a => a.IdCliente).Distinct().Count();
                 int bajasPost = bajas.Where(b => b.IdPlanAnterior == plan.IdPlan && Posterior(b.Fecha)).Select(b => b.IdCliente).Distinct().Count();
-                // Fin del período reconstruido desde hoy (si el período termina hoy, fin = activos).
                 int finPeriodo = CalculoKpi.ClientesAlFinal(activos, altasPost, bajasPost);
                 int ini = CalculoKpi.ClientesAlInicio(finPeriodo, altasP, bajasP);
                 int iniA = CalculoKpi.ClientesAlInicio(ini, altasA, bajasA);
@@ -183,12 +144,8 @@ namespace BLL.Inteligencia
             }
             var metricasFiltradas = metricas.Where(m => EnPlan(m.IdPlan)).ToList();
 
-            // ── KPI ────────────────────────────────────────────────────────────
             var cobrosP = cobros.Where(c => EnPlan(c.IdPlan) && EnPeriodo(c.Fecha)).ToList();
             var cobrosA = cobros.Where(c => EnPlan(c.IdPlan) && EnAnterior(c.Fecha)).ToList();
-            // MRR = lo que pagan HOY los clientes con plan que no están pausados, vencidos ni suspendidos
-            // (ClienteComercial.PagaAl). Al fin del período se reconstruye restando las altas y sumando
-            // las bajas posteriores; al inicio, restando las altas y sumando las bajas del período.
             decimal mrrHoy = suscriptores.Where(c => EnPlan(c.IdPlan) && c.PagaAl(hoyDia)).Sum(c => Precio(c.IdPlan));
             decimal mrrAltasPost = altas.Where(a => EnPlan(a.IdPlan) && Posterior(a.Fecha)).Sum(a => Precio(a.IdPlan));
             decimal mrrBajasPost = bajas.Where(b => EnPlan(b.IdPlanAnterior) && Posterior(b.Fecha)).Sum(b => Precio(b.IdPlanAnterior));
@@ -232,10 +189,6 @@ namespace BLL.Inteligencia
             panel.Kpis.Add(CalculoKpi.Crear("ingresos", Nombre("ingresos"), BE.UnidadKpi.Moneda,
                 cobrosP.Sum(c => c.Importe), cobrosA.Sum(c => c.Importe), true));
 
-            // ── Tendencia mensual + proyección ─────────────────────────────────
-            // Cada mes cuenta hasta el fin del período (no hasta hoy). Si el período termina antes de fin
-            // de mes (p. ej. el mes en curso), el último mes es PARCIAL: se muestra, pero no entra en la
-            // regresión (contarlo como un mes completo tiraría la proyección para abajo).
             for (int i = 0; i < MesesTendencia; i++)
             {
                 DateTime m = mesInicio.AddMonths(i), mSig = m.AddMonths(1);
@@ -251,7 +204,6 @@ namespace BLL.Inteligencia
             }
             panel.R2Ingresos = AgregarProyeccion(panel.Tendencia, mesFin);
 
-            // ── Gráficos ───────────────────────────────────────────────────────
             panel.RiesgoPorPlan = metricasFiltradas.Where(m => m.ClientesEnRiesgo > 0)
                 .Select(m => new BE.MetricaAbandonoPlan
                 {
@@ -277,7 +229,6 @@ namespace BLL.Inteligencia
             panel.MenosPedidas = activas.OrderBy(p => p.PedidosPeriodo).ThenBy(p => p.FechaAlta)
                 .Where(p => !panel.MasPedidas.Any(m => m.IdPrenda == p.IdPrenda)).Take(TopRotacion).Select(Rot).ToList();
 
-            // ── Contexto para el motor ─────────────────────────────────────────
             var nombrePlan = planes.GroupBy(p => p.IdPlan).ToDictionary(g => g.Key, g => g.First().Nombre);
             panel.Contexto = new BE.ContextoComercial
             {
@@ -299,7 +250,6 @@ namespace BLL.Inteligencia
                 Prendas = prendas,
                 Mantenimientos = excesivas,
                 Promociones = mediciones.Where(m => EnPlan(m.Resultado.IdPlan)).ToList(),
-                // Sin cobros en el período, el ticket se estima con el precio promedio de los planes activos.
                 TicketPromedio = ticket > 0 ? ticket
                     : (planes.Any(p => p.Estado && p.Precio > 0) ? Math.Round(planes.Where(p => p.Estado && p.Precio > 0).Average(p => p.Precio), 2) : 0m),
                 OcupacionPorcentaje = ocupacion
@@ -316,12 +266,6 @@ namespace BLL.Inteligencia
             return panel;
         }
 
-        /// <summary>
-        /// Agrega a la tendencia los <see cref="MesesProyeccion"/> meses proyectados después de
-        /// <paramref name="mesFin"/> y devuelve el R² de los ingresos. La regresión usa solo los meses
-        /// completos: un último mes parcial (EsParcial) se excluye, pero conserva su lugar en el eje x,
-        /// así que la proyección arranca un mes después de él.
-        /// </summary>
         public static decimal? AgregarProyeccion(List<BE.PuntoMensual> tendencia, DateTime mesFin)
         {
             var reales = tendencia.Where(p => !p.EsProyeccion).ToList();
@@ -353,7 +297,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        // Ejecuta una lectura secundaria: si falla, deja un aviso en el panel (una sola vez por clave) y devuelve null.
         private static T Intentar<T>(Func<T> lectura, BE.PanelComercial panel, string clave, string fallback) where T : class
         {
             try { return lectura(); }
@@ -366,11 +309,6 @@ namespace BLL.Inteligencia
             }
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Recomendar / decidir
-        // ══════════════════════════════════════════════════════════════════════
-
-        /// <summary>Corre el motor sobre el contexto del panel y asocia la última decisión de cada recomendación.</summary>
         public ResultadoMotor Recomendar(BE.PanelComercial panel)
         {
             Exigir();
@@ -378,11 +316,7 @@ namespace BLL.Inteligencia
                 throw new BE.AppException("err.bll.inteligencia.sinanalisis", "Primero analice un período.");
             var resultado = motor.Evaluar(panel.Contexto);
             decisiones?.AsociarDecisiones(resultado.Recomendaciones);
-            // Solo las opciones que este usuario puede ejecutar; sin ninguna, la recomendación no se le muestra
-            // (ni cuenta en sus avisos ni recibe la prioridad de las metas, que se aplica después).
             resultado.Recomendaciones = AccionesRecomendacion.FiltrarPorPermiso(resultado.Recomendaciones, TienePermiso);
-            // Movimiento: una meta del mes en curso en riesgo sube la prioridad de las recomendaciones que la
-            // mueven. Si las metas no se pueden leer (base sin migrar), las recomendaciones salen igual.
             try
             {
                 resultado.Metas = SeguirMetas(hoy());
@@ -392,14 +326,6 @@ namespace BLL.Inteligencia
             return resultado;
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Metas comerciales
-        // ══════════════════════════════════════════════════════════════════════
-
-        /// <summary>
-        /// Seguimiento de las metas del mes (real, avance, proyección al cierre, semáforo y la serie real
-        /// contra meta de los últimos meses). Sin metas en ese mes no lee nada más.
-        /// </summary>
         public List<BE.SeguimientoMeta> SeguirMetas(DateTime mes)
         {
             Exigir();
@@ -436,14 +362,6 @@ namespace BLL.Inteligencia
             return datos;
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Avisos al iniciar sesión
-        // ══════════════════════════════════════════════════════════════════════
-
-        /// <summary>
-        /// Qué hay para decidir hoy (avisos al iniciar sesión): analiza los últimos 90 días como la pantalla
-        /// (sin dejar el análisis en la bitácora), corre el motor con las metas y cuenta lo urgente.
-        /// </summary>
         public BE.ResumenAvisosComerciales ResumirAvisos(string modulo)
         {
             Exigir();
@@ -461,10 +379,6 @@ namespace BLL.Inteligencia
             return AvisosComerciales.Resumir(resultado.Recomendaciones, historial, resultado.Metas, hoyDia, silencio, panel.Desde);
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Simular
-        // ══════════════════════════════════════════════════════════════════════
-
         public BE.ResultadoSimulacion Simular(BE.EscenarioPromocion escenario)
         {
             Exigir();
@@ -473,8 +387,6 @@ namespace BLL.Inteligencia
                 valores[CatalogoUmbrales.RoiMinimoPct], valores[CatalogoUmbrales.MargenSeguridadPp]);
         }
 
-        /// <summary>¿La opción es una promoción que se puede llevar al simulador ("Simular esta opción")?
-        /// Sí, si sugiere o extiende una promoción y trae plan, % de descuento y duración.</summary>
         public static bool EsSimulable(BE.OpcionRecomendacion opcion)
         {
             var p = opcion?.Parametros;
@@ -482,12 +394,6 @@ namespace BLL.Inteligencia
                    && (opcion.Accion == BE.AccionRecomendacion.SugerirPromocion || opcion.Accion == BE.AccionRecomendacion.ExtenderPromocion);
         }
 
-        /// <summary>
-        /// Escenario del simulador precargado con una opción de promoción: parte del escenario base del
-        /// plan (clientes del plan, horizonte) y toma de la opción el %, los días, la retención supuesta y
-        /// los clientes objetivo. Así el simulador reproduce el impacto que calculó la regla. null si la
-        /// opción no es simulable o el plan no está en el análisis.
-        /// </summary>
         public static BE.EscenarioPromocion EscenarioDesdeOpcion(BE.PanelComercial panel, BE.OpcionRecomendacion opcion)
         {
             if (!EsSimulable(opcion)) return null;
@@ -501,7 +407,6 @@ namespace BLL.Inteligencia
             return escenario;
         }
 
-        /// <summary>Escenario inicial del simulador para un plan, con los datos del último análisis.</summary>
         public static BE.EscenarioPromocion EscenarioBase(BE.PanelComercial panel, int idPlan)
         {
             var ctx = panel?.Contexto;
@@ -519,11 +424,6 @@ namespace BLL.Inteligencia
             };
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // Medir resultado
-        // ══════════════════════════════════════════════════════════════════════
-
-        /// <summary>Mide cada promoción Vigente, Dada de baja o Vencida cuya vigencia toca el período.</summary>
         public List<BE.MedicionPromocion> MedirPromociones(DateTime desde, DateTime hasta)
         {
             Exigir();
@@ -567,12 +467,6 @@ namespace BLL.Inteligencia
             return lista;
         }
 
-        /// <summary>
-        /// Cierra el ciclo: para cada decisión ejecutada o aceptada que generó una sugerencia o tocó una
-        /// promoción, el beneficio real medido de esa promoción (SinDato si todavía no se puede medir); para
-        /// cada campaña de contacto ejecutada, su resultado (EnMedicion con el avance mientras la ventana
-        /// está abierta, Medido con el importe al cerrar). Las decisiones sin nada que medir no aparecen.
-        /// </summary>
         public Dictionary<int, BE.MedicionDecision> MedirDecisiones(IEnumerable<BE.DecisionComercial> lista)
         {
             Exigir();
@@ -582,10 +476,6 @@ namespace BLL.Inteligencia
             return resultado;
         }
 
-        /// <summary>
-        /// Campañas de contacto ejecutadas (Renovaciones, ChurnPlan, UpgradePlan): qué hicieron los clientes
-        /// contactados después de la decisión (MedicionCampanias). Best-effort: si algo falla, sin dato.
-        /// </summary>
         private Dictionary<int, BE.MedicionDecision> MedirCampanias(List<BE.DecisionComercial> lista)
         {
             var resultado = new Dictionary<int, BE.MedicionDecision>();
@@ -594,15 +484,12 @@ namespace BLL.Inteligencia
             if (candidatas.Count == 0 || decisiones == null) return resultado;
             try
             {
-                // La atribución se hace sobre TODAS las campañas ejecutadas, no solo las que pasan el filtro
-                // del Historial (fechas, estado): el resultado de una decisión no cambia con el filtro.
                 var todas = (decisiones.Obtener() ?? new List<BE.DecisionComercial>()).Where(EsCampania).ToList();
                 var idsTodas = new HashSet<int>(todas.Select(d => d.IdDecision));
                 todas.AddRange(candidatas.Where(d => idsTodas.Add(d.IdDecision)));
                 var contactos = decisiones.ObtenerDetalle(todas.Select(d => d.IdDecision), BE.DecisionComercial.DetalleCliente);
                 var conContactos = candidatas.Where(d => contactos.ContainsKey(d.IdDecision)).ToList();
                 if (conContactos.Count == 0) return resultado;
-                // Cada cliente cuenta para una sola campaña: la primera que lo contactó (entre todas).
                 var atribuidos = MedicionCampanias.Atribuir(todas, contactos);
                 DateTime hoyDia = hoy().Date;
                 DateTime desde = conContactos.Min(d => d.FechaVigencia).Date.AddDays(-MedicionCampanias.DiasVentana);
@@ -656,7 +543,6 @@ namespace BLL.Inteligencia
             return resultado;
         }
 
-        // Dobles internos para reutilizar AnalisisPromociones.ResultadoPromociones sin su reporte completo.
         private sealed class SinRotacion : Interfaces.IAnalisisRotacionService
         {
             public List<BE.RotacionPrenda> Detectar(DateTime? desde = null) => new List<BE.RotacionPrenda>();

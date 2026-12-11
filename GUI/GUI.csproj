@@ -79,6 +79,12 @@
     </Compile>
     <Compile Include="ClienteItem.cs" />
     <Compile Include="EntradaNumerica.cs" />
+    <Compile Include="PrendaControlCambiosForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PrendaControlCambiosForm.Designer.cs">
+      <DependentUpon>PrendaControlCambiosForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="ListaEsperaForm.cs">
       <SubType>Form</SubType>
     </Compile>

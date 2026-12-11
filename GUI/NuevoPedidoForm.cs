@@ -8,49 +8,23 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN01: Armar pedido de prendas: actividades del carril Vendedor del diagrama de
-    /// actividad hasta "Enviar selección para control stock".
-    ///
-    ///   PASO 1: Recibir identificación (DNI, nombre o apellido) → Ficha del cliente →
-    ///            Verificar la vigencia de la suscripción → Revisar existencia de un pedido activo
-    ///   PASO 2: Presentar catálogo → Anotar la selección + Comprobar el cupo del plan →
-    ///            ¿Excede el cupo? Sí: Informar exceso → el cliente ajusta la selección o
-    ///            desiste (Asentar desistimiento). No: Enviar selección para control stock.
-    ///
-    /// Modo AJUSTE: para un pedido con faltantes informados por Depósito ("Recibir selección
-    /// ajustada por disponibilidad"): abre directamente el paso 2 con la selección sin los
-    /// faltantes y las alternativas resaltadas, y la reenvía a control de stock.
-    ///
-    /// Devuelve DialogResult.OK cuando se envió/reenvió la selección o se asentó el
-    /// desistimiento. El ID queda en IdPedidoCreado.
-    /// </summary>
-    /// <summary>
-    /// Hereda de <see cref="FormBase"/>:
-    ///   - MostrarError() → heredado, no se redeclara
-    ///   - MensajeLabel → sobreescrito para devolver el lblMensaje de este formulario
-    /// </summary>
     public partial class NuevoPedidoForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
 
         public int IdPedidoCreado { get; private set; }
 
-        // True si el resultado fue un desistimiento (no un envío a control).
         public bool FueDesistimiento { get; private set; }
 
-        // ── BLL ───────────────────────────────────────────────────────────────
         private readonly BLL.Interfaces.IClienteService clienteBLL = new BLL.Cliente();
         private readonly BLL.Interfaces.IPrendaService  prendaBLL  = new BLL.Prenda();
         private readonly BLL.Interfaces.IPedidoService  pedidoBLL  = new BLL.Pedido();
 
-        // ── Estado interno ────────────────────────────────────────────────────
         private List<BE.Cliente> _coincidencias = new List<BE.Cliente>();
         private List<BE.Prenda>  _disponibles   = new List<BE.Prenda>();
         private BE.Cliente       _clienteSel    = null;
         private Idioma           _idioma        = GestorIdioma.IdiomaActual;
 
-        // Modo ajuste (pedido con faltantes).
         private readonly BE.Pedido               _pedidoAjuste;
         private readonly List<BE.PedidoFaltante> _faltantes;
         private bool EsAjuste => _pedidoAjuste != null;
@@ -61,7 +35,6 @@ namespace GUI
             AplicarIdioma(GestorIdioma.IdiomaActual);
         }
 
-        // Modo ajuste: "Recibir selección ajustada por disponibilidad".
         public NuevoPedidoForm(BE.Pedido pedidoConFaltantes, List<BE.PedidoFaltante> faltantes) : this()
         {
             _pedidoAjuste = pedidoConFaltantes ?? throw new ArgumentNullException(nameof(pedidoConFaltantes));
@@ -74,16 +47,12 @@ namespace GUI
             base.OnLoad(e);
         }
 
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
-
         public void UpdateLanguage(Idioma idioma)
         {
             AplicarIdioma(idioma);
             if (dgvPrendas.Columns.Count > 0)
                 TraducirHeadersGrilla();
         }
-
-        // ── Traducción ────────────────────────────────────────────────────────
 
         private void AplicarIdioma(Idioma idioma)
         {
@@ -131,11 +100,8 @@ namespace GUI
                 return;
             }
 
-            // Modo ajuste: el cliente ya está identificado; se abre directamente el catálogo.
             try
             {
-                // Misma verificación que al armar: con la suscripción vencida el cupo sería 0 y la
-                // pantalla mostraría un exceso que no es tal (y el desistimiento por cupo fallaría).
                 _clienteSel = pedidoBLL.VerificarVigencia(_pedidoAjuste.IdCliente);
                 btnVolver.Visible = false;
                 MostrarPaso(2);
@@ -157,8 +123,6 @@ namespace GUI
             if (dgvPrendas.IsCurrentCellDirty)
                 dgvPrendas.CommitEdit(DataGridViewDataErrorContexts.Commit);
         }
-
-        // ── Paso 1: Recibir identificación ────────────────────────────────────
 
         private void TxtIdentificacion_KeyDown(object sender, KeyEventArgs e)
         {
@@ -200,7 +164,6 @@ namespace GUI
                 return;
             }
 
-            // Varias coincidencias (por nombre o apellido): el Vendedor elige la correcta.
             foreach (var c in _coincidencias)
                 lstCoincidencias.Items.Add($"{c.NombreCompleto}  (DNI {c.DNI})");
             lstCoincidencias.Visible = true;
@@ -215,7 +178,6 @@ namespace GUI
                 SeleccionarCliente(_coincidencias[idx]);
         }
 
-        // Ficha del cliente → ¿Suscripción vigente? → ¿Posee pedido activo?
         private void SeleccionarCliente(BE.Cliente cliente)
         {
             _clienteSel = cliente;
@@ -224,7 +186,6 @@ namespace GUI
 
             string ficha = FichaCliente(cliente);
 
-            // "Verificar la vigencia de la suscripción" → No: "Informar imposibilidad de continuar".
             try
             {
                 _clienteSel = pedidoBLL.VerificarVigencia(cliente.IdCliente);
@@ -233,13 +194,11 @@ namespace GUI
             {
                 string motivo = Resolver(ex);
                 MostrarAviso(ficha + "\n\n" + Tr("lbl.ped.imposible", "No se puede continuar:") + " " + motivo);
-                // Aviso de suscripción no vigente (imprimible para el cliente).
                 OfrecerAviso(() => Exportacion.DocumentosPedido.AvisoImposibilidad(cliente, false, motivo));
                 return;
             }
             catch (Exception ex) { MostrarError(ex); return; }
 
-            // "Revisar existencia de un pedido activo" → Sí: "Informar existencia de pedido activo".
             try
             {
                 pedidoBLL.RevisarPedidoActivo(_clienteSel);
@@ -248,13 +207,11 @@ namespace GUI
             {
                 string motivo = Resolver(ex);
                 MostrarAviso(ficha + "\n\n" + Tr("lbl.ped.pedidoactivo", "Pedido activo:") + " " + motivo);
-                // Aviso de pedido activo (imprimible para el cliente).
                 OfrecerAviso(() => Exportacion.DocumentosPedido.AvisoImposibilidad(_clienteSel, true, motivo));
                 return;
             }
             catch (Exception ex) { MostrarError(ex); return; }
 
-            // Habilitado: se presenta el catálogo en el paso 2.
             var estado = clienteBLL.ObtenerEstadoComercial(_clienteSel, 0);
             lblInfoPlan.Visible = true;
             if (estado.SuscripcionProximaAVencer)
@@ -273,7 +230,6 @@ namespace GUI
             btnSiguiente.Enabled = true;
         }
 
-        // Ficha del Cliente (suscripción, plan, pedidos, datos del cliente).
         private string FichaCliente(BE.Cliente c)
         {
             string ultimoPedido = "-";
@@ -320,7 +276,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Detalle de restricciones de cupo" (imprimible cuando la selección excede el cupo).
         private void BtnImprimirCupo_Click(object sender, EventArgs e)
         {
             try
@@ -347,8 +302,6 @@ namespace GUI
             if (_clienteSel == null) return;
             MostrarPaso(2);
         }
-
-        // ── Paso 2: Presentar catálogo / selección / cupo ─────────────────────
 
         private void MostrarPaso(int paso)
         {
@@ -382,7 +335,6 @@ namespace GUI
                     foreach (var f in _faltantes)
                         foreach (var a in f.Alternativas) alternativas.Add(a.IdPrenda);
 
-                    // Las alternativas sugeridas primero, para que el Vendedor las vea.
                     _disponibles = _disponibles
                         .OrderByDescending(p => alternativas.Contains(p.IdPrenda))
                         .ThenByDescending(p => preseleccion.Contains(p.IdPrenda))
@@ -410,19 +362,15 @@ namespace GUI
         private void DgvPrendas_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             if (e.ColumnIndex != dgvPrendas.Columns["Sel"].Index) return;
-            // ActualizarResumen consulta la BLL (estado comercial del cliente): si falla, se
-            // informa acá en vez de dejar que la excepción llegue al manejador global.
             try { ActualizarResumen(); }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // "Anotar la selección" ∥ "Comprobar el cupo del plan" → ¿Excede el cupo disponible?
         private void ActualizarResumen()
         {
             var seleccion    = ObtenerPrendasSeleccionadas();
             int seleccionadas = seleccion.Count;
 
-            // La BLL evalúa todas las reglas de negocio y devuelve un DTO listo para mostrar
             var estado = clienteBLL.ObtenerEstadoComercial(_clienteSel, seleccionadas);
 
             int enUso  = estado.StockUtilizado;
@@ -433,14 +381,12 @@ namespace GUI
                 Tr("lbl.ped.res.linea1", "Seleccionadas: {0}  |  Ya en uso: {1}  |  Total: {2}"),
                 seleccionadas, enUso, total);
             string linea2 = "";
-            // La BLL decide si la selección excede el cupo (incluido el plan sin cupo).
             bool excede = estado.ExcedeCupo;
 
             if (limite > 0)
             {
                 if (excede)
                 {
-                    // "Informar exceso de cupo" (Detalle de restricciones de cupo).
                     linea2 = string.Format(
                         Tr("lbl.ped.res.limite",
                            "El plan '{0}' permite {1} prenda(s). Está superando el límite por {2}."),
@@ -489,7 +435,6 @@ namespace GUI
             lblDetalle.Text = DetalleSeleccion(seleccion);
         }
 
-        // Detalle de selección (prenda, color, talle, cantidad).
         private string DetalleSeleccion(List<BE.Prenda> seleccion)
         {
             if (seleccion.Count == 0) return string.Empty;
@@ -513,8 +458,6 @@ namespace GUI
             }
             return lista;
         }
-
-        // ── "Enviar selección para control stock" ────────────────────────────
 
         private void BtnConfirmar_Click(object sender, EventArgs e)
         {
@@ -556,8 +499,6 @@ namespace GUI
                     IdPedidoCreado = pedidoBLL.EnviarAControlStock(this.Text, _clienteSel.IdCliente, prendas);
                 }
 
-                // La planilla de control se imprime desde "Documentos ▾" (Control de stock / Pedidos de venta).
-
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -570,8 +511,6 @@ namespace GUI
                 MostrarError(ex);
             }
         }
-
-        // ── "Comunicar desistimiento" → "Asentar desistimiento" (exceso de cupo) ─
 
         private void BtnDesistir_Click(object sender, EventArgs e)
         {
@@ -595,7 +534,6 @@ namespace GUI
             {
                 if (EsAjuste)
                 {
-                    // Excede el cupo al ajustar: queda asentada la selección ajustada que el cliente no corrigió.
                     pedidoBLL.AsentarDesistimiento(this.Text, _pedidoAjuste, motivo, BE.EtapaDesistimiento.Cupo, prendas);
                     IdPedidoCreado = _pedidoAjuste.IdPedido;
                 }
@@ -604,7 +542,6 @@ namespace GUI
                     IdPedidoCreado = pedidoBLL.AsentarDesistimiento(this.Text, _clienteSel.IdCliente, prendas, motivo);
                 }
                 FueDesistimiento = true;
-                // El aviso de desistimiento se imprime desde "Documentos ▾" en Pedidos de venta.
 
                 this.DialogResult = DialogResult.OK;
                 this.Close();

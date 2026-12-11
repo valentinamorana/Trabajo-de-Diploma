@@ -2,52 +2,8 @@ using System.Collections.Generic;
 
 namespace Servicios.Multiidioma
 {
-    /// <summary>
-    /// Proveedor de traducciones (lógica, no datos).
-    ///
-    /// FUENTE DE VERDAD EN RUNTIME: la tabla [Traduccion] en BD (cargada en GestorIdioma.TradActuales
-    /// por BLL.Idioma). Cuando hay cache de BD, ObtenerTraducciones usa esa capa.
-    ///
-    /// CORPUS / FALLBACK: el conjunto completo de traducciones vive en un RECURSO EMBEBIDO de datos
-    /// (Multiidioma/traducciones.tsv: formato idioma\tclave\ttexto), NO en diccionarios hardcodeados
-    /// en código. Se usa para (a) el auto-seed inicial de la BD y (b) el fallback offline en los 4
-    /// idiomas. No se usan hojas .resx. Para agregar/editar textos: el .tsv (o, ya seedeada, la BD
-    /// vía el módulo Idiomas): sin recompilar el resto del sistema.
-    ///
-    /// Idiomas soportados: Español (ES), English (EN), Русский (RU), Português (PT).
-    ///
-    /// Para agregar un nuevo idioma sin cambiar código:
-    ///   1. Insertar la fila en la tabla Idioma de la BD (Codigo, Nombre, Activo=1).
-    ///   2. Insertar sus traducciones en la tabla Traduccion vía el módulo Idiomas.
-    ///   La app carga los idiomas activos desde BD al iniciar y construye los botones dinámicamente.
-    ///
-    /// Claves de traducción (se asignan como Tag de cada control en el formulario):
-    ///   frm.login           → título del formulario Login
-    ///   lbl.usuario         → label "Usuario"
-    ///   lbl.contrasena      → label "Contraseña"
-    ///   btn.ingresar        → botón "Ingresar"
-    ///   btn.salir           → botón "Salir"
-    ///   lnk.olvide          → link "¿Olvidaste su contraseña?"
-    ///   mnu.inventario      → menú "Inventario"
-    ///   mnu.prendas         → ítem "Prendas"
-    ///   mnu.suscriptores    → menú "Suscriptores" (Clientes/Planes/Renovación: separado de Ventas)
-    ///   mnu.ventas          → menú "Ventas" (Pedidos de Venta/Realizados)
-    ///   mnu.clientes        → ítem "Clientes"
-    ///   mnu.planes          → ítem "Planes de Suscripción"
-    ///   mnu.pedidosventa    → ítem "Pedidos de Venta"
-    ///   mnu.pedidosreal     → ítem "Pedidos Realizados"
-    ///   mnu.administrar     → menú "Administrar"
-    ///   mnu.adminusuarios   → ítem "Usuarios" (reemplazó a mnu.usuarios, restructuración de menú)
-    ///   mnu.bitacora.sistema→ ítem "Bitácora del Sistema"
-    ///   mnu.bitacora.negocio→ ítem "Bitácora de Negocio" (reemplazaron a mnu.bitacora)
-    ///   mnu.cerrarsesion    → ítem "Cerrar Sesión"
-    ///   mnu.ventana         → menú "Ventana" (lista nativa de ventanas MDI abiertas)
-    /// </summary>
     public static class Traductor
     {
-        // ── Idiomas disponibles ───────────────────────────────────────────────
-
-        /// <summary>Devuelve la lista de idiomas activos: desde BD si está disponible, o hardcodeada como fallback.</summary>
         public static IList<Idioma> ObtenerIdiomas()
         {
             var cache = GestorIdioma.IdiomasDisponibles;
@@ -55,7 +11,6 @@ namespace Servicios.Multiidioma
             return ObtenerIdiomasHardcode();
         }
 
-        /// <summary>Lista de idiomas hardcodeada: usada como fallback y durante el seeding inicial.</summary>
         public static IList<Idioma> ObtenerIdiomasHardcode()
         {
             return new List<Idioma>
@@ -67,7 +22,6 @@ namespace Servicios.Multiidioma
             };
         }
 
-        /// <summary>Devuelve el idioma marcado como predeterminado (Español).</summary>
         public static Idioma ObtenerIdiomaDefault()
         {
             foreach (var i in ObtenerIdiomasHardcode())
@@ -75,57 +29,26 @@ namespace Servicios.Multiidioma
             return null;
         }
 
-        // ── Traducciones ──────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Devuelve el diccionario de traducciones para el idioma dado.
-        ///
-        /// Flujo con BD activa:
-        ///   GestorIdioma.TradActuales tiene el dict cargado por BLL desde SQL.
-        ///   Este método lo envuelve en IDictionary&lt;string, Traduccion&gt; para
-        ///   mantener la firma que esperan todos los formularios existentes.
-        ///
-        /// Fallback hardcodeado:
-        ///   Si TradActuales está vacío (primer arranque o error de BD),
-        ///   devuelve los diccionarios hardcodeados originales.
-        /// </summary>
         public static IDictionary<string, Traduccion> ObtenerTraducciones(Idioma idioma = null)
         {
             if (idioma == null)
                 idioma = ObtenerIdiomaDefault();
 
-            // Prioridad: cache cargado desde BD por BLL.Idioma.CargarTraducciones()
             var cache = GestorIdioma.TradActuales;
             if (cache != null && cache.Count > 0)
             {
-                // T05: FALLBACK por-clave: si el idioma activo no tiene cargada una
-                // traducción, se usa el texto por defecto (idioma default, completo)
-                // en lugar de dejar el control sin traducir. Esto permite activar un
-                // idioma incompleto sin que la UI quede con textos faltantes/stale.
                 var merged = new System.Collections.Generic.Dictionary<string, string>(
                     System.StringComparer.OrdinalIgnoreCase);
-                // base: idioma default completo (desde el corpus embebido)
                 foreach (var kv in ObtenerTraduccionesHardcode(ObtenerIdiomaDefault()))
                     merged[kv.Key] = kv.Value.Texto;
-                // overlay: idioma activo, pero SOLO con textos no vacíos. Una traducción en blanco
-                // (clave sin completar en ese idioma) NO debe pisar el texto por defecto, o el control
-                // quedaría vacío en pantalla. Tratar vacío/whitespace como "sin traducción".
                 foreach (var kv in cache)
                     if (!string.IsNullOrWhiteSpace(kv.Value)) merged[kv.Key] = kv.Value;
                 return Construir(merged);
             }
 
-            // Fallback: dicts hardcodeados (primer arranque o sin conexión)
             return ObtenerTraduccionesHardcode(idioma);
         }
 
-        /// <summary>
-        /// Resuelve una clave de traducción con argumentos para string.Format, con fallback si la
-        /// clave no está en el corpus. ÚNICA implementación de este patrón (antes triplicada entre
-        /// FormBase.MostrarError, RenovacionSuscripcionForm.T y CobroSuscripcionForm.T): el fallback
-        /// también se formatea con los mismos argumentos, así una clave faltante en el corpus no deja
-        /// placeholders "{0}" sin resolver en pantalla cuando el fallback es una plantilla sin sustituir.
-        /// </summary>
         public static string Resolver(string clave, string fallback, object[] args, IDictionary<string, Traduccion> traducciones)
         {
             string texto = fallback;
@@ -134,16 +57,9 @@ namespace Servicios.Multiidioma
             return (args != null && args.Length > 0) ? string.Format(texto, args) : texto;
         }
 
-        /// <summary>Sobrecarga de conveniencia: resuelve las traducciones del idioma en un solo paso.
-        /// Para resolver varias claves seguidas (ej. un resumen con 3 sub-textos), preferir obtener el
-        /// diccionario una sola vez con ObtenerTraducciones() y llamar a la sobrecarga que lo recibe:
-        /// evita reconstruir el diccionario mergeado (BD + corpus embebido) en cada sub-resolución.</summary>
         public static string Resolver(string clave, string fallback, object[] args, Idioma idioma)
             => Resolver(clave, fallback, args, ObtenerTraducciones(idioma));
 
-        // Corpus de traducciones del idioma pedido, leído del recurso embebido (traducciones.tsv).
-        // Lo usa BLL.Idioma en el auto-seed y este mismo Traductor como fallback offline.
-        // Si el idioma no está en el corpus, cae al idioma default; si tampoco, dict vacío.
         public static IDictionary<string, Traduccion> ObtenerTraduccionesHardcode(Idioma idioma)
         {
             if (idioma == null) idioma = ObtenerIdiomaDefault();
@@ -154,8 +70,6 @@ namespace Servicios.Multiidioma
             return new Dictionary<string, Traduccion>();
         }
 
-        // Asigna el módulo/formulario a cada clave de traducción según su prefijo.
-        // Vive aquí (Servicios) porque es metadata de las claves: no lógica de negocio.
         public static string InferirFormulario(string clave)
         {
             if (clave.StartsWith("mnu.")) return "Menu";
@@ -278,12 +192,6 @@ namespace Servicios.Multiidioma
             return "General";
         }
 
-        // ── Corpus de traducciones (DATOS, no código) ──────────────────────────
-        // Se carga UNA sola vez desde el recurso embebido 'traducciones.tsv'
-        // (formato: idioma<TAB>clave<TAB>texto, con \n y \t escapados). Es la fuente
-        // del auto-seed (BLL.Idioma) y el fallback offline para los 4 idiomas.
-        // Sustituye a los antiguos diccionarios hardcodeados (~3950 líneas): el corpus
-        // ya no vive en código sino en un archivo de datos.
         private static readonly object _lockCorpus = new object();
         private static Dictionary<string, IDictionary<string, Traduccion>> _corpus;
 
@@ -305,7 +213,7 @@ namespace Servicios.Multiidioma
             string recurso = asm.GetName().Name + ".Multiidioma.traducciones.tsv";
             using (var stream = asm.GetManifestResourceStream(recurso))
             {
-                if (stream == null) return mapa; // sin recurso: los call-sites usan su literal inline
+                if (stream == null) return mapa;
                 using (var sr = new System.IO.StreamReader(stream, System.Text.Encoding.UTF8))
                 {
                     string linea;
@@ -331,7 +239,6 @@ namespace Servicios.Multiidioma
             return mapa;
         }
 
-        // Revierte el escapado del .tsv (\\n, \\t, \\\\) a sus caracteres reales.
         private static string Desescapar(string s)
         {
             if (s.IndexOf('\\') < 0) return s;

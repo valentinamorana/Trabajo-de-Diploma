@@ -6,15 +6,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// ABM de traducciones e idiomas del sistema.
-    ///
-    /// Grilla superior: listado de idiomas (Activo/Inactivo).
-    /// Grilla inferior: traducciones editables del idioma seleccionado.
-    ///
-    /// Implementa IIdiomaObserver para que sus propios controles se traduzcan
-    /// al cambiar el idioma activo (título, botones, etiquetas de sección).
-    /// </summary>
     public partial class FormIdiomas : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -26,7 +17,6 @@ namespace GUI
         public FormIdiomas()
         {
             InitializeComponent();
-            // Estilo de grilla compartido (encabezado rosa, filas alternadas): EstiloFormulario.
             Estilos.EstiloFormulario.Grilla(dgvIdiomas);
             Estilos.EstiloFormulario.Grilla(dgvTraducciones);
             Estilos.EstiloFormulario.Grilla(dgvControles);
@@ -40,8 +30,6 @@ namespace GUI
             CargarIdiomas();
             CargarControles();
         }
-
-        // ── Alta / modificación de idiomas (T05) ──────────────────────────────
 
         private void BtnNuevoIdioma_Click(object sender, EventArgs e)
         {
@@ -72,8 +60,6 @@ namespace GUI
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // Actualiza la lista GLOBAL de idiomas disponibles y notifica a los observers (Menu, etc.)
-        // para que sus dropdowns se reconstruyan al instante tras activar/desactivar/crear un idioma.
         private void RefrescarIdiomasGlobales()
         {
             try
@@ -82,29 +68,18 @@ namespace GUI
                 if (activos != null && activos.Count > 0)
                 {
                     GestorIdioma.SetIdiomasDisponibles(activos);
-                    GestorIdioma.CambiarIdioma(GestorIdioma.IdiomaActual); // re-notifica sin cambiar el idioma activo
+                    GestorIdioma.CambiarIdioma(GestorIdioma.IdiomaActual);
                 }
             }
-            catch { /* si falla el refresco no debe romper la operación principal */ }
+            catch { }
         }
 
-        // Mini cuadro de entrada de texto (sin dependencias externas).
-        // Antes armaba un Form ad-hoc a mano (duplicando lo que InputDialog ya resuelve): mismo
-        // hallazgo que GUI-Operación §5 #6 (tres implementaciones distintas de "diálogo simple").
         private string Pedir(string titulo, string prompt)
         {
             using (var dlg = new InputDialog(titulo, prompt, esPassword: false))
                 return dlg.ShowDialog(this) == DialogResult.OK ? dlg.InputText : null;
         }
 
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
-
-        // Antes solo traducía labels/botones: los encabezados de las 3 grillas (y los valores
-        // "Sí"/"No") quedaban hardcodeados en español y nunca se refrescaban al cambiar idioma
-        // en caliente, justo en la propia pantalla de gestión de idiomas. Ahora se reconstruyen
-        // dgvControles y dgvIdiomas (mismos métodos que ya usa el resto del form para poblarlas);
-        // dgvTraducciones se refresca sola porque CargarIdiomas() restaura la selección de fila,
-        // lo que dispara DgvIdiomas_SelectionChanged → CargarTraducciones().
         public void UpdateLanguage(Idioma idioma)
         {
             Traducir(idioma);
@@ -125,11 +100,8 @@ namespace GUI
             btnRenombrarIdioma.Text = Tr("btn.idiomas.renombrar",  "Renombrar");
         }
 
-        // ── Configuración inicial de grillas ─────────────────────────────────
-
         private void ConfigurarGrillas()
         {
-            // dgvIdiomas: solo lectura, una fila a la vez
             dgvIdiomas.SelectionMode           = DataGridViewSelectionMode.FullRowSelect;
             dgvIdiomas.MultiSelect             = false;
             dgvIdiomas.ReadOnly                = true;
@@ -138,19 +110,15 @@ namespace GUI
             dgvIdiomas.AutoSizeColumnsMode     = DataGridViewAutoSizeColumnsMode.Fill;
             dgvIdiomas.RowHeadersVisible       = false;
 
-            // dgvTraducciones: Clave y Formulario son de solo lectura; Texto es editable
             dgvTraducciones.SelectionMode          = DataGridViewSelectionMode.FullRowSelect;
             dgvTraducciones.MultiSelect            = false;
             dgvTraducciones.AllowUserToAddRows     = false;
             dgvTraducciones.AllowUserToDeleteRows  = false;
             dgvTraducciones.AutoSizeColumnsMode    = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTraducciones.RowHeadersVisible      = false;
-            // Guardado automático: al confirmar la edición de una celda (Enter o salir de
-            // la celda) se persiste la traducción en BD, sin tener que apretar "Guardar".
             dgvTraducciones.CellEndEdit           -= DgvTraducciones_CellEndEdit;
             dgvTraducciones.CellEndEdit           += DgvTraducciones_CellEndEdit;
 
-            // dgvControles: listado de controles traducibles del sistema (solo lectura)
             dgvControles.SelectionMode          = DataGridViewSelectionMode.FullRowSelect;
             dgvControles.MultiSelect            = false;
             dgvControles.ReadOnly               = true;
@@ -160,7 +128,6 @@ namespace GUI
             dgvControles.RowHeadersVisible      = false;
         }
 
-        // ── Grid de Controles (textos traducibles del sistema): T05 ─────────────
         private void CargarControles()
         {
             try
@@ -181,18 +148,14 @@ namespace GUI
             }
         }
 
-        // ── Carga de idiomas ─────────────────────────────────────────────────
-
         private void CargarIdiomas()
         {
             try
             {
-                // Guardar el ID seleccionado antes de limpiar la grilla
                 int prevSeleccionado = _idIdiomaSeleccionado;
 
                 _idiomas = _bllIdioma.ObtenerTodosLosIdiomas();
 
-                // Suspender eventos para que el Columns.Clear no dispare SelectionChanged
                 dgvIdiomas.SelectionChanged -= DgvIdiomas_SelectionChanged;
                 dgvIdiomas.Rows.Clear();
                 dgvIdiomas.Columns.Clear();
@@ -219,7 +182,6 @@ namespace GUI
 
                 dgvIdiomas.SelectionChanged += DgvIdiomas_SelectionChanged;
 
-                // Restaurar la selección previa; si no existe, seleccionar la primera fila
                 bool restaurado = false;
                 if (prevSeleccionado != 0)
                 {
@@ -245,8 +207,6 @@ namespace GUI
             }
         }
 
-        // ── Carga de traducciones del idioma seleccionado ────────────────────
-
         private void CargarTraducciones(int idIdioma)
         {
             try
@@ -259,15 +219,12 @@ namespace GUI
                 var colIdControl = new DataGridViewTextBoxColumn { Name = "colIdControl", HeaderText = Tr("col.idiomas.id", "ID"), Width = 40, ReadOnly = true };
                 var colClave     = new DataGridViewTextBoxColumn { Name = "colClave",     HeaderText = Tr("col.idiomas.clave", "Clave"),      ReadOnly = true };
                 var colFormulario= new DataGridViewTextBoxColumn { Name = "colFormulario",HeaderText = Tr("col.idiomas.formulario", "Formulario"), ReadOnly = true, Width = 120 };
-                // Referencia: el texto del idioma por defecto (completo), para que un traductor vea
-                // el original mientras completa el idioma destino. Solo lectura.
                 var colReferencia= new DataGridViewTextBoxColumn { Name = "colReferencia",HeaderText = Tr("col.idiomas.referencia", "Referencia (por defecto)"), ReadOnly = true };
                 colReferencia.DefaultCellStyle.ForeColor = Tema.TextoSecundario;
                 var colTexto     = new DataGridViewTextBoxColumn { Name = "colTexto",     HeaderText = Tr("col.idiomas.texto", "Texto / Traducción"), ReadOnly = false };
 
                 dgvTraducciones.Columns.AddRange(colIdControl, colClave, colFormulario, colReferencia, colTexto);
 
-                // Diccionario del idioma por defecto (ES), keyed por clave → texto de referencia.
                 var refDict = Traductor.ObtenerTraduccionesHardcode(Traductor.ObtenerIdiomaDefault());
 
                 foreach (var f in filas)
@@ -285,8 +242,6 @@ namespace GUI
                 MostrarError(ex);
             }
         }
-
-        // ── Eventos de la grilla de idiomas ──────────────────────────────────
 
         private void DgvIdiomas_SelectionChanged(object sender, EventArgs e)
         {
@@ -317,16 +272,11 @@ namespace GUI
             btnDesactivar.Enabled =  idm.Activo && !idm.EsDefault;
         }
 
-        // ── Botones de idioma ─────────────────────────────────────────────────
-
         private void BtnActivar_Click(object sender, EventArgs e)
         {
             if (_idIdiomaSeleccionado == 0) return;
             try
             {
-                // T05: Advertir si el idioma tiene traducciones incompletas.
-                // Política elegida: permitir la activación, usando los textos por defecto
-                // para las claves faltantes (fallback por-clave en Traductor).
                 int faltantes = _bllIdioma.ContarTraduccionesFaltantes(_idIdiomaSeleccionado);
                 if (faltantes > 0)
                 {
@@ -341,7 +291,7 @@ namespace GUI
                 var t = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
                 MostrarOk(t.ContainsKey("msg.idiomas.activado") ? t["msg.idiomas.activado"].Texto : "Idioma activado.");
                 CargarIdiomas();
-                RefrescarIdiomasGlobales();   // que el nuevo idioma aparezca al instante en los dropdowns
+                RefrescarIdiomasGlobales();
             }
             catch (Exception ex) { MostrarError(ex); }
         }
@@ -360,12 +310,11 @@ namespace GUI
                 var t2 = Traductor.ObtenerTraducciones(GestorIdioma.IdiomaActual);
                 MostrarOk(t2.ContainsKey("msg.idiomas.desactivado") ? t2["msg.idiomas.desactivado"].Texto : "Idioma desactivado.");
                 CargarIdiomas();
-                RefrescarIdiomasGlobales();   // que el dropdown deje de ofrecerlo al instante
+                RefrescarIdiomasGlobales();
             }
             catch (Exception ex) { MostrarError(ex); }
         }
 
-        // ── Guardado automático al confirmar una celda (Enter / salir de la celda) ──
         private void DgvTraducciones_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             if (_idIdiomaSeleccionado == 0 || e.RowIndex < 0) return;
@@ -382,7 +331,7 @@ namespace GUI
             {
                 _bllIdioma.GuardarTraduccion(idControl, _idIdiomaSeleccionado, texto);
                 MostrarOk(Tr("msg.idiomas.guardada.una", "Traducción guardada."));
-                RefrescarTraduccionesEnVivoSiActivo();   // impacta en el sistema al instante
+                RefrescarTraduccionesEnVivoSiActivo();
             }
             catch (Exception ex)
             {
@@ -390,8 +339,6 @@ namespace GUI
             }
         }
 
-        // Si el idioma editado es el ACTIVO, recarga el diccionario desde BD y notifica a
-        // todos los observers (patrón Observer) para que los forms reflejen el cambio en vivo.
         private void RefrescarTraduccionesEnVivoSiActivo()
         {
             var idiomaActual  = GestorIdioma.IdiomaActual;
@@ -404,8 +351,6 @@ namespace GUI
             }
         }
 
-        // ── Guardar traducción editada ────────────────────────────────────────
-
         private void BtnGuardar_Click(object sender, EventArgs e)
         {
             if (_idIdiomaSeleccionado == 0)
@@ -415,10 +360,6 @@ namespace GUI
                 return;
             }
 
-            // Confirmar la edición en curso ANTES de leer las celdas: si el usuario tipeó una
-            // traducción y clickeó "Guardar" sin salir de la celda, el valor todavía no estaba
-            // volcado a Cells[].Value y se guardaba el texto viejo (o vacío). Esto causaba el
-            // "no se guarda la traducción" reportado.
             dgvTraducciones.EndEdit();
 
             int guardadas = 0;
@@ -449,7 +390,6 @@ namespace GUI
                 string fmtG = tG.ContainsKey("msg.idiomas.guardadas") ? tG["msg.idiomas.guardadas"].Texto : "{0} traducción(es) guardadas correctamente.";
                 MostrarOk(string.Format(fmtG, guardadas));
 
-                // Si el idioma editado es el activo, refrescar en vivo (Observer).
                 RefrescarTraduccionesEnVivoSiActivo();
             }
             else

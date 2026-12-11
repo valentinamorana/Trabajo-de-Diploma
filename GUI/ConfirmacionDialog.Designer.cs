@@ -13,19 +13,12 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.lblTexto = new System.Windows.Forms.Label();
             this.btnSi = new System.Windows.Forms.Button();
             this.btnNo = new System.Windows.Forms.Button();
             this.SuspendLayout();
-            // 
-            // lblTexto
-            // 
             this.lblTexto.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTexto.Location = new System.Drawing.Point(16, 14);
             this.lblTexto.Name = "lblTexto";
@@ -33,9 +26,6 @@ namespace GUI
             this.lblTexto.TabIndex = 0;
             this.lblTexto.Text = "¿Confirma la operación?";
             this.lblTexto.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // btnSi
-            // 
             this.btnSi.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnSi.DialogResult = System.Windows.Forms.DialogResult.Yes;
             this.btnSi.FlatAppearance.BorderSize = 0;
@@ -47,9 +37,6 @@ namespace GUI
             this.btnSi.TabIndex = 1;
             this.btnSi.Text = "Sí";
             this.btnSi.UseVisualStyleBackColor = false;
-            // 
-            // btnNo
-            // 
             this.btnNo.DialogResult = System.Windows.Forms.DialogResult.No;
             this.btnNo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNo.Location = new System.Drawing.Point(214, 72);
@@ -58,9 +45,6 @@ namespace GUI
             this.btnNo.TabIndex = 2;
             this.btnNo.Text = "No";
             this.btnNo.UseVisualStyleBackColor = true;
-            // 
-            // ConfirmacionDialog
-            // 
             this.AcceptButton = this.btnSi;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

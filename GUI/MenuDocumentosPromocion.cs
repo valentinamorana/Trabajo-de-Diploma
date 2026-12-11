@@ -3,12 +3,6 @@ using System.Windows.Forms;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN03: Menú "Imprimir" común a las pantallas de promociones: ofrece los documentos que
-    /// la promoción seleccionada ya tiene guardados («Ficha de promoción», «Dictamen contable»,
-    /// «Solicitud de baja», «Respuesta a la solicitud», «Constancia de baja»). Solo consulta a la
-    /// BLL qué objetos existen y los manda a imprimir; no decide nada del negocio.
-    /// </summary>
     internal sealed class MenuDocumentosPromocion
     {
         private readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -57,7 +51,6 @@ namespace GUI
             itBaja.Text = tr("doc.promo.constanciabaja.titulo", "Constancia de baja");
         }
 
-        // Muestra el menú debajo del botón, habilitando solo los documentos que ya existen.
         public void Mostrar(Control boton)
         {
             _promocion = seleccionada();

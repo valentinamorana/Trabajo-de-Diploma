@@ -42,7 +42,6 @@ namespace DAL
             if (dt.Rows.Count > 0)
                 return Convert.ToInt32(dt.Rows[0]["IdIdioma"]);
 
-            // No debería ocurrir si el script SQL ya insertar los 3 idiomas
             var pIns = new SqlParameter[]
             {
                 new SqlParameter("@Codigo",    codigo),
@@ -68,7 +67,6 @@ namespace DAL
             return dt != null && dt.Rows.Count > 0;
         }
 
-        // Alta de un idioma nuevo (inactivo por defecto hasta que el admin lo active).
         public void Crear(string codigo, string nombre)
         {
             acceso.Escribir(
@@ -76,7 +74,6 @@ namespace DAL
                 new SqlParameter[] { new SqlParameter("@c", codigo), new SqlParameter("@n", nombre) });
         }
 
-        // Renombra un idioma existente.
         public void Modificar(int idIdioma, string nombre)
         {
             acceso.Escribir(
@@ -92,7 +89,6 @@ namespace DAL
 
         public void Desactivar(int idIdioma)
         {
-            // No desactivar el idioma por defecto
             acceso.Escribir(
                 "UPDATE Idioma SET Activo = 0 WHERE IdIdioma = @id AND EsDefault = 0",
                 new SqlParameter[] { new SqlParameter("@id", idIdioma) });

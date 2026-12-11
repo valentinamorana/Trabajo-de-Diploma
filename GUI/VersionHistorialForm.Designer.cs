@@ -35,7 +35,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.dgv)).BeginInit();
             this.SuspendLayout();
 
-            // ── pnlTop ───────────────────────────────────────────────────────
             this.pnlTop.BackColor = System.Drawing.Color.FromArgb(252, 250, 252);
             this.pnlTop.Controls.Add(this.lblTitulo);
             this.pnlTop.Controls.Add(this.lblUsuario);
@@ -50,7 +49,6 @@ namespace GUI
             this.pnlTop.Padding  = new System.Windows.Forms.Padding(12, 10, 12, 8);
             this.pnlTop.TabIndex = 0;
 
-            // ── lblTitulo ────────────────────────────────────────────────────
             this.lblTitulo.Font      = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.lblTitulo.Location  = new System.Drawing.Point(12, 10);
@@ -59,7 +57,6 @@ namespace GUI
             this.lblTitulo.TabIndex  = 0;
             this.lblTitulo.Text      = "Historial de Cambios de Usuarios";
 
-            // ── lblUsuario ───────────────────────────────────────────────────
             this.lblUsuario.Font     = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblUsuario.Location = new System.Drawing.Point(12, 46);
             this.lblUsuario.Name     = "lblUsuario";
@@ -68,7 +65,6 @@ namespace GUI
             this.lblUsuario.Text     = "Usuario:";
             this.lblUsuario.TextAlign= System.Drawing.ContentAlignment.MiddleLeft;
 
-            // ── cboUsuario ───────────────────────────────────────────────────
             this.cboUsuario.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboUsuario.Font      = new System.Drawing.Font("Segoe UI", 9F);
             this.cboUsuario.Location  = new System.Drawing.Point(88, 46);
@@ -76,7 +72,6 @@ namespace GUI
             this.cboUsuario.Size      = new System.Drawing.Size(220, 23);
             this.cboUsuario.TabIndex  = 2;
 
-            // ── btnCargar ────────────────────────────────────────────────────
             this.btnCargar.BackColor                  = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnCargar.FlatStyle                  = System.Windows.Forms.FlatStyle.Flat;
             this.btnCargar.FlatAppearance.BorderSize  = 0;
@@ -90,7 +85,6 @@ namespace GUI
             this.btnCargar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCargar.Click    += new System.EventHandler(this.btnCargar_Click);
 
-            // ── btnExportar (A02: serializa a XML o JSON las versiones del usuario elegido) ──
             this.btnExportar.BackColor                  = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnExportar.FlatStyle                  = System.Windows.Forms.FlatStyle.Flat;
             this.btnExportar.FlatAppearance.BorderSize  = 0;
@@ -104,7 +98,6 @@ namespace GUI
             this.btnExportar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnExportar.Click    += new System.EventHandler(this.btnExportar_Click);
 
-            // ── btnImportar (A02: deserializa un archivo XML o JSON de versiones) ──
             this.btnImportar.BackColor                  = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnImportar.FlatStyle                  = System.Windows.Forms.FlatStyle.Flat;
             this.btnImportar.FlatAppearance.BorderSize  = 0;
@@ -118,7 +111,6 @@ namespace GUI
             this.btnImportar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnImportar.Click    += new System.EventHandler(this.btnImportar_Click);
 
-            // ── lblOrigen (de dónde salen las versiones de la grilla: base o archivo importado) ──
             this.lblOrigen.Font      = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Italic);
             this.lblOrigen.ForeColor = System.Drawing.Color.FromArgb(90, 90, 90);
             this.lblOrigen.Anchor    = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
@@ -130,7 +122,6 @@ namespace GUI
             this.lblOrigen.Text      = "";
             this.lblOrigen.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 
-            // ── dgv ──────────────────────────────────────────────────────────
             this.dgv.AllowUserToAddRows    = false;
             this.dgv.AllowUserToDeleteRows = false;
             this.dgv.ReadOnly              = true;
@@ -153,37 +144,30 @@ namespace GUI
             });
             this.dgv.SelectionChanged += new System.EventHandler(this.Dgv_SelectionChanged);
 
-            // ── colId (oculta: referencia a la versión para restaurar) ────────
             this.colId.Name        = "colId";
             this.colId.HeaderText  = "ID";
             this.colId.Visible     = false;
 
-            // ── colRegistro (identificador del registro afectado: usuario + ID) ──
             this.colRegistro.Name        = "colRegistro";
             this.colRegistro.HeaderText  = "Usuario (ID)";
             this.colRegistro.FillWeight  = 18;
             this.colRegistro.MinimumWidth= 110;
 
-            // ── colFecha ─────────────────────────────────────────────────────
             this.colFecha.Name        = "colFecha";
             this.colFecha.HeaderText  = "Fecha";
             this.colFecha.FillWeight  = 20;
             this.colFecha.MinimumWidth= 130;
 
-            // ── colActor ─────────────────────────────────────────────────────
             this.colActor.Name        = "colActor";
             this.colActor.HeaderText  = "Modificado por";
             this.colActor.FillWeight  = 16;
             this.colActor.MinimumWidth= 100;
 
-            // ── colDetalle (cambios realizados en ese guardado: "campo: 'a' → 'b'; ...") ──
             this.colDetalle.Name        = "colDetalle";
             this.colDetalle.HeaderText  = "Cambios realizados";
             this.colDetalle.FillWeight  = 46;
             this.colDetalle.MinimumWidth= 220;
 
-            // ── btnRestaurar (deshabilitado por diseño: solo se habilita con una fila
-            // seleccionada: mismo patrón que PedidoHistorialForm.btnRestaurar) ───
             this.btnRestaurar.BackColor                  = Tema.RosaPrimario;
             this.btnRestaurar.FlatStyle                  = System.Windows.Forms.FlatStyle.Flat;
             this.btnRestaurar.FlatAppearance.BorderSize  = 0;
@@ -199,7 +183,6 @@ namespace GUI
             this.btnRestaurar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnRestaurar.Click    += new System.EventHandler(this.btnRestaurar_Click);
 
-            // ── pnlBottom (contiene Restaurar + Cerrar) ───────────────────────
             this.pnlBottom.BackColor = System.Drawing.Color.FromArgb(252, 250, 252);
             this.pnlBottom.Controls.Add(this.btnRestaurar);
             this.pnlBottom.Controls.Add(this.btnCerrar);
@@ -208,7 +191,6 @@ namespace GUI
             this.pnlBottom.Name      = "pnlBottom";
             this.pnlBottom.TabIndex  = 6;
 
-            // ── btnCerrar ──────────────────────────────────────────────────────
             this.btnCerrar.BackColor = System.Drawing.Color.FromArgb(210, 210, 210);
             this.btnCerrar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCerrar.FlatAppearance.BorderSize = 0;
@@ -223,12 +205,11 @@ namespace GUI
             this.btnCerrar.UseVisualStyleBackColor = false;
             this.btnCerrar.Click    += new System.EventHandler(this.BtnCerrar_Click);
 
-            // ── VersionHistorialForm ─────────────────────────────────────────
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode       = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor           = System.Drawing.Color.FromArgb(252, 250, 252);
             this.ClientSize          = new System.Drawing.Size(800, 500);
-            this.MinimumSize         = new System.Drawing.Size(640, 400);   // listado MDI redimensionable (grilla Dock=Fill)
+            this.MinimumSize         = new System.Drawing.Size(640, 400);
             this.Controls.Add(this.dgv);
             this.Controls.Add(this.pnlBottom);
             this.Controls.Add(this.pnlTop);

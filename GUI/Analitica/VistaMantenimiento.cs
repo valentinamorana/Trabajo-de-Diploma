@@ -2,11 +2,6 @@ using System.Drawing;
 
 namespace GUI.Analitica
 {
-    /// <summary>
-    /// PdN11: Tiempos de Mantenimiento. El Gerente de Inventario genera el listado de prendas
-    /// cuyo historial de MantenimientoPrenda supera el umbral aceptable de cantidad o duración
-    /// promedio: señal de una prenda problemática a revisar. Sin filtros.
-    /// </summary>
     internal sealed class VistaMantenimiento : VistaReporteAnalitica
     {
         private readonly BLL.Interfaces.IAnalisisMantenimientoService _bll = new BLL.AnalisisMantenimiento();

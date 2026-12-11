@@ -5,14 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// PN03: Persistencia de la «Decisión comercial» (tabla DecisionComercial, sección 20o del script).
-    /// Cada cambio de estado es un claim atómico (UPDATE ... WHERE Estado = @Esperado): dos sesiones no
-    /// pueden decidir dos veces sobre la misma decisión.
-    /// </summary>
     public class DecisionComercial : BaseDAL, Interfaces.IDecisionComercialDAL
     {
-        // Largos de las columnas: los textos se recortan antes de escribir para no perder la decisión.
         private const int LargoTitulo = 300, LargoDiagnostico = 1000, LargoAccion = 500, LargoMotivo = 500;
 
         private const string SELECT_BASE =
@@ -92,7 +86,6 @@ namespace DAL
                         new SqlParameter("@FechaEjecucion", SqlDbType.DateTime) { Value = Nulo(d.FechaEjecucion) }
                     };
 
-        // El claim no afectó filas: otra sesión cambió la decisión. Se lanza para revertir la transacción.
         private sealed class DecisionCambiadaException : Exception { }
 
         public bool EjecutarConDetalle(BE.DecisionComercial d, BE.EstadoDecision estadoEsperado, string tipo, IEnumerable<int> ids)
@@ -128,7 +121,6 @@ namespace DAL
         {
             try
             {
-                // Solo una decisión Aceptada o Ejecutada tiene resultado (1, 4: BE.EstadoDecision).
                 return acceso.Escribir(
                     "UPDATE DecisionComercial SET ResultadoReal = @Resultado, FechaEvaluacion = @Fecha " +
                     "WHERE IdDecision = @Id AND Estado IN (1, 4)",
@@ -157,8 +149,6 @@ namespace DAL
             return Listar(SELECT_BASE + where + "ORDER BY d.Fecha DESC, d.IdDecision DESC", p.ToArray());
         }
 
-        // ── Constancia de la decisión (columna Constancia, XML; sección 21z16 del script) ──
-
         public bool GuardarConstancia(int idDecision, string constanciaXml)
         {
             try
@@ -184,8 +174,6 @@ namespace DAL
             catch (Exception ex) { throw new Exception("Error al leer la constancia de la decisión comercial.", ex); }
         }
 
-        // ── Detalle: qué tocó la decisión (tabla DecisionComercialDetalle, sección 20p del script) ──
-
         public Dictionary<int, List<int>> ObtenerDetalle(IEnumerable<int> idsDecision, string tipo)
         {
             var resultado = new Dictionary<int, List<int>>();
@@ -193,7 +181,6 @@ namespace DAL
             if (ids.Count == 0) return resultado;
             try
             {
-                // Un parámetro por ID (sin concatenar valores en el SQL); en tandas para no pasar el límite.
                 for (int inicio = 0; inicio < ids.Count; inicio += 500)
                 {
                     var tanda = ids.GetRange(inicio, Math.Min(500, ids.Count - inicio));

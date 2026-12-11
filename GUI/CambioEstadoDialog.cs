@@ -5,10 +5,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Diálogo simple para seleccionar el nuevo estado de una prenda.
-    /// Recibe las opciones válidas desde Prendas.cs y devuelve el estado elegido.
-    /// </summary>
     public partial class CambioEstadoDialog : FormBase
     {
         public BE.EstadoPrenda EstadoSeleccionado { get; private set; }
@@ -22,7 +18,6 @@ namespace GUI
             InitializeComponent();
             _opciones = opciones;
 
-            // Traducir controles del Designer
             this.Text              = Tr("frm.cambioestado",     "Cambiar Estado de Prenda");
             lblNuevoEstado.Text    = Tr("lbl.nuevoestado",      "Nuevo estado:");
             btnConfirmar.Text      = Tr("btn.confirmar.cambio", "Confirmar Cambio");
@@ -45,7 +40,6 @@ namespace GUI
 
             EstadoSeleccionado = _opciones[idx].estado;
 
-            // Confirmación extra para Baja (irreversible)
             if (EstadoSeleccionado == BE.EstadoPrenda.Baja)
             {
                 var conf = (FormBase.MostrarConfirmacionSiNo(this,

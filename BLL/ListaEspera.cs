@@ -4,14 +4,8 @@ using System.Linq;
 
 namespace BLL
 {
-    /// <summary>
-    /// Lógica de negocio: Lista de Espera de prendas (mejora opcional, no requerida
-    /// por la cátedra). Ver README, sección "Módulos", y BD/00_Instalacion_Completa.sql
-    /// (sección 16, "LISTA DE ESPERA DE PRENDAS").
-    /// </summary>
     public class ListaEspera : Interfaces.IListaEsperaService
     {
-        /// <summary>Ventana de reserva exclusiva tras liberarse la prenda esperada.</summary>
         public const int HORAS_RESERVA = 48;
 
         private readonly DAL.Interfaces.IListaEsperaDAL dalListaEspera;
@@ -32,8 +26,6 @@ namespace BLL
 
         public void Anotar(string modulo, int idPrenda, int idCliente)
         {
-            // Patente propia de escritura de Lista de Espera (fallback: la de VER el módulo). Antes
-            // exigía StockEditar, que el Vendedor no tiene, y "Anotar en espera" le fallaba.
             PermisosAccion.Exigir(BE.Patentes.ListaEsperaEditar, BE.Patentes.ListaEspera);
 
             var prenda = dalPrenda.ObtenerPorId(idPrenda);
@@ -81,7 +73,7 @@ namespace BLL
         public void Cancelar(string modulo, int idListaEspera)
         {
             PermisosAccion.Exigir(BE.Patentes.ListaEsperaEditar, BE.Patentes.ListaEspera);
-            string actor = Sesion.Actor;   // lo resuelve la BLL desde la sesión, no la GUI
+            string actor = Sesion.Actor;
 
             var fila = dalListaEspera.ObtenerPorId(idListaEspera);
             if (fila == null)
@@ -100,12 +92,10 @@ namespace BLL
                 $"Cancelar Lista de Espera #{idListaEspera}: Prenda '{fila.NombrePrenda}'; Cliente: {fila.NombreCliente}",
                 BE.Criticidad.Baja);
 
-            // Si se cancela una RESERVA, la prenda queda libre: se avisa al siguiente de la lista.
             if (estadoPrevio == BE.EstadoListaEspera.Reservada)
                 ReservarSiguienteSiDisponible(fila.IdPrenda, actor);
         }
 
-        // La prenda (Disponible) pasa al siguiente de la lista, si hay alguien esperando.
         private void ReservarSiguienteSiDisponible(int idPrenda, string actor)
         {
             var prenda = dalPrenda.ObtenerPorId(idPrenda);
@@ -113,11 +103,6 @@ namespace BLL
                 ReservarSiguiente(idPrenda, actor);
         }
 
-        // Reservas vencidas (BE.ListaEspera.ReservaExpirada): el cliente no retiró la prenda en las
-        // HORAS_RESERVA. Se cancelan (claim sobre "Reservada") y la prenda pasa al siguiente de la
-        // lista. Antes quedaban "Reservadas" para siempre y nadie más era avisado. Se ejecuta al
-        // consultar la lista (best-effort). Devuelve cuántas reservas se liberaron.
-        // Es un proceso del sistema (no lo dispara una acción del usuario): actor explícito "sistema".
         public int LiberarReservasVencidas()
         {
             const string actor = Sesion.ActorSistema;
@@ -126,7 +111,7 @@ namespace BLL
             {
                 if (!dalListaEspera.CambiarEstado(fila.IdListaEspera, BE.EstadoListaEspera.Cancelada,
                                                   fila.FechaLimiteReserva, actor, BE.EstadoListaEspera.Reservada))
-                    continue;   // otra sesión ya la resolvió
+                    continue;
                 liberadas++;
                 bitacoraNeg.Registrar(BE.TipoEventoNegocio.ListaEspera,
                     $"Venció la reserva de '{fila.NombrePrenda}' para {fila.NombreCliente}: pasa al siguiente de la lista",
@@ -136,9 +121,6 @@ namespace BLL
             return liberadas;
         }
 
-        // Al liberarse una prenda (BLL.Prenda.CambiarEstado, EnLimpieza → Disponible), reserva
-        // la fila Pendiente más antigua (FIFO) durante HORAS_RESERVA. No hace nada si nadie espera.
-        // Escritura: exige el mismo permiso que liberar la prenda (BLL.Prenda.CambiarEstado).
         public void NotificarSiCorresponde(int idPrenda)
         {
             PermisosAccion.Exigir(BE.Patentes.StockEditar, BE.Patentes.Stock);
@@ -153,7 +135,7 @@ namespace BLL
             var limite = DateTime.Now.AddHours(HORAS_RESERVA);
             if (!dalListaEspera.CambiarEstado(fila.IdListaEspera, BE.EstadoListaEspera.Reservada, limite, actor,
                                               BE.EstadoListaEspera.Pendiente))
-                return;   // otra sesión ya la reservó o canceló
+                return;
 
             bitacora.Registrar("Prendas",
                 $"Lista de Espera #{fila.IdListaEspera}: '{fila.NombrePrenda}' reservada para " +
@@ -168,28 +150,22 @@ namespace BLL
         public bool EstaReservadaParaOtro(int idPrenda, int idClienteSolicitante)
             => dalListaEspera.ObtenerReservaVigenteDeOtro(idPrenda, idClienteSolicitante) != null;
 
-        // Tras crear el pedido (BLL.Pedido.SepararPrendas), cierra la reserva si esta prenda
-        // estaba retenida para este mismo cliente. No hace nada si no había reserva.
-        // Escritura: la dispara "Separar prendas" (Depósito), con el permiso de Control de Stock.
         public void CerrarSiReservada(string modulo, int idPrenda, int idCliente)
         {
             PermisosAccion.Exigir(BE.Patentes.ControlStockEditar, BE.Patentes.ControlStock);
-            string actor = Sesion.Actor;   // lo resuelve la BLL desde la sesión
+            string actor = Sesion.Actor;
             var fila = dalListaEspera.ObtenerReservaVigenteDeCliente(idPrenda, idCliente);
             if (fila == null) return;
 
             if (!dalListaEspera.CambiarEstado(fila.IdListaEspera, BE.EstadoListaEspera.Convertida, fila.FechaLimiteReserva,
                                               actor, BE.EstadoListaEspera.Reservada))
-                return;   // ya resuelta por otra sesión
+                return;
 
             bitacora.Registrar(modulo,
                 $"Lista de Espera #{fila.IdListaEspera} cerrada: {fila.NombreCliente} retiró '{fila.NombrePrenda}'.",
                 BE.Criticidad.Baja);
         }
 
-        // Best-effort: si la tabla ListaEspera todavía no existe (BD sin migrar,
-        // sección 16 de BD/00_Instalacion_Completa.sql no corrida), no filtra nada: degrada
-        // al comportamiento anterior sin romper Nuevo Pedido, mismo criterio que BLL.PanelAlertas.
         public List<int> ObtenerIdsReservadosParaOtro(int? idClienteSolicitante)
         {
             try

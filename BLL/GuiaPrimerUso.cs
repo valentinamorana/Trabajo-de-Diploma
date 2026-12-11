@@ -8,25 +8,8 @@ using System.Text;
 
 namespace BLL
 {
-    /// <summary>
-    /// USABILIDAD: Guía de primer uso por rol: qué hace el sistema para ese rol, por dónde
-    /// empezar, qué muestra su Panel de Control, la barra inferior y F1.
-    ///
-    /// Dónde se guarda "No volver a mostrar": en un archivo local por usuario de Windows
-    /// (%LOCALAPPDATA%\WardrobeFlow\guia_primer_uso.txt), con una línea por usuario de
-    /// WardrobeFlow que pidió no verla más. Se eligió así, y no una columna nueva en la tabla
-    /// Preferencia, porque es una preferencia de presentación de ESTE equipo (como la carpeta de
-    /// versiones o los errores en XML, que ya viven en la misma carpeta): no cambia el esquema
-    /// de la base, no toca dígitos verificadores ni el backup, y una instalación existente no
-    /// necesita migración. En el archivo no queda el nombre del usuario sino su hash SHA-256
-    /// (en minúsculas), así no expone quién usa el equipo.
-    ///
-    /// Nunca lanza: si el archivo no se puede leer, la guía se ofrece (valor por defecto); si no
-    /// se puede escribir, se registra el aviso y la aplicación sigue.
-    /// </summary>
     public class GuiaPrimerUso
     {
-        /// <summary>Un paso de la guía: clave de traducción y texto en español (fallback).</summary>
         public sealed class Paso
         {
             public string Clave   { get; }
@@ -36,10 +19,6 @@ namespace BLL
 
         public const string NombreArchivo = "guia_primer_uso.txt";
 
-        /// <summary>
-        /// Carpeta de datos locales de WardrobeFlow (la misma de Versiones y Errores): la raíz que define
-        /// en un solo lugar Servicios.Serializacion.GestorArchivos (%LOCALAPPDATA%\WardrobeFlow).
-        /// </summary>
         public static string CarpetaPorDefecto => Servicios.Serializacion.GestorArchivos.CarpetaRaizPorDefecto;
 
         private readonly string _ruta;
@@ -47,7 +26,6 @@ namespace BLL
 
         public GuiaPrimerUso() : this(CarpetaPorDefecto) { }
 
-        /// <summary>Permite indicar otra carpeta (tests).</summary>
         public GuiaPrimerUso(string carpeta)
         {
             _ruta = Path.Combine(string.IsNullOrWhiteSpace(carpeta) ? CarpetaPorDefecto : carpeta, NombreArchivo);
@@ -55,38 +33,24 @@ namespace BLL
 
         public string RutaArchivo => _ruta;
 
-        /// <summary>True si la guía se tiene que mostrar al iniciar sesión (por defecto, sí).</summary>
         public bool DebeMostrarse(string username)
         {
             if (string.IsNullOrWhiteSpace(username)) return false;
-            // Si el archivo no se puede leer, la guía se ofrece (valor por defecto).
             return !LeerMarcas(out HashSet<string> marcas) || !marcas.Contains(Huella(username));
         }
 
-        /// <summary>El usuario marcó "No volver a mostrar".</summary>
         public void NoVolverAMostrar(string username)
         {
             if (string.IsNullOrWhiteSpace(username)) return;
             Modificar(marcas => marcas.Add(Huella(username)));
         }
 
-        /// <summary>El usuario desmarcó "No volver a mostrar": la guía vuelve a abrirse al ingresar.</summary>
         public void VolverAMostrar(string username)
         {
             if (string.IsNullOrWhiteSpace(username)) return;
             Modificar(marcas => marcas.Remove(Huella(username)));
         }
 
-        /// <summary>
-        /// Leer → cambiar → escribir, con tres resguardos (y sin lanzar nunca):
-        ///   • Candado entre procesos: un archivo .lock abierto en exclusiva (varias sesiones de
-        ///     Windows del mismo usuario, o dos instancias de la app). Si no se obtiene tras unos
-        ///     reintentos, no se escribe.
-        ///   • Si el archivo existe pero no se pudo LEER, no se escribe: reescribirlo con lo que se
-        ///     tiene en memoria borraría las marcas de los demás usuarios.
-        ///   • Escritura atómica: se escribe un .tmp y se reemplaza el original (File.Replace), así un
-        ///     corte a mitad de camino nunca deja el archivo a medias.
-        /// </summary>
         private void Modificar(Func<HashSet<string>, bool> cambio)
         {
             lock (Candado)
@@ -131,16 +95,12 @@ namespace BLL
             return null;
         }
 
-        /// <summary>
-        /// Lee las marcas. Devuelve false si el archivo existe pero no se pudo leer (en uso,
-        /// sin permisos, es una carpeta…); un archivo que no existe es una lista vacía válida.
-        /// </summary>
         private bool LeerMarcas(out HashSet<string> marcas)
         {
             marcas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                if (Directory.Exists(_ruta)) return false;     // ocupa el nombre: ilegible
+                if (Directory.Exists(_ruta)) return false;
                 if (!File.Exists(_ruta)) return true;
                 using (var fs = new FileStream(_ruta, FileMode.Open, FileAccess.Read, FileShare.Read))
                 using (var sr = new StreamReader(fs, Encoding.UTF8))
@@ -176,7 +136,6 @@ namespace BLL
             }
         }
 
-        /// <summary>SHA-256 del usuario normalizado (sin espacios a los costados, en minúsculas).</summary>
         internal static string Huella(string username)
         {
             using (var sha = SHA256.Create())
@@ -186,13 +145,6 @@ namespace BLL
             }
         }
 
-        // ── Cuándo NO se muestra nunca ───────────────────────────────────────────
-
-        /// <summary>
-        /// La guía no se muestra si la aplicación se ejecutó con /silent o /singuia (también con
-        /// guion) o con la variable de entorno WARDROBEFLOW_SIN_GUIA=1: corridas automatizadas,
-        /// demos guionadas. Puro, para poder testearlo.
-        /// </summary>
         public static bool SuprimidaPorEntorno(IEnumerable<string> argumentos, string variableEntorno)
         {
             if (string.Equals((variableEntorno ?? "").Trim(), "1", StringComparison.Ordinal)) return true;
@@ -203,14 +155,6 @@ namespace BLL
             });
         }
 
-        // ── Pasos por rol ────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Clave del rol para las traducciones (ux.guia.&lt;rol&gt;.N): el perfil en minúsculas, sin
-        /// espacios, paréntesis ni tildes (mismo criterio que perm.rol.&lt;rol&gt;). Un Administrador
-        /// siempre usa la guía de administrador; un rol que no tiene guía propia (creado en
-        /// Perfiles y Permisos), la genérica.
-        /// </summary>
         public static string ClaveRol(string perfil, bool esAdministrador)
         {
             if (esAdministrador) return "administrador";
@@ -227,10 +171,8 @@ namespace BLL
             return sb.ToString().Normalize(NormalizationForm.FormC);
         }
 
-        /// <summary>Roles con guía propia (incluye "generico" para los roles creados a mano).</summary>
         public static IEnumerable<string> RolesConGuia => PasosPorRol.Keys;
 
-        /// <summary>Pasos de la guía para el rol: los 3 del rol + los 2 comunes (barra inferior y F1).</summary>
         public static IList<Paso> PasosPara(string perfil, bool esAdministrador)
         {
             string rol = ClaveRol(perfil, esAdministrador);
@@ -249,7 +191,6 @@ namespace BLL
         public const string PasoF1Es =
             "Presione F1 en cualquier pantalla para ver su ayuda. Puede volver a abrir esta guía cuando quiera desde Sesión → Ver guía de inicio.";
 
-        // Qué hace el sistema para el rol / por dónde empezar / qué muestra su Panel de Control.
         private static readonly Dictionary<string, string[]> PasosPorRol = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["administrador"] = new[]
@@ -321,16 +262,6 @@ namespace BLL
         };
     }
 
-    /// <summary>
-    /// Orden de lo que se muestra al ingresar: primero la guía de primer uso (modal) y DESPUÉS
-    /// lo que se haya encolado (p. ej. un aviso no modal). Lo usa GUI.Menu.DespuesDeLaGuia:
-    ///   • Mientras no se decidió si la guía se muestra, las acciones se encolan.
-    ///   • Resolver() (la guía se cerró, o no se iba a mostrar) despacha las encoladas en orden.
-    ///   • Una acción que llega después de Resolver() se despacha en el momento.
-    /// El "despachador" lo pone quien la usa (el Menú la pasa a Menu.CuandoLaVentanaEsteLibre, que espera
-    /// a que no haya un diálogo modal abierto: ver ColaHastaVentanaLibre); acá no hay UI, así que la
-    /// secuencia se prueba sin formularios. Una acción que falla no corta a las siguientes.
-    /// </summary>
     public sealed class SecuenciaDespuesDeLaGuia
     {
         private readonly List<Action> _pendientes = new List<Action>();
@@ -342,7 +273,6 @@ namespace BLL
             _despachar = despachar ?? (a => a());
         }
 
-        /// <summary>True cuando la guía ya se cerró o se decidió no mostrarla.</summary>
         public bool Resuelta { get; private set; }
 
         public void Agregar(Action accion)
@@ -355,7 +285,6 @@ namespace BLL
             Despachar(accion);
         }
 
-        /// <summary>Marca la guía como resuelta y despacha lo encolado. Idempotente.</summary>
         public void Resolver()
         {
             List<Action> aDespachar;
@@ -382,16 +311,6 @@ namespace BLL
         }
     }
 
-    /// <summary>
-    /// Acciones que esperan a que la ventana principal quede libre (sin un diálogo modal abierto), en el
-    /// orden en que llegaron. El Menú la usa para que lo encolado tras la guía (p. ej. el aviso comercial
-    /// de PN03) no aparezca encima del aviso modal del backup del login: Procesar() se llama al encolar y
-    /// después cada 400 ms hasta que no queda nada. La condición "libre" la pone quien la usa (el Menú
-    /// mira IsWindowEnabled y sus formularios modales, igual que antes de mostrar la guía); acá no hay
-    /// UI, así que se prueba sin formularios. Se usa desde un solo hilo (el de la interfaz) y nunca lanza:
-    /// una acción que falla no corta a las siguientes, y si la condición falla se toma como libre (para
-    /// no dejar un aviso esperando para siempre).
-    /// </summary>
     public sealed class ColaHastaVentanaLibre
     {
         private readonly Queue<Action> _pendientes = new Queue<Action>();
@@ -402,7 +321,6 @@ namespace BLL
             _ventanaLibre = ventanaLibre ?? (() => true);
         }
 
-        /// <summary>Cuántas acciones siguen esperando.</summary>
         public int Pendientes => _pendientes.Count;
 
         public void Agregar(Action accion)
@@ -410,11 +328,6 @@ namespace BLL
             if (accion != null) _pendientes.Enqueue(accion);
         }
 
-        /// <summary>
-        /// Ejecuta en orden las pendientes mientras la ventana siga libre; la condición se vuelve a mirar
-        /// antes de cada una (si una abre un diálogo modal, las siguientes esperan a que se cierre).
-        /// Devuelve true si no quedó ninguna pendiente.
-        /// </summary>
         public bool Procesar()
         {
             while (_pendientes.Count > 0)

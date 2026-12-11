@@ -6,24 +6,8 @@ using Servicios.Multiidioma;
 
 namespace GUI.Exportacion
 {
-    /// <summary>
-    /// PN03: arma los objetos de información del diagrama de actividad de Evaluar y aplicar
-    /// promociones comerciales como documentos PDF generados directamente
-    /// (ExportadorPdf, sin impresora virtual):
-    ///   • Reporte de métricas                               (Gerencia)
-    ///   • Sugerencia de promoción                           (Gerencia → Administración)
-    ///   • Constancia de descarte de una sugerencia          (Administración)
-    ///   • Ficha de promoción (con su historial de estados)  (Administración → Contabilidad)
-    ///   • Dictamen contable                                 (Contabilidad → Administración)
-    ///   • Solicitud de baja                                 (Vendedor → Administración)
-    ///   • Respuesta a la solicitud de baja                  (Administración → Ventas)
-    ///   • Constancia de baja                                (Administración)
-    /// Solo da formato a datos que ya resolvió la BLL; la exportación la hace el Exportador que
-    /// fabrica <see cref="GeneradorDocumentoPromocion"/>.
-    /// </summary>
     public static class DocumentosPromocion
     {
-        // Motivo de la candidata en el idioma activo (la BLL deja la clave y sus argumentos).
         private static string MotivoCandidata(BE.CandidataSugerencia c) =>
             c.ClaveMotivo == null ? c.Motivo : string.Format(Tr(c.ClaveMotivo, c.Motivo), c.ArgsMotivo ?? new object[0]);
 
@@ -35,8 +19,6 @@ namespace GUI.Exportacion
 
         private static string Fecha(DateTime? f, bool conHora = true) =>
             f.HasValue ? f.Value.ToString(conHora ? "g" : "d") : "-";
-
-        // ── Textos de los enums (los usan también las pantallas de PN03) ───────
 
         public static string Estado(BE.EstadoPromocion e)
         {
@@ -80,7 +62,6 @@ namespace GUI.Exportacion
             }
         }
 
-        // Las sugerencias por categoría de la versión anterior no tienen plan: se muestran con "-".
         public static string AplicaA(int? idPlan, string nombrePlan) =>
             $"{Tr("doc.promo.plan", "Plan")}: {nombrePlan ?? (idPlan.HasValue ? "#" + idPlan : "-")}";
 
@@ -100,8 +81,6 @@ namespace GUI.Exportacion
             sb.AppendLine();
         }
 
-        // "Evaluar resultado de la promoción": movimientos del plan durante la vigencia contra el
-        // período anterior de igual duración, y retención real contra la esperada.
         private static void ResultadoPromociones(StringBuilder sb, List<BE.ResultadoPromocion> resultados, bool noDisponible)
         {
             sb.AppendLine(Tr("doc.promo.resultado.titulo",
@@ -128,7 +107,6 @@ namespace GUI.Exportacion
                 string esperada = r.TasaRetencionEsperada.HasValue
                     ? string.Format(Tr("doc.promo.resultado.esperada", "esperada {0:0.##} %"), r.TasaRetencionEsperada.Value)
                     : Tr("doc.promo.resultado.sinesperada", "sin tasa esperada (alta manual)");
-                // La mejora existe solo si hay retención en los DOS tramos (MejoraRetencion es null si no).
                 string antes = r.MejoraRetencion.HasValue
                     ? string.Format(Tr("doc.promo.resultado.antes", "antes {0:0.##} %, mejora {1:+0.##;-0.##;0} pts"),
                         r.TasaRetencionAntes.Value, r.MejoraRetencion.Value)
@@ -143,14 +121,12 @@ namespace GUI.Exportacion
             sb.AppendLine();
         }
 
-        // «Reporte de métricas»: abandono por plan, rotación por categoría y oportunidades.
         public static ReporteExportable ReporteMetricas(BE.ReporteMetricas r)
         {
             var sb = new StringBuilder();
             sb.AppendLine($"{Tr("doc.promo.fechareporte", "Fecha del reporte")}: {Fecha(r.Fecha)}");
             sb.AppendLine(string.Format(Tr("doc.promo.periodo", "Período analizado: del {0:d} al {1:d}"), r.Desde, r.Hasta));
             sb.AppendLine();
-            // Impacto de las promociones en los cobros del período (PN02 + N01).
             sb.AppendLine(Tr("doc.promo.impactoperiodo", "Impacto de las promociones en el período (cobros que las usaron):"));
             if (r.ImpactoPromociones.Count == 0) sb.AppendLine("   " + Tr("doc.promo.impacto.sindatos", "Ningún cobro del período usó una promoción."));
             foreach (var m in r.ImpactoPromociones)
@@ -170,7 +146,6 @@ namespace GUI.Exportacion
                 sb.AppendLine(string.Format(Tr("doc.promo.rotacionlinea", "   • {0}: {1} de baja demanda, {2} de alta demanda"),
                                             m.Categoria, m.PrendasBajaDemanda, m.PrendasAltaDemanda));
             sb.AppendLine();
-            // Oportunidades por categoría: quedan como dato, pero no son base de una sugerencia.
             var porCategoria = r.RotacionPorCategoria.FindAll(m => m.EsOportunidad);
             if (porCategoria.Count > 0)
             {
@@ -193,7 +168,6 @@ namespace GUI.Exportacion
             return Doc(Tr("doc.promo.reporte.titulo", "Reporte de métricas"), $"ReporteMetricas_{r.Fecha:yyyyMMdd_HHmm}", sb);
         }
 
-        // «Sugerencia de promoción» (Gerencia → Administración).
         public static ReporteExportable Sugerencia(BE.SugerenciaPromocion s)
         {
             var sb = new StringBuilder();
@@ -213,7 +187,6 @@ namespace GUI.Exportacion
             sb.AppendLine($"{Tr("doc.promo.estado", "Estado")}: {EstadoSugerencia(s.Estado)}");
         }
 
-        // «Constancia de descarte» de una sugerencia (¿Acepta la sugerencia? No).
         public static ReporteExportable ConstanciaDescarteSugerencia(BE.SugerenciaPromocion s)
         {
             var sb = new StringBuilder();
@@ -225,7 +198,6 @@ namespace GUI.Exportacion
                        $"ConstanciaDescarteSugerencia_{s.IdSugerencia}", sb);
         }
 
-        // «Ficha de promoción»: condiciones validadas e historial de estados.
         public static ReporteExportable FichaPromocion(BE.Promocion p, List<BE.PromocionHistorial> historial)
         {
             var sb = new StringBuilder();
@@ -249,7 +221,6 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.promo.ficha.titulo", "Ficha de promoción")} #{p.IdPromocion}", $"FichaPromocion_{p.IdPromocion}", sb);
         }
 
-        // «Dictamen contable» (resultado, observación, usuario, fecha).
         public static ReporteExportable DictamenContable(BE.Promocion p, BE.DictamenContable d)
         {
             var sb = new StringBuilder();
@@ -263,7 +234,6 @@ namespace GUI.Exportacion
                        $"DictamenContable_{d.IdDictamen}", sb);
         }
 
-        // «Solicitud de baja» (Vendedor → Administración).
         public static ReporteExportable SolicitudBaja(BE.Promocion p, BE.SolicitudBajaPromocion s)
         {
             var sb = new StringBuilder();
@@ -275,8 +245,6 @@ namespace GUI.Exportacion
             return Doc($"{Tr("doc.promo.solicitud.titulo", "Solicitud de baja")} #{s.IdSolicitud}: {p.Nombre}", $"SolicitudBaja_{s.IdSolicitud}", sb);
         }
 
-        // «Respuesta a la solicitud» de baja (Administración → Ventas): si estuvo de acuerdo, la
-        // promoción quedó dada de baja; si no, sigue Vigente.
         public static ReporteExportable RespuestaSolicitud(BE.Promocion p, BE.SolicitudBajaPromocion s)
         {
             var sb = new StringBuilder();
@@ -294,7 +262,6 @@ namespace GUI.Exportacion
                        $"RespuestaSolicitudBaja_{s.IdSolicitud}", sb);
         }
 
-        // «Constancia de baja» de una promoción (Vigente o Rechazada → Dada de baja).
         public static ReporteExportable ConstanciaBaja(BE.Promocion p, BE.PromocionHistorial baja)
         {
             var sb = new StringBuilder();
@@ -310,7 +277,6 @@ namespace GUI.Exportacion
 
         public static void Imprimir(ReporteExportable reporte, IWin32Window propietario)
         {
-            // Creator → Factory Method → Product (Exportador concreto a PDF)
             GeneradorReporte generador = new GeneradorDocumentoPromocion(reporte.Titulo);
             generador.Exportar("pdf", reporte, propietario);
         }

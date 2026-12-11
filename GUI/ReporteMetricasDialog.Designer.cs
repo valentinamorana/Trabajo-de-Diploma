@@ -13,10 +13,6 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.txtReporte = new System.Windows.Forms.TextBox();
@@ -27,9 +23,6 @@ namespace GUI
             this.btnImprimir = new System.Windows.Forms.Button();
             this.pnlBotones.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // txtReporte
-            // 
             this.txtReporte.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(247)))), ((int)(((byte)(248)))));
             this.txtReporte.Dock = System.Windows.Forms.DockStyle.Fill;
             this.txtReporte.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(26)))), ((int)(((byte)(32)))));
@@ -41,18 +34,12 @@ namespace GUI
             this.txtReporte.Size = new System.Drawing.Size(640, 304);
             this.txtReporte.TabIndex = 0;
             this.txtReporte.Text = "Reporte de métricas";
-            // 
-            // lstOportunidades
-            // 
             this.lstOportunidades.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lstOportunidades.FormattingEnabled = true;
             this.lstOportunidades.Location = new System.Drawing.Point(0, 304);
             this.lstOportunidades.Name = "lstOportunidades";
             this.lstOportunidades.Size = new System.Drawing.Size(640, 120);
             this.lstOportunidades.TabIndex = 1;
-            // 
-            // pnlBotones
-            // 
             this.pnlBotones.Controls.Add(this.btnUsar);
             this.pnlBotones.Controls.Add(this.btnCerrar);
             this.pnlBotones.Controls.Add(this.btnImprimir);
@@ -62,9 +49,6 @@ namespace GUI
             this.pnlBotones.Padding = new System.Windows.Forms.Padding(4);
             this.pnlBotones.Size = new System.Drawing.Size(640, 36);
             this.pnlBotones.TabIndex = 2;
-            // 
-            // btnUsar
-            // 
             this.btnUsar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.btnUsar.DialogResult = System.Windows.Forms.DialogResult.OK;
             this.btnUsar.Dock = System.Windows.Forms.DockStyle.Right;
@@ -76,9 +60,6 @@ namespace GUI
             this.btnUsar.TabIndex = 0;
             this.btnUsar.Text = "Usar esta idea";
             this.btnUsar.UseVisualStyleBackColor = false;
-            // 
-            // btnCerrar
-            // 
             this.btnCerrar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCerrar.Dock = System.Windows.Forms.DockStyle.Right;
             this.btnCerrar.Location = new System.Drawing.Point(536, 4);
@@ -87,9 +68,6 @@ namespace GUI
             this.btnCerrar.TabIndex = 1;
             this.btnCerrar.Text = "Cerrar";
             this.btnCerrar.UseVisualStyleBackColor = true;
-            // 
-            // btnImprimir
-            // 
             this.btnImprimir.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnImprimir.Dock = System.Windows.Forms.DockStyle.Left;
             this.btnImprimir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -101,9 +79,6 @@ namespace GUI
             this.btnImprimir.Text = "Imprimir reporte";
             this.btnImprimir.UseVisualStyleBackColor = false;
             this.btnImprimir.Click += new System.EventHandler(this.BtnImprimir_Click);
-            // 
-            // ReporteMetricasDialog
-            // 
             this.AcceptButton = this.btnUsar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

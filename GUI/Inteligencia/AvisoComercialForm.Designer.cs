@@ -28,7 +28,6 @@ namespace GUI.Inteligencia
             this.pnlBotones.SuspendLayout();
             this.SuspendLayout();
 
-            // ── lblTitulo ─────────────────────────────────────────────────────
             this.lblTitulo.Dock = DockStyle.Top;
             this.lblTitulo.Font = Tema.FuenteSubtitulo;
             this.lblTitulo.ForeColor = Tema.RosaOscuro;
@@ -37,7 +36,6 @@ namespace GUI.Inteligencia
             this.lblTitulo.Padding = new Padding(10, 8, 10, 0);
             this.lblTitulo.Text = "Centro de decisiones: hay temas para hoy";
 
-            // ── lblResumen: los tres contadores ───────────────────────────────
             this.lblResumen.Dock = DockStyle.Top;
             this.lblResumen.Font = Tema.FuenteNormal;
             this.lblResumen.ForeColor = Tema.Tinta;
@@ -45,14 +43,12 @@ namespace GUI.Inteligencia
             this.lblResumen.Name = "lblResumen";
             this.lblResumen.Padding = new Padding(12, 4, 10, 0);
 
-            // ── lblDestacados: lo más urgente ─────────────────────────────────
             this.lblDestacados.Dock = DockStyle.Fill;
             this.lblDestacados.Font = Tema.FuentePequena;
             this.lblDestacados.ForeColor = Tema.TextoMuted;
             this.lblDestacados.Name = "lblDestacados";
             this.lblDestacados.Padding = new Padding(12, 2, 10, 0);
 
-            // ── pnlBotones ────────────────────────────────────────────────────
             this.pnlBotones.Controls.Add(this.btnIr);
             this.pnlBotones.Controls.Add(this.btnNoMostrarHoy);
             this.pnlBotones.Controls.Add(this.btnCerrar);
@@ -79,7 +75,6 @@ namespace GUI.Inteligencia
             this.btnCerrar.Text = "Cerrar";
             this.btnCerrar.Click += new System.EventHandler(this.BtnCerrar_Click);
 
-            // ── AvisoComercialForm ────────────────────────────────────────────
             this.BackColor = Tema.Papel;
             this.ClientSize = new Size(440, 220);
             this.Controls.Add(this.lblDestacados);

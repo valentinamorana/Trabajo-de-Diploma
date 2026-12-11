@@ -13,10 +13,6 @@ namespace GUI
 
         #region Código generado por el Diseñador de Windows Forms
 
-        /// <summary>
-        /// Método necesario para admitir el Diseñador. No se puede modificar
-        /// el contenido de este método con el editor de código.
-        /// </summary>
         private void InitializeComponent()
         {
             this.lblCada = new System.Windows.Forms.Label();
@@ -26,18 +22,12 @@ namespace GUI
             this.btnCancelar = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numDias)).BeginInit();
             this.SuspendLayout();
-            // 
-            // lblCada
-            // 
             this.lblCada.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblCada.Location = new System.Drawing.Point(16, 22);
             this.lblCada.Name = "lblCada";
             this.lblCada.Size = new System.Drawing.Size(268, 20);
             this.lblCada.TabIndex = 0;
             this.lblCada.Text = "Recordarme cada:";
-            // 
-            // numDias
-            // 
             this.numDias.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.numDias.Location = new System.Drawing.Point(16, 48);
             this.numDias.Maximum = new decimal(new int[] { 365, 0, 0, 0 });
@@ -46,18 +36,12 @@ namespace GUI
             this.numDias.Size = new System.Drawing.Size(80, 25);
             this.numDias.TabIndex = 1;
             this.numDias.Value = new decimal(new int[] { 7, 0, 0, 0 });
-            // 
-            // lblDias
-            // 
             this.lblDias.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblDias.Location = new System.Drawing.Point(104, 52);
             this.lblDias.Name = "lblDias";
             this.lblDias.Size = new System.Drawing.Size(60, 20);
             this.lblDias.TabIndex = 2;
             this.lblDias.Text = "días";
-            // 
-            // btnGuardar
-            // 
             this.btnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnGuardar.DialogResult = System.Windows.Forms.DialogResult.OK;
             this.btnGuardar.FlatAppearance.BorderSize = 0;
@@ -69,9 +53,6 @@ namespace GUI
             this.btnGuardar.TabIndex = 3;
             this.btnGuardar.Text = "Guardar";
             this.btnGuardar.UseVisualStyleBackColor = false;
-            // 
-            // btnCancelar
-            // 
             this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancelar.Location = new System.Drawing.Point(184, 104);
@@ -80,9 +61,6 @@ namespace GUI
             this.btnCancelar.TabIndex = 4;
             this.btnCancelar.Text = "Cancelar";
             this.btnCancelar.UseVisualStyleBackColor = true;
-            // 
-            // RecordatorioBackupDialog
-            // 
             this.AcceptButton = this.btnGuardar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;

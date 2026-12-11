@@ -38,7 +38,6 @@ namespace GUI
             this.lblEstado     = new System.Windows.Forms.Label();
             this.SuspendLayout();
 
-            // ── lblTitulo ──────────────────────────────────────────────────────
             this.lblTitulo.AutoSize  = true;
             this.lblTitulo.Font      = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
             this.lblTitulo.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -48,7 +47,6 @@ namespace GUI
             this.lblTitulo.Tag       = "perfil.frm.titulo";
             this.lblTitulo.Text      = "Mi Perfil";
 
-            // ── lblUsuarioCap ──────────────────────────────────────────────────
             this.lblUsuarioCap.AutoSize  = true;
             this.lblUsuarioCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblUsuarioCap.Location  = new System.Drawing.Point(24, 52);
@@ -57,14 +55,12 @@ namespace GUI
             this.lblUsuarioCap.Tag       = "perfil.usuario";
             this.lblUsuarioCap.Text      = "Usuario:";
 
-            // ── lblUsuarioVal: el texto final (username) se completa en el constructor ─
             this.lblUsuarioVal.AutoSize = true;
             this.lblUsuarioVal.Font     = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblUsuarioVal.Location = new System.Drawing.Point(170, 52);
             this.lblUsuarioVal.Name     = "lblUsuarioVal";
             this.lblUsuarioVal.TabIndex = 2;
 
-            // ── lblPerfilCap ───────────────────────────────────────────────────
             this.lblPerfilCap.AutoSize  = true;
             this.lblPerfilCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblPerfilCap.Location  = new System.Drawing.Point(24, 76);
@@ -73,14 +69,12 @@ namespace GUI
             this.lblPerfilCap.Tag       = "perfil.perfil";
             this.lblPerfilCap.Text      = "Perfil / Rol:";
 
-            // ── lblPerfilVal: el texto final (perfil) se completa en el constructor ─
             this.lblPerfilVal.AutoSize = true;
             this.lblPerfilVal.Font     = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.lblPerfilVal.Location = new System.Drawing.Point(170, 76);
             this.lblPerfilVal.Name     = "lblPerfilVal";
             this.lblPerfilVal.TabIndex = 4;
 
-            // ── lblSeccion ─────────────────────────────────────────────────────
             this.lblSeccion.AutoSize  = true;
             this.lblSeccion.Font      = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblSeccion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
@@ -90,7 +84,6 @@ namespace GUI
             this.lblSeccion.Tag       = "perfil.seccion";
             this.lblSeccion.Text      = "Preferencias";
 
-            // ── lblIdiomaCap / cmbIdioma: Items se cargan en vivo desde BD ─────
             this.lblIdiomaCap.AutoSize  = true;
             this.lblIdiomaCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblIdiomaCap.Location  = new System.Drawing.Point(24, 141);
@@ -105,7 +98,6 @@ namespace GUI
             this.cmbIdioma.Size          = new System.Drawing.Size(244, 21);
             this.cmbIdioma.TabIndex      = 7;
 
-            // ── lblFuenteCap / cmbFuente ───────────────────────────────────────
             this.lblFuenteCap.AutoSize  = true;
             this.lblFuenteCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblFuenteCap.Location  = new System.Drawing.Point(24, 173);
@@ -121,7 +113,6 @@ namespace GUI
             this.cmbFuente.Size          = new System.Drawing.Size(244, 21);
             this.cmbFuente.TabIndex      = 9;
 
-            // ── lblTamanoCap / cmbTamano ───────────────────────────────────────
             this.lblTamanoCap.AutoSize  = true;
             this.lblTamanoCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblTamanoCap.Location  = new System.Drawing.Point(24, 205);
@@ -131,13 +122,11 @@ namespace GUI
             this.lblTamanoCap.Text      = "Tamaño de letra:";
 
             this.cmbTamano.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            // Ítems (valor guardado fijo + texto traducido) los carga MiPerfilForm.PoblarOpciones().
             this.cmbTamano.Location      = new System.Drawing.Point(170, 202);
             this.cmbTamano.Name          = "cmbTamano";
             this.cmbTamano.Size          = new System.Drawing.Size(244, 21);
             this.cmbTamano.TabIndex      = 11;
 
-            // ── lblTemaCap / cmbTema ───────────────────────────────────────────
             this.lblTemaCap.AutoSize  = true;
             this.lblTemaCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblTemaCap.Location  = new System.Drawing.Point(24, 237);
@@ -147,13 +136,11 @@ namespace GUI
             this.lblTemaCap.Text      = "Tema:";
 
             this.cmbTema.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            // Ítems (valor guardado fijo + texto traducido) los carga MiPerfilForm.PoblarOpciones().
             this.cmbTema.Location      = new System.Drawing.Point(170, 234);
             this.cmbTema.Name          = "cmbTema";
             this.cmbTema.Size          = new System.Drawing.Size(244, 21);
             this.cmbTema.TabIndex      = 13;
 
-            // ── lblFechaCap / cmbFecha ─────────────────────────────────────────
             this.lblFechaCap.AutoSize  = true;
             this.lblFechaCap.ForeColor = System.Drawing.Color.FromArgb(90, 90, 100);
             this.lblFechaCap.Location  = new System.Drawing.Point(24, 269);
@@ -169,7 +156,6 @@ namespace GUI
             this.cmbFecha.Size          = new System.Drawing.Size(244, 21);
             this.cmbFecha.TabIndex      = 15;
 
-            // ── chkNotif ───────────────────────────────────────────────────────
             this.chkNotif.AutoSize = true;
             this.chkNotif.Location = new System.Drawing.Point(170, 298);
             this.chkNotif.Name     = "chkNotif";
@@ -177,7 +163,6 @@ namespace GUI
             this.chkNotif.Tag      = "perfil.notif";
             this.chkNotif.Text     = "Recibir notificaciones";
 
-            // ── btnGuardar ─────────────────────────────────────────────────────
             this.btnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(62)))), ((int)(((byte)(96)))));
             this.btnGuardar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnGuardar.FlatAppearance.BorderSize = 0;
@@ -192,7 +177,6 @@ namespace GUI
             this.btnGuardar.UseVisualStyleBackColor = false;
             this.btnGuardar.Click += new System.EventHandler(this.BtnGuardar_Click);
 
-            // ── btnDefault ─────────────────────────────────────────────────────
             this.btnDefault.BackColor = System.Drawing.Color.White;
             this.btnDefault.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnDefault.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(210, 180, 195);
@@ -207,14 +191,12 @@ namespace GUI
             this.btnDefault.UseVisualStyleBackColor = false;
             this.btnDefault.Click += new System.EventHandler(this.BtnDefault_Click);
 
-            // ── lblEstado ──────────────────────────────────────────────────────
             this.lblEstado.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.lblEstado.Location  = new System.Drawing.Point(24, 410);
             this.lblEstado.Name      = "lblEstado";
             this.lblEstado.Size      = new System.Drawing.Size(392, 28);
             this.lblEstado.TabIndex  = 19;
 
-            // ── btnCerrar (CancelButton: Escape cierra el diálogo) ─────────────
             this.btnCerrar.BackColor = System.Drawing.Color.White;
             this.btnCerrar.Cursor    = System.Windows.Forms.Cursors.Hand;
             this.btnCerrar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
@@ -229,7 +211,6 @@ namespace GUI
             this.btnCerrar.Text      = "Cerrar";
             this.btnCerrar.UseVisualStyleBackColor = false;
 
-            // ── MiPerfilForm ───────────────────────────────────────────────────
             this.BackColor       = System.Drawing.Color.White;
             this.ClientSize      = new System.Drawing.Size(440, 474);
             this.Controls.Add(this.lblTitulo);

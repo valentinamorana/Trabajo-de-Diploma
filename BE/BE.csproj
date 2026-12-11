@@ -42,6 +42,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="VersionPrenda.cs" />
     <Compile Include="Alerta.cs" />
     <Compile Include="AppException.cs" />
     <Compile Include="LoginException.cs" />
@@ -103,6 +104,7 @@
     <Compile Include="Usuario.cs" />
     <Compile Include="VersionUsuario.cs" />
     <Compile Include="HistorialUsuarioXml.cs" />
+    <Compile Include="LibroClientes.cs" />
     <Compile Include="Memento\IMemento.cs" />
     <Compile Include="Memento\IOriginator.cs" />
     <Compile Include="Estados\Estado.cs" />

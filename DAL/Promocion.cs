@@ -5,18 +5,8 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>
-    /// Capa de Acceso a Datos: Promocion (PN03, Métricas, promociones y toma de decisiones).
-    /// Tablas: Promocion, PromocionHistorial, DictamenContable y SolicitudBajaPromocion.
-    ///
-    /// Cada transición es un claim atómico (UPDATE ... WHERE Estado = @Esperado) que, en la misma
-    /// transacción, inserta su fila de PromocionHistorial y el objeto del flujo que genera
-    /// («Dictamen contable» o el cierre de las «Solicitudes de baja» al dar de baja). Pedir la baja
-    /// no es una transición: solo registra la «Solicitud de baja» pendiente.
-    /// </summary>
     public class Promocion : BaseDAL, Interfaces.IPromocionDAL
     {
-        // Nombre visible de un usuario: "Nombre Apellido" o, si no tiene datos administrativos, el Username.
         private static string NombreUsuario(string alias) =>
             $"COALESCE(NULLIF(LTRIM(RTRIM(ISNULL({alias}.Nombre, '') + ' ' + ISNULL({alias}.Apellido, ''))), ''), {alias}.Username)";
 
@@ -29,7 +19,6 @@ namespace DAL
             "FROM Promocion p " +
             "LEFT JOIN PlanSuscripcion pl ON pl.IdPlan = p.IdPlan " +
             "LEFT JOIN Usuario ua ON ua.IdUsuario = p.IdUsuarioAlta " +
-            // Observación del último «Dictamen contable» y motivo de la «Solicitud de baja» pendiente.
             "OUTER APPLY (SELECT TOP 1 d.Observacion FROM DictamenContable d WHERE d.IdPromocion = p.IdPromocion " +
             "             ORDER BY d.Fecha DESC, d.IdDictamen DESC) dc " +
             "OUTER APPLY (SELECT TOP 1 s.Motivo FROM SolicitudBajaPromocion s WHERE s.IdPromocion = p.IdPromocion " +
@@ -38,8 +27,6 @@ namespace DAL
         public List<BE.Promocion> ObtenerTodas() =>
             Listar(SELECT_BASE + "ORDER BY p.FechaAlta DESC", "Error al obtener las promociones.");
 
-        // Vigente exige, además de Estado = 1, estar dentro del rango de fechas: coincide con
-        // BE.Promocion.EstaVigente(). Una promoción Vencida (Estado = 6) nunca entra.
         public List<BE.Promocion> ObtenerVigentes() =>
             Listar(SELECT_BASE + "WHERE p.Estado = 1 AND CAST(GETDATE() AS DATE) BETWEEN p.FechaInicio AND p.FechaFin " +
                    "ORDER BY p.FechaFin", "Error al obtener las promociones vigentes.");
@@ -92,9 +79,6 @@ namespace DAL
             var lista = new List<BE.DecisionRenovacion>();
             try
             {
-                // Renovación de N01 resuelta sobre el plan (1 Renovada, 3 Baja, 4 Pausada, 2 CambioPlan a
-                // OTRO plan: una pérdida para este) + recontratación del mismo plan cobrada en Caja (PN02)
-                // por un cliente que ya lo había pagado antes.
                 DataTable t = acceso.Leer(
                     "SELECT IdCliente, FechaResolucion AS Fecha, Resultado FROM HistorialRenovacion " +
                     "WHERE IdPlanAnterior = @IdPlan AND (Resultado IN (1, 3, 4) OR (Resultado = 2 AND ISNULL(IdPlanNuevo, 0) <> @IdPlan)) " +
@@ -142,8 +126,6 @@ namespace DAL
             }
             catch (Exception ex) { throw new Exception("Error al obtener la promoción.", ex); }
         }
-
-        // ── Transiciones ──────────────────────────────────────────────────────
 
         public int Alta(BE.Promocion promocion, BE.PromocionHistorial historial)
         {
@@ -254,7 +236,6 @@ namespace DAL
                     if (!Reclamar(cn, tx, idPromocion, estadoEsperado, BE.EstadoPromocion.DadaDeBaja))
                         return;
                     InsertarHistorial(cn, tx, historial);
-                    // Las solicitudes pendientes quedan atendidas con la baja (DioDeBaja = 1).
                     using (var cmd = new SqlCommand(
                         "UPDATE SolicitudBajaPromocion SET Estado = @Atendida, IdUsuarioResuelve = @IdUsuario, " +
                         "Respuesta = @Respuesta, DioDeBaja = 1, FechaResolucion = @Fecha " +
@@ -282,8 +263,6 @@ namespace DAL
             {
                 acceso.EjecutarTransaccion((cn, tx) =>
                 {
-                    // Solo si sigue Vigente y sin otra pendiente (UX_SolicitudBaja_UnaPendiente lo garantiza
-                    // también en la base; el UPDLOCK evita que dos sesiones pasen el NOT EXISTS a la vez).
                     using (var cmd = new SqlCommand(
                         "INSERT INTO SolicitudBajaPromocion (IdPromocion, IdUsuarioSolicita, Motivo, FechaSolicitud, Estado, DioDeBaja) " +
                         "SELECT @IdPromocion, @IdUsuario, @Motivo, @Fecha, @Pendiente, 0 " +
@@ -329,7 +308,6 @@ namespace DAL
             catch (Exception ex) { throw new Exception("Error al atender la solicitud de baja.", ex); }
         }
 
-        // Claim atómico: solo una sesión puede sacar a la promoción del estado esperado.
         private static bool Reclamar(SqlConnection cn, SqlTransaction tx, int idPromocion,
                                      BE.EstadoPromocion esperado, BE.EstadoPromocion nuevo)
         {
@@ -359,8 +337,6 @@ namespace DAL
             }
         }
 
-        // Condiciones de la promoción (comunes al alta y a la reformulación). AddWithValue: los
-        // enums en 0 (Porcentaje) no deben caer en la sobrecarga SqlParameter(string, SqlDbType).
         private static void AgregarCondiciones(SqlCommand cmd, BE.Promocion p)
         {
             cmd.Parameters.AddWithValue("@Nombre", p.Nombre);
@@ -373,8 +349,6 @@ namespace DAL
             cmd.Parameters.AddWithValue("@MargenEstimado", p.MargenEstimado);
             cmd.Parameters.AddWithValue("@ImpactoEconomico", (object)p.ImpactoEconomico ?? DBNull.Value);
         }
-
-        // ── Objetos del flujo ────────────────────────────────────────────────
 
         public List<BE.PromocionHistorial> ObtenerHistorial(int idPromocion)
         {

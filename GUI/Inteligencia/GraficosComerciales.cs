@@ -7,12 +7,6 @@ using static GUI.Inteligencia.TextosComerciales;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Dibujo de los gráficos del Centro de decisiones comerciales con MSChart
-    /// (System.Windows.Forms.DataVisualization). Solo presentación: recibe los datos ya calculados por
-    /// BLL.Inteligencia y los pinta con la paleta de GUI.Tema, con tooltips, leyendas y un mensaje claro
-    /// cuando no hay datos (en vez de un gráfico vacío). Las proyecciones se dibujan punteadas.
-    /// </summary>
     internal static partial class GraficosComerciales
     {
         private static readonly Color ColorAltas = Tema.Exito;
@@ -32,23 +26,53 @@ namespace GUI.Inteligencia
             area.AxisX.MajorGrid.LineColor = Tema.Borde;
             area.AxisY.MajorGrid.LineColor = Tema.Borde;
             area.AxisY2.MajorGrid.Enabled = false;
-            area.AxisX.LabelStyle.Font = Tema.FuentePequena;
-            area.AxisY.LabelStyle.Font = Tema.FuentePequena;
-            area.AxisY2.LabelStyle.Font = Tema.FuentePequena;
+            Ejes(area);
             area.AxisX.Interval = 0;
             area.AxisX.StripLines.Clear();
             area.AxisY.StripLines.Clear();
             area.AxisY2.Enabled = AxisEnabled.False;
-            if (chart.Legends.Count == 0) chart.Legends.Add(new Legend("leyenda"));
-            chart.Legends[0].Docking = Docking.Bottom;
-            chart.Legends[0].Font = Tema.FuentePequena;
+            Leyenda(chart);
             chart.Legends[0].Enabled = true;
             chart.Legends[0].CustomItems.Clear();
+            chart.FormatNumber -= FormatoAbreviado;
+            chart.FormatNumber += FormatoAbreviado;
             chart.Titles.Add(new Title(titulo, Docking.Top, Tema.FuenteSubtitulo, Tema.RosaOscuro));
             return area;
         }
 
-        /// <summary>Mensaje en lugar del gráfico cuando no hay datos.</summary>
+        internal const string FormatoMontoAbreviado = "Abreviado";
+
+        internal static void Ejes(ChartArea area)
+        {
+            foreach (var eje in new[] { area.AxisX, area.AxisY, area.AxisY2 })
+            {
+                eje.LabelStyle.Font = Tema.FuenteEje;
+                eje.TitleFont = Tema.FuenteEje;
+                eje.IsLabelAutoFit = true;
+                eje.LabelAutoFitStyle = LabelAutoFitStyles.DecreaseFont | LabelAutoFitStyles.StaggeredLabels;
+                eje.LabelAutoFitMinFontSize = 7;
+            }
+            area.AxisY.IntervalAutoMode = IntervalAutoMode.VariableCount;
+            area.AxisY2.IntervalAutoMode = IntervalAutoMode.VariableCount;
+        }
+
+        internal static void Leyenda(Chart chart)
+        {
+            if (chart.Legends.Count == 0) chart.Legends.Add(new Legend("leyenda"));
+            var l = chart.Legends[0];
+            l.Docking = Docking.Top;
+            l.Alignment = StringAlignment.Center;
+            l.LegendStyle = LegendStyle.Row;
+            l.Font = Tema.FuenteEje;
+            l.IsTextAutoFit = false;
+        }
+
+        internal static void FormatoAbreviado(object sender, FormatNumberEventArgs e)
+        {
+            if (e.ElementType == ChartElementType.AxisLabels && e.Format == FormatoMontoAbreviado)
+                e.LocalizedValue = MontoAbreviado(e.Value);
+        }
+
         public static void SinDatos(Chart chart, string titulo, string mensaje)
         {
             var area = Preparar(chart, titulo);
@@ -62,7 +86,6 @@ namespace GUI.Inteligencia
 
         private static string MensajeVacio() => Tr("cdc.grafico.sindatos", "No hay datos para graficar en el período elegido.");
 
-        /// <summary>(a) Tendencia mensual de altas, bajas e ingresos con 3 meses proyectados (punteado).</summary>
         public static void Tendencia(Chart chart, List<BE.PuntoMensual> puntos, decimal? r2)
         {
             string titulo = Tr("cdc.grafico.tendencia", "Tendencia de 6 meses y proyección de 3");
@@ -75,7 +98,7 @@ namespace GUI.Inteligencia
             area.AxisY2.Enabled = AxisEnabled.True;
             area.AxisY.Title = Tr("cdc.grafico.clientes", "Clientes");
             area.AxisY2.Title = Tr("cdc.grafico.ingresos", "Ingresos");
-            area.AxisY2.LabelStyle.Format = "C0";
+            area.AxisY2.LabelStyle.Format = FormatoMontoAbreviado;
             area.AxisX.Interval = 1;
 
             void Serie(string nombre, Color color, System.Func<BE.PuntoMensual, decimal> valor, bool eje2)
@@ -89,8 +112,6 @@ namespace GUI.Inteligencia
                     MarkerStyle = MarkerStyle.Diamond, YAxisType = eje2 ? AxisType.Secondary : AxisType.Primary,
                     IsVisibleInLegend = false, ToolTip = "#SERIESNAME, #VALX: " + (eje2 ? "#VAL{C0}" : "#VAL")
                 };
-                // X numérica (posición del mes) con el mes como etiqueta: así la serie proyectada queda
-                // alineada con la real (con X de texto cada serie se ubicaría por su propio índice).
                 BE.PuntoMensual ultimoReal = null;
                 int xUltimoReal = 0;
                 for (int i = 0; i < puntos.Count; i++)
@@ -104,8 +125,6 @@ namespace GUI.Inteligencia
                         real.Points[k].AxisLabel = mes;
                         if (p.EsParcial)
                         {
-                            // Mes parcial (el período termina antes de fin de mes, p. ej. el mes en curso):
-                            // marcador hueco y aviso; no entra en la regresión (BLL InteligenciaComercial.AgregarProyeccion).
                             var pt = real.Points[k];
                             pt.AxisLabel = mes + "*";
                             pt.MarkerColor = Color.White;
@@ -134,24 +153,14 @@ namespace GUI.Inteligencia
             Serie(Tr("cdc.grafico.altas", "Altas"), ColorAltas, p => p.Altas, false);
             Serie(Tr("cdc.grafico.bajas", "Bajas"), ColorBajas, p => p.Bajas, false);
             Serie(Tr("cdc.grafico.ingresos", "Ingresos"), ColorIngresos, p => p.Ingresos, true);
-            // Una entrada de leyenda que explica el punteado.
             chart.Legends[0].CustomItems.Clear();
-            chart.Legends[0].CustomItems.Add(new LegendItem
-            {
-                Name = Tr("cdc.grafico.leyendaproyeccion", "Punteado: proyección (regresión lineal)") +
-                       (r2.HasValue ? $" · R² {r2.Value:0.00}" : ""),
-                ImageStyle = LegendImageStyle.Line, Color = Tema.TextoMuted, BorderDashStyle = ChartDashStyle.Dash
-            });
+            string nota = Tr("cdc.grafico.leyendaproyeccion", "Punteado: proyección (regresión lineal)") +
+                          (r2.HasValue ? $" · R² {r2.Value:0.00}" : "");
             if (puntos.Any(p => p.EsParcial && !p.EsProyeccion))
-                chart.Legends[0].CustomItems.Add(new LegendItem
-                {
-                    Name = Tr("cdc.grafico.leyendaparcial", "* Mes parcial (p. ej. el mes en curso): se muestra, pero no entra en la proyección"),
-                    ImageStyle = LegendImageStyle.Marker, MarkerStyle = MarkerStyle.Circle, MarkerColor = Color.White,
-                    MarkerBorderColor = Tema.TextoMuted, MarkerSize = 8
-                });
+                nota += " · * " + Tr("cdc.grafico.mesparcial", "mes parcial: no entra en la proyección");
+            chart.Titles.Add(new Title(nota, Docking.Top, Tema.FuenteEje, Tema.TextoMuted));
         }
 
-        /// <summary>(b) Ingreso mensual en riesgo por plan.</summary>
         public static void RiesgoPorPlan(Chart chart, List<BE.MetricaAbandonoPlan> datos)
         {
             string titulo = Tr("cdc.grafico.riesgo", "Ingreso mensual en riesgo por plan");
@@ -162,7 +171,7 @@ namespace GUI.Inteligencia
                 return;
             }
             var area = Preparar(chart, titulo);
-            area.AxisY.LabelStyle.Format = "C0";
+            area.AxisY.LabelStyle.Format = FormatoMontoAbreviado;
             area.AxisX.Interval = 1;
             var s = new Series(Tr("kpi.ingresoriesgo", "Ingreso en riesgo"))
             {
@@ -178,7 +187,6 @@ namespace GUI.Inteligencia
             chart.Legends[0].Enabled = false;
         }
 
-        /// <summary>(c) Stock por categoría y estado (barras apiladas).</summary>
         public static void Stock(Chart chart, List<BE.StockCategoria> datos)
         {
             string titulo = Tr("cdc.grafico.stock", "Stock por categoría");
@@ -201,7 +209,6 @@ namespace GUI.Inteligencia
             Serie(Tr("cdc.grafico.enlimpieza", "En limpieza"), Tema.Alerta, d => d.EnLimpieza);
         }
 
-        /// <summary>(d) Rotación: prendas más y menos pedidas en el período.</summary>
         public static void Rotacion(Chart chart, List<BE.RotacionPrenda> mas, List<BE.RotacionPrenda> menos)
         {
             string titulo = Tr("cdc.grafico.rotacion", "Rotación: más y menos pedidas");
@@ -218,8 +225,6 @@ namespace GUI.Inteligencia
             area.AxisX.LabelAutoFitMinFontSize = 6;
             area.AxisY.Title = Tr("cdc.grafico.pedidos", "Pedidos del período");
             area.AxisY.Minimum = 0;
-            // Una sola serie (barras anchas): arriba las más pedidas en verde, abajo las menos pedidas en
-            // rojo. Una prenda sin pedidos se ve como una barra mínima con la etiqueta "0".
             var s = new Series("rotacion") { ChartType = SeriesChartType.Bar, IsValueShownAsLabel = true, Font = Tema.FuentePequena, IsVisibleInLegend = false };
             s["PointWidth"] = "0.7";
             void Agregar(BE.RotacionPrenda p, Color color)
@@ -229,7 +234,6 @@ namespace GUI.Inteligencia
                 s.Points[i].ToolTip = $"{p.NombrePrenda} ({p.Categoria}): {p.CantidadPedidos}";
                 if (p.CantidadPedidos == 0) { s.Points[i].YValues[0] = 0.02; s.Points[i].Label = "0"; }
             }
-            // En un gráfico de barras el primer punto queda abajo: se cargan primero las menos pedidas.
             foreach (var p in (menos ?? new List<BE.RotacionPrenda>()).AsEnumerable().Reverse()) Agregar(p, Tema.Error);
             foreach (var p in (mas ?? new List<BE.RotacionPrenda>()).AsEnumerable().Reverse()) Agregar(p, Tema.Exito);
             chart.Series.Add(s);
@@ -237,7 +241,6 @@ namespace GUI.Inteligencia
             chart.Legends[0].CustomItems.Add(new LegendItem { Name = Tr("cdc.grafico.menospedidas", "Menos pedidas"), Color = Tema.Error });
         }
 
-        /// <summary>Simulador: beneficio neto según la retención, con el equilibrio y el supuesto marcados.</summary>
         public static void Sensibilidad(Chart chart, BE.ResultadoSimulacion actual, IList<BE.ResultadoSimulacion> guardados)
         {
             string titulo = Tr("cdc.grafico.sensibilidad", "Beneficio neto según la retención");
@@ -250,7 +253,7 @@ namespace GUI.Inteligencia
             var area = Preparar(chart, titulo);
             area.AxisX.Title = Tr("cdc.grafico.retencion", "Retención (%)");
             area.AxisY.Title = Tr("cdc.grafico.beneficio", "Beneficio neto");
-            area.AxisY.LabelStyle.Format = "C0";
+            area.AxisY.LabelStyle.Format = FormatoMontoAbreviado;
             area.AxisX.Minimum = 0;
             area.AxisX.Maximum = 100;
             area.AxisX.Interval = 10;
@@ -286,7 +289,6 @@ namespace GUI.Inteligencia
             return s;
         }
 
-        /// <summary>Medir resultado: movimientos del plan antes vs durante la promoción.</summary>
         public static void Medicion(Chart chart, BE.MedicionPromocion m)
         {
             string titulo = m == null ? Tr("cdc.grafico.medicion", "Antes vs durante la promoción")
@@ -317,11 +319,8 @@ namespace GUI.Inteligencia
             chart.Series.Add(durante);
         }
 
-        /// <summary>Imagen PNG del gráfico (para el Informe ejecutivo en PDF).</summary>
         public static byte[] Png(Chart chart, int ancho = 900, int alto = 420)
         {
-            // El gráfico está acoplado (Dock): se suelta un instante para guardarlo con un tamaño fijo, igual
-            // para todos, aunque su pestaña no se haya mostrado nunca.
             var tamanio = chart.Size;
             var dock = chart.Dock;
             var padre = chart.Parent;

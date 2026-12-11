@@ -5,7 +5,6 @@ using System.Data.SqlClient;
 
 namespace DAL
 {
-    /// <summary>Acceso a datos de la tabla [HistorialRenovacion] (PdN5).</summary>
     public class Renovacion : BaseDAL<BE.Renovacion>, Interfaces.IRenovacionDAL
     {
         private const string SELECT_BASE =
@@ -42,9 +41,6 @@ namespace DAL
             return lista;
         }
 
-        // Igual que Alta, pero sobre una transacción ya abierta por el caller: usada por
-        // los manejadores de Renovación para que el UPDATE de Cliente y este INSERT sean
-        // atómicos (ver DAL.Cliente.EjecutarTransaccion/ModificarEnTx).
         public int AltaEnTx(SqlConnection conexion, SqlTransaction tx, BE.Renovacion renovacion)
         {
             using (var cmd = new SqlCommand(

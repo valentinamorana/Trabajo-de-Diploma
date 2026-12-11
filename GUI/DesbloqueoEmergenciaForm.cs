@@ -5,11 +5,6 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// RF-10: Diálogo de autodesbloqueo de un Administrador mediante una clave de emergencia
-    /// de un solo uso (tipo códigos de respaldo de Steam / 2FA). Se abre desde el Login cuando
-    /// la cuenta quedó bloqueada por intentos fallidos, sin depender de otro Administrador.
-    /// </summary>
     public partial class DesbloqueoEmergenciaForm : FormBase
     {
         private readonly BLL.RecuperacionAdmin _recBLL = new BLL.RecuperacionAdmin();
@@ -37,7 +32,6 @@ namespace GUI
 
         private void BtnDesbloquear_Click(object sender, EventArgs e) => Desbloquear();
 
-        // Mismo mecanismo que Login.btnMostrarClave_Click.
         private void BtnMostrarClave_Click(object sender, EventArgs e)
         {
             if (txtClave.PasswordChar == '\0')
@@ -75,8 +69,6 @@ namespace GUI
             }
             catch (Exception)
             {
-                // Excepción inesperada (no BE.AppException, sin clave de traducción): mismo criterio
-                // que FormBase.MostrarError(Exception): mensaje genérico, no el texto técnico crudo.
                 lblError.Text = Tr("msg.error.inesperado",
                     "Ha ocurrido un error inesperado. Por favor, contacte al administrador del sistema.");
             }
@@ -87,7 +79,6 @@ namespace GUI
         }
     }
 
-    // Pequeño helper para mostrar un placeholder (texto guía) en un TextBox.
     internal static class TextBoxPlaceholderExtensions
     {
         public static void SetPlaceholder(this TextBox txt, string placeholder)

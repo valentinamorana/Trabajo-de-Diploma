@@ -11,19 +11,8 @@ using Color = System.Drawing.Color;
 
 namespace GUI.Exportacion
 {
-    /// <summary>
-    /// Patrón FACTORY METHOD: rol "ConcreteProduct".
-    ///
-    /// Genera el archivo PDF directamente (iTextSharp), sin vista previa de impresión ni impresora
-    /// virtual ("Microsoft Print to PDF" no está permitido en la Entrega 3). Pide dónde guardarlo,
-    /// lo escribe y lo abre con el visor predeterminado. Sabe representar reportes TABULARES (grilla,
-    /// ej. Bitácora) y de TEXTO (líneas monoespaciadas, ej. documentos de PN01–PN03), con el mismo
-    /// encabezado y pie "Página N" en todos. Las fuentes de Windows se embeben (Identity-H), así que
-    /// salen bien los acentos y el ruso.
-    /// </summary>
     public class ExportadorPdf : Exportador
     {
-        // Paleta vino del sistema.
         private static readonly BaseColor VinoOscuro = Convertir(Tema.RosaOscuro);
         private static readonly BaseColor VinoClaro  = Convertir(Tema.RosaPalido);
         private static readonly BaseColor VinoMedio  = Convertir(Tema.RosaTinta);
@@ -66,7 +55,6 @@ namespace GUI.Exportacion
 
             Generar(reporte, ruta, T, _origen);
 
-            // Se abre con el visor de PDF del equipo (si no hay ninguno, el archivo igual quedó guardado).
             try { Process.Start(new ProcessStartInfo(ruta) { UseShellExecute = true }); }
             catch (Exception ex) { Trace.TraceWarning("[ExportadorPdf] No se pudo abrir el PDF: " + ex.Message); }
             return ruta;
@@ -74,18 +62,6 @@ namespace GUI.Exportacion
 
         static ExportadorPdf() => FijarVersionITextSharp();
 
-        /// <summary>
-        /// iTextSharp 5.5.13.3 pregunta su versión (Version.GetInstance) al crear el PdfWriter y al cerrar el
-        /// documento (5 veces por PDF). Cada vez busca por reflexión la licencia comercial (itext.licensekey),
-        /// que no está, y llama a un método sobre ese tipo nulo: lanza una NullReferenceException que la misma
-        /// librería atrapa y, por un defecto de esa versión, no guarda el resultado (nunca llama a su
-        /// AtomicSetVersion), así que la excepción se repite en cada PDF. El archivo sale bien, pero con el
-        /// depurador de Visual Studio parado en las excepciones CLR se ve una NullReferenceException en
-        /// «using (var doc = new Document(...))». Acá se guarda UNA vez la misma versión que la librería
-        /// arma en ese camino (texto de la versión + «(AGPL-version)»): el PDF queda igual (mismo Producer) y
-        /// Version.GetInstance ya no vuelve a buscar la licencia. Si otra versión de iTextSharp no tiene estos
-        /// miembros, no se toca nada.
-        /// </summary>
         internal static bool FijarVersionITextSharp()
         {
             const BindingFlags Estatico = BindingFlags.Static | BindingFlags.NonPublic;
@@ -101,18 +77,9 @@ namespace GUI.Exportacion
             return true;
         }
 
-        /// <summary>
-        /// Escribe el PDF en 'ruta'. Público para poder generarlo sin diálogo (por ejemplo, en pruebas).
-        /// Se escribe primero en un temporal de la misma carpeta y recién al terminar reemplaza a 'ruta':
-        /// si algo falla, no queda un PDF a medias ni el archivo abierto, un PDF anterior con ese nombre
-        /// no se pierde y la excepción que llega al formulario es la original (el documento a medio
-        /// escribir NO se cierra: cerrarlo escribiría el pie y la tabla xref sobre un estado roto y
-        /// lanzaría otra excepción que taparía la verdadera). Si 'ruta' está abierta en otro programa,
-        /// lanza AppException err.pdf.enuso (el formulario la muestra con MostrarError).
-        /// </summary>
         public static void Generar(ReporteExportable reporte, string ruta, Func<string, string, string> T, string origen = null)
         {
-            var tamanio = reporte.EsTabular ? PageSize.A4.Rotate() : PageSize.A4;   // tabular en horizontal
+            var tamanio = reporte.EsTabular ? PageSize.A4.Rotate() : PageSize.A4;
             string temporal = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ruta)) ?? ".",
                                            "~" + Path.GetFileNameWithoutExtension(ruta) + "." + Guid.NewGuid().ToString("N").Substring(0, 8) + ".tmp");
             bool completo = false;
@@ -126,11 +93,11 @@ namespace GUI.Exportacion
                 writer.PageEvent = new PiePagina(string.Format(T("bit.pdf.pagina", "WardrobeFlow: Página {0}"), "{0}"));
                 doc.AddTitle(reporte.Titulo ?? "");
                 doc.AddCreator("WardrobeFlow");
-                doc.AddSubject(origen ?? "");   // qué reporte lo fabricó (lo fija el creador concreto)
+                doc.AddSubject(origen ?? "");
                 doc.Open();
 
                 if (reporte.EsCompuesto)
-                    Compuesto(doc, reporte, T);   // informe por secciones: la portada hace de encabezado
+                    Compuesto(doc, reporte, T);
                 else
                 {
                     Encabezado(doc, reporte, T);
@@ -138,7 +105,7 @@ namespace GUI.Exportacion
                     else                   Texto(doc, reporte);
                 }
 
-                doc.Close();   // escribe el final del PDF y cierra fs
+                doc.Close();
                 completo = true;
             }
             finally
@@ -164,7 +131,6 @@ namespace GUI.Exportacion
                 "No se pudo guardar el PDF en «{0}»: el archivo está abierto en otro programa o la carpeta no permite escribir. Ciérrelo (o elija otro nombre) y vuelva a intentarlo.",
                 ruta);
 
-        // Un temporal que no se pudo borrar no debe tapar el error original: solo se deja constancia.
         private static void BorrarTemporal(string temporal)
         {
             try { if (File.Exists(temporal)) File.Delete(temporal); }
@@ -172,7 +138,6 @@ namespace GUI.Exportacion
             { Trace.TraceWarning("[ExportadorPdf] No se pudo borrar el temporal " + temporal + ": " + ex.Message); }
         }
 
-        // Barra de título + fecha de generación (+ cantidad de registros si es tabular).
         private static void Encabezado(Document doc, ReporteExportable reporte, Func<string, string, string> T)
         {
             var barra = new PdfPTable(1) { WidthPercentage = 100, SpacingAfter = 4 };
@@ -189,7 +154,6 @@ namespace GUI.Exportacion
             doc.Add(new Paragraph(sub, Fuente(Fuentes.Normal, 8, VinoMedio)) { SpacingAfter = 6 });
         }
 
-        // Modo TABULAR: encabezados vino, filas alternadas, se repite el encabezado en cada página.
         private static void Tabla(Document doc, ReporteExportable reporte)
         {
             DataTable datos = reporte.Datos;
@@ -220,7 +184,6 @@ namespace GUI.Exportacion
             doc.Add(tabla);
         }
 
-        // Modo TEXTO: líneas monoespaciadas (respeta la alineación de los documentos).
         private static void Texto(Document doc, ReporteExportable reporte)
         {
             var fuente = Fuente(Fuentes.Mono, 8.5f, Tinta);
@@ -228,7 +191,6 @@ namespace GUI.Exportacion
                 doc.Add(new Paragraph(linea.Length == 0 ? " " : linea, fuente) { Leading = 11.5f });
         }
 
-        // Modo COMPUESTO: portada + secciones con párrafos, tabla e imagen (gráficos guardados como PNG).
         private static void Compuesto(Document doc, ReporteExportable reporte, Func<string, string, string> T)
         {
             foreach (var s in reporte.Secciones)
@@ -290,7 +252,6 @@ namespace GUI.Exportacion
             }
         }
 
-        // Pie "WardrobeFlow: Página N" con una línea, en todas las páginas.
         private sealed class PiePagina : PdfPageEventHelper
         {
             private readonly string _formato;
@@ -311,7 +272,6 @@ namespace GUI.Exportacion
             }
         }
 
-        // ── Fuentes (embebidas, Unicode) ───────────────────────────────────────────
         private enum Fuentes { Normal, TituloNegrita, Mono }
 
         private static Font Fuente(Fuentes tipo, float tamanio, BaseColor color) =>
@@ -329,7 +289,6 @@ namespace GUI.Exportacion
             }
         }
 
-        // Fuente TrueType de Windows (con alternativa); si no hay ninguna, Helvetica (sin cirílico).
         private static BaseFont Cargar(params string[] archivos)
         {
             string carpeta = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
@@ -344,7 +303,6 @@ namespace GUI.Exportacion
 
         private static BaseColor Convertir(Color c) => new BaseColor(c.R, c.G, c.B);
 
-        // Nombre de archivo sin caracteres inválidos.
         private static string NombreSeguro(string nombre)
         {
             foreach (char c in Path.GetInvalidFileNameChars()) nombre = nombre.Replace(c, '_');

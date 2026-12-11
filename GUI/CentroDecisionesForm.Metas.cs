@@ -5,17 +5,10 @@ using GUI.Inteligencia;
 
 namespace GUI
 {
-    /// <summary>
-    /// PN03: Pestaña "Metas" del Centro de decisiones comerciales. El contenido es un control propio
-    /// (Inteligencia.PanelMetasComerciales, hecho con el Diseñador) ubicado en su pestaña con el Diseñador;
-    /// se conecta con el análisis (al cambiar una meta se vuelve a analizar: las prioridades dependen de
-    /// ella) y se suma al Informe ejecutivo.
-    /// </summary>
     public partial class CentroDecisionesForm
     {
         private void AgregarPestanaMetas()
         {
-            // La pestaña y el panel están en el Diseñador (última pestaña).
             panelMetas.Inicializar(bll, Modulo);
             panelMetas.MetasCambiaron += (s, e) => BtnAnalizar_Click(this, EventArgs.Empty);
             tabs.SelectedIndexChanged += (s, e) =>
@@ -24,7 +17,6 @@ namespace GUI
             };
         }
 
-        // Para el Informe ejecutivo: lo que muestra la pestaña o, si no se abrió, las metas del mes en curso.
         private List<BE.SeguimientoMeta> MetasParaInforme()
         {
             if (panelMetas != null && panelMetas.Cargado) return panelMetas.Seguimiento;
@@ -36,7 +28,6 @@ namespace GUI
             }
         }
 
-        // El gráfico va en la sección de metas del informe, a continuación de su tabla (no con los de Analizar).
         private void AgregarGraficoMetas(InformeEjecutivo.Datos datos)
         {
             datos.GraficoMetas = panelMetas != null && panelMetas.Cargado ? panelMetas.GraficoPng() : null;

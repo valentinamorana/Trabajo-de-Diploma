@@ -9,21 +9,8 @@ using Bll = BLL.Inteligencia.AnalisisCohortes;
 
 namespace GUI.Inteligencia
 {
-    /// <summary>
-    /// Pestaña «Cohortes» del Centro de decisiones comerciales (PN03): mapa de calor de la retención por
-    /// mes de alta, la curva de retención promedio y la peor cohorte. Solo presenta la
-    /// <see cref="BE.MatrizCohortes"/> que calcula BLL.Inteligencia.AnalisisCohortes.
-    ///
-    /// Movimiento: doble clic en la peor cohorte o el botón «Actuar sobre la peor cohorte» levantan
-    /// <see cref="ActuarSobrePeorCohorte"/>; el formulario decide adónde llevar al usuario (la
-    /// recomendación de bajas del plan o el Simulador). Así el control no conoce al formulario.
-    ///
-    /// La grilla se puede ordenar por cualquier encabezado: cada fila se resuelve por su dato (el mes de
-    /// la cohorte), nunca por su posición en pantalla.
-    /// </summary>
     internal sealed partial class PanelCohortes : UserControl
     {
-        // Tramos del mapa de calor: BLL AnalisisCohortes.Nivel, sobre el mismo % entero que muestra la celda.
         private static readonly Color ColorAlto = Color.FromArgb(160, 215, 170);
         private static readonly Color ColorMedio = Tema.FondoExito;
         private static readonly Color ColorBajo = Tema.FondoAlerta;
@@ -34,7 +21,6 @@ namespace GUI.Inteligencia
         private Font fuentePeor;
         private BE.MatrizCohortes _matriz;
 
-        /// <summary>El usuario pidió actuar sobre la peor cohorte (botón o doble clic en su fila).</summary>
         public event EventHandler<BE.PeorCohorte> ActuarSobrePeorCohorte;
 
         public BE.MatrizCohortes Matriz => _matriz;
@@ -42,7 +28,6 @@ namespace GUI.Inteligencia
         public PanelCohortes()
         {
             InitializeComponent();
-            // Estilo de la aplicación; la disposición está en el Diseñador (PanelCohortes.Designer.cs).
             Estilos.EstiloFormulario.Grilla(dgv);
             Estilos.EstiloFormulario.BotonPrimario(btnActuar);
         }
@@ -50,7 +35,6 @@ namespace GUI.Inteligencia
         private void BtnActuar_Click(object sender, EventArgs e) => Actuar();
         private void Dgv_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e) => dgv.ClearSelection();
 
-        // La primera vez que la pestaña toma su tamaño real, la grilla ocupa un poco más de la mitad.
         private bool _splitAjustado;
         private void Split_SizeChanged(object sender, EventArgs e)
         {
@@ -64,8 +48,6 @@ namespace GUI.Inteligencia
             base.OnResize(e);
             lblExplicacion.MaximumSize = new Size(Math.Max(100, ClientSize.Width - Padding.Horizontal), 0);
         }
-
-        // ══ Idioma ═══════════════════════════════════════════════════════════════
 
         public void Traducir()
         {
@@ -95,9 +77,6 @@ namespace GUI.Inteligencia
             flpLeyenda.ResumeLayout();
         }
 
-        // ══ Datos ═══════════════════════════════════════════════════════════════
-
-        /// <summary>Dibuja la matriz (null = todavía no se analizó).</summary>
         public void Mostrar(BE.MatrizCohortes matriz)
         {
             _matriz = matriz;
@@ -107,7 +86,7 @@ namespace GUI.Inteligencia
             int columnas = matriz == null || matriz.SinDatos ? 0 : matriz.MaximoDesplazamiento + 1;
             for (int k = 0; k < columnas; k++) t.Columns.Add(PrefijoMes + k, typeof(decimal));
             if (matriz != null)
-                foreach (var f in matriz.Cohortes.AsEnumerable().Reverse())   // la más reciente arriba
+                foreach (var f in matriz.Cohortes.AsEnumerable().Reverse())
                 {
                     var valores = new object[2 + columnas];
                     valores[0] = f.Mes;
@@ -142,10 +121,8 @@ namespace GUI.Inteligencia
             GraficosComerciales.CurvaRetencion(chart, matriz);
         }
 
-        /// <summary>Imagen del gráfico de la curva (para el Informe ejecutivo).</summary>
         public byte[] GraficoPng() => GraficosComerciales.Png(chart);
 
-        // La fila se resuelve por su dato (mes de la cohorte): ordenar por encabezado no la confunde.
         private BE.FilaCohorte Fila(int indiceFila)
         {
             if (_matriz == null || indiceFila < 0 || indiceFila >= dgv.Rows.Count) return null;
@@ -190,7 +167,7 @@ namespace GUI.Inteligencia
             }
             if (col.Name == ColClientes)
             {
-                if (!fila.Comparable) e.CellStyle.ForeColor = Tema.TextoMuted;   // debajo del mínimo: no compite
+                if (!fila.Comparable) e.CellStyle.ForeColor = Tema.TextoMuted;
                 return;
             }
             int? k = Desplazamiento(col);
@@ -244,10 +221,6 @@ namespace GUI.Inteligencia
             if (_matriz?.Peor != null) ActuarSobrePeorCohorte?.Invoke(this, _matriz.Peor);
         }
 
-        /// <summary>
-        /// Muestra de color de la leyenda. Se dibuja sola (no es un Label) para que el modo oscuro de
-        /// PreferenciasUI no le cambie la tinta: el color de la muestra es el mismo que el de la celda.
-        /// </summary>
         private sealed class MuestraLeyenda : Control
         {
             private readonly Color fondo, tinta;
@@ -262,7 +235,6 @@ namespace GUI.Inteligencia
                 Medir();
             }
 
-            // Las preferencias de tamaño de letra cambian la fuente: la muestra se vuelve a medir.
             protected override void OnFontChanged(EventArgs e)
             {
                 base.OnFontChanged(e);

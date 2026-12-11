@@ -40,9 +40,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.nudPrecio)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPlanes)).BeginInit();
             this.SuspendLayout();
-            // 
-            // panelForm
-            // 
             this.panelForm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(245)))), ((int)(((byte)(250)))));
             this.panelForm.Controls.Add(this.lblFormTitulo);
             this.panelForm.Controls.Add(this.lblNombrePlan);
@@ -65,9 +62,6 @@ namespace GUI
             this.panelForm.Padding = new System.Windows.Forms.Padding(14);
             this.panelForm.Size = new System.Drawing.Size(320, 560);
             this.panelForm.TabIndex = 0;
-            // 
-            // lblFormTitulo
-            // 
             this.lblFormTitulo.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
             this.lblFormTitulo.Location = new System.Drawing.Point(14, 12);
             this.lblFormTitulo.Name = "lblFormTitulo";
@@ -75,35 +69,23 @@ namespace GUI
             this.lblFormTitulo.TabIndex = 0;
             this.lblFormTitulo.Tag = "lbl.nuevopla";
             this.lblFormTitulo.Text = "Nuevo Plan";
-            // 
-            // lblNombrePlan
-            // 
             this.lblNombrePlan.Location = new System.Drawing.Point(14, 46);
             this.lblNombrePlan.Name = "lblNombrePlan";
             this.lblNombrePlan.Size = new System.Drawing.Size(286, 16);
             this.lblNombrePlan.TabIndex = 1;
             this.lblNombrePlan.Tag = "lbl.nombreplan";
             this.lblNombrePlan.Text = "Nombre del plan *";
-            // 
-            // txtNombre
-            // 
             this.txtNombre.Location = new System.Drawing.Point(14, 65);
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.MaxLength = 20;
             this.txtNombre.Size = new System.Drawing.Size(286, 20);
             this.txtNombre.TabIndex = 2;
-            // 
-            // lblLimite
-            // 
             this.lblLimite.Location = new System.Drawing.Point(14, 100);
             this.lblLimite.Name = "lblLimite";
             this.lblLimite.Size = new System.Drawing.Size(286, 17);
             this.lblLimite.TabIndex = 3;
             this.lblLimite.Tag = "lbl.limiteprendas";
             this.lblLimite.Text = "Límite de prendas *";
-            // 
-            // nudLimite
-            // 
             this.nudLimite.Location = new System.Drawing.Point(14, 120);
             this.nudLimite.Maximum = new decimal(new int[] {
             50,
@@ -123,18 +105,12 @@ namespace GUI
             0,
             0,
             0});
-            // 
-            // lblPrecio
-            // 
             this.lblPrecio.Location = new System.Drawing.Point(14, 158);
             this.lblPrecio.Name = "lblPrecio";
             this.lblPrecio.Size = new System.Drawing.Size(286, 17);
             this.lblPrecio.TabIndex = 5;
             this.lblPrecio.Tag = "lbl.preciomensual";
             this.lblPrecio.Text = "Precio mensual ($) *";
-            // 
-            // nudPrecio
-            // 
             this.nudPrecio.DecimalPlaces = 2;
             this.nudPrecio.Location = new System.Drawing.Point(14, 178);
             this.nudPrecio.Maximum = new decimal(new int[] {
@@ -145,9 +121,6 @@ namespace GUI
             this.nudPrecio.Name = "nudPrecio";
             this.nudPrecio.Size = new System.Drawing.Size(180, 20);
             this.nudPrecio.TabIndex = 6;
-            // 
-            // btnGuardar
-            // 
             this.btnGuardar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnGuardar.FlatAppearance.BorderSize = 0;
             this.btnGuardar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -160,9 +133,6 @@ namespace GUI
             this.btnGuardar.Text = "Guardar Plan";
             this.btnGuardar.UseVisualStyleBackColor = false;
             this.btnGuardar.Click += new System.EventHandler(this.BtnGuardar_Click);
-            // 
-            // btnNuevo
-            // 
             this.btnNuevo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNuevo.Location = new System.Drawing.Point(14, 266);
             this.btnNuevo.Name = "btnNuevo";
@@ -171,17 +141,11 @@ namespace GUI
             this.btnNuevo.Tag = "btn.limpiar";
             this.btnNuevo.Text = "Limpiar / Nuevo";
             this.btnNuevo.Click += new System.EventHandler(this.BtnNuevo_Click);
-            // 
-            // separador
-            // 
             this.separador.BackColor = System.Drawing.Color.Silver;
             this.separador.Location = new System.Drawing.Point(14, 310);
             this.separador.Name = "separador";
             this.separador.Size = new System.Drawing.Size(286, 1);
             this.separador.TabIndex = 9;
-            // 
-            // lblAcciones
-            // 
             this.lblAcciones.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
             this.lblAcciones.ForeColor = System.Drawing.Color.DimGray;
             this.lblAcciones.Location = new System.Drawing.Point(14, 320);
@@ -190,9 +154,6 @@ namespace GUI
             this.lblAcciones.TabIndex = 10;
             this.lblAcciones.Tag = "lbl.acciones";
             this.lblAcciones.Text = "Acciones sobre plan seleccionado";
-            // 
-            // btnEditar (antes editar un plan solo se podía con doble clic en la grilla)
-            // 
             this.btnEditar.Enabled = false;
             this.btnEditar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnEditar.Location = new System.Drawing.Point(14, 344);
@@ -202,9 +163,6 @@ namespace GUI
             this.btnEditar.Tag = "btn.planes.editar";
             this.btnEditar.Text = "Editar plan";
             this.btnEditar.Click += new System.EventHandler(this.BtnEditar_Click);
-            // 
-            // btnDesactivar
-            // 
             this.btnDesactivar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(178)))), ((int)(((byte)(58)))), ((int)(((byte)(58)))));
             this.btnDesactivar.Enabled = false;
             this.btnDesactivar.FlatAppearance.BorderSize = 0;
@@ -218,9 +176,6 @@ namespace GUI
             this.btnDesactivar.Text = "Desactivar Plan";
             this.btnDesactivar.UseVisualStyleBackColor = false;
             this.btnDesactivar.Click += new System.EventHandler(this.BtnDesactivar_Click);
-            // 
-            // btnActivar
-            // 
             this.btnActivar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(140)))), ((int)(((byte)(80)))));
             this.btnActivar.Enabled = false;
             this.btnActivar.FlatAppearance.BorderSize = 0;
@@ -234,17 +189,11 @@ namespace GUI
             this.btnActivar.Text = "Activar Plan";
             this.btnActivar.UseVisualStyleBackColor = false;
             this.btnActivar.Click += new System.EventHandler(this.BtnActivar_Click);
-            // 
-            // lblMensaje
-            // 
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(14, 432);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(286, 90);
             this.lblMensaje.TabIndex = 14;
-            // 
-            // dgvPlanes
-            // 
             this.dgvPlanes.AllowUserToAddRows = false;
             this.dgvPlanes.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -270,9 +219,6 @@ namespace GUI
             this.dgvPlanes.TabIndex = 1;
             this.dgvPlanes.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.DgvPlanes_CellDoubleClick);
             this.dgvPlanes.SelectionChanged += new System.EventHandler(this.DgvPlanes_SelectionChanged);
-            // 
-            // lblTituloGrilla
-            // 
             this.lblTituloGrilla.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(240)))));
             this.lblTituloGrilla.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblTituloGrilla.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -283,9 +229,6 @@ namespace GUI
             this.lblTituloGrilla.TabIndex = 2;
             this.lblTituloGrilla.Tag = "lbl.planesreg";
             this.lblTituloGrilla.Text = "Planes registrados";
-            // 
-            // Planes
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(900, 560);
@@ -293,7 +236,7 @@ namespace GUI
             this.Controls.Add(this.lblTituloGrilla);
             this.Controls.Add(this.panelForm);
             this.MinimumSize = new System.Drawing.Size(780, 500);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);   // escala tipográfica de Tema (antes: Microsoft Sans Serif por defecto)
+            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.Name = "Planes";
             this.Tag = "frm.planes";
             this.Text = "Planes de Suscripción";
@@ -304,7 +247,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.nudPrecio)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPlanes)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

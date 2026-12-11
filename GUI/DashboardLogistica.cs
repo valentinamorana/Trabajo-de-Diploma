@@ -22,7 +22,7 @@ namespace GUI
 
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
             CargarEnBackground();
             _timer = new System.Windows.Forms.Timer { Interval = 2 * 60 * 1000 };
@@ -63,7 +63,6 @@ namespace GUI
             {
                 try
                 {
-                    // La clasificación por etapa (solo pedidos formalizados) la hace la BLL.
                     var tablero = _bllTareas.ObtenerTableroLogistica();
                     InvocarSeguro(() =>
                     {
@@ -103,9 +102,6 @@ namespace GUI
                 string tit  = Tr("dash.card.pedido", "Pedido #{0}", new object[] { p.IdPedido });
                 string sub  = p.NombreCliente ?? Tr("dash.card.cliente", "Cliente {0}", new object[] { p.IdCliente });
 
-                // Las tres columnas abren la misma pantalla (Pedidos Realizados): es el único
-                // permiso que tiene OperadorLogistico, y ahí se despacha, se marca entregado y
-                // se ve el historial: no hay riesgo de exponer una pantalla sin permiso.
                 switch (p.Estado)
                 {
                     case BE.EstadoPedido.Pendiente:
@@ -147,8 +143,6 @@ namespace GUI
             }
         }
 
-        // Abre (o enfoca) Pedidos Realizados. Todavía no deja seleccionado el pedido puntual
-        // dentro de la grilla: esa pantalla no tiene esa capacidad hoy.
         private void HabilitarClicAbrirPedidosRealizados(Panel card)
         {
             EventHandler abrir = (s, e) => AbrirPedidosRealizados();
@@ -169,8 +163,6 @@ namespace GUI
                 if (hijo is PedidosRealizados) { hijo.BringToFront(); return; }
             new PedidosRealizados { MdiParent = menu }.Show();
         }
-
-        // ── Handlers de eventos estáticos (wireados desde el Diseñador) ─────────
 
         private void PanelHeader_Paint(object sender, PaintEventArgs pe)
         {

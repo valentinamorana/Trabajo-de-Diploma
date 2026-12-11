@@ -4,28 +4,13 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// T07: Consola de Recuperación de Integridad asistida por el ESPEJO (Usuario_Seguridad).
-    ///
-    /// Muestra el diagnóstico a nivel de CAMPO (qué cambió respecto del último estado legítimo) y
-    /// ofrece tres opciones, habilitadas según el tipo de daño (inspirado en el proyecto Agus):
-    ///   • Reparar desde Espejo: restaura los valores legítimos guardados en el espejo.
-    ///   • Asumir Pérdida: acepta los datos actuales y recalcula todos los DV.
-    ///   • Restaurar Backup: cuando el espejo no alcanza (vaciado/eliminación física).
-    ///
-    /// Es la ÚNICA vía de recuperación del sistema. Se abre desde el Diagnóstico de Integridad
-    /// (admin logueado) y desde el arranque (Program), cuando un Administrador autenticado entra
-    /// con la base comprometida. Cada acción se confirma con ConfirmarAdminForm.
-    /// </summary>
     public partial class RecuperacionEspejoForm : FormBase
     {
-        // True si se ejecutó una recuperación con éxito (el llamador puede reiniciar/refrescar).
         public bool RecuperadoExitosamente { get; private set; }
 
         public RecuperacionEspejoForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(grid);
 
             this.Text            = Tr("rec.frm.titulo",    this.Text);
@@ -87,7 +72,6 @@ namespace GUI
                 btnAsumir.Enabled  = d.PuedeAsumirPerdida;
                 btnBackup.Enabled  = d.PuedeRestaurarBackup;
 
-                // Pista visual: si todo está íntegro, deshabilitar las acciones correctivas.
                 if (d.Integro)
                 {
                     btnReparar.Enabled = false;
@@ -154,8 +138,6 @@ namespace GUI
                 ofd.Title  = Tr("rec.backup.seleccionar", "Seleccionar Backup para Restaurar");
                 if (ofd.ShowDialog(this) != DialogResult.OK) return;
 
-                // RF-08: Informar el ALCANCE de la pérdida (fecha del backup + registros actuales
-                // posteriores que se perderían al sobrescribir) antes de confirmar la restauración.
                 string alcance = ConstruirAlcancePerdida(ofd.FileName);
 
                 if (!FormBase.MostrarConfirmacionSiNo(this,
@@ -163,7 +145,7 @@ namespace GUI
                         Tr("msg.backup.titulorestaura", "Confirmar Restauración"), porDefectoNo: true)) return;
 
                 string clave = null;
-                if (BLL.Backup.EsCifrado(ofd.FileName))
+                if (BLL.Backup.RequiereContrasena(ofd.FileName))
                 {
                     using (var dlg = new InputDialog(
                         Tr("dlg.backup.clave.titulo", "Contraseña del backup"),
@@ -187,9 +169,6 @@ namespace GUI
             }
         }
 
-        // RF-08: Arma el aviso de alcance de la pérdida: fecha del backup + desglose de los
-        // registros de la base actual posteriores a esa fecha (los que se perderían). Tolerante a
-        // fallos: si no puede leerse la fecha o contar, devuelve el aviso genérico o vacío.
         private string ConstruirAlcancePerdida(string ruta)
         {
             try

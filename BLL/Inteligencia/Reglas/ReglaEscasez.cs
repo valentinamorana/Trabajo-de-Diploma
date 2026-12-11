@@ -4,23 +4,6 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// Regla «Escasez con demanda» → reponer prendas (orden de compra sugerida en PDF).
-    ///
-    /// Por categoría y talle (prendas que no están de baja): hay escasez si quedan menos disponibles que
-    /// EscasezMinimo Y hay demanda (clientes en lista de espera, o al menos DemandaEscasez pedidos en el
-    /// período). Sin demanda, poco stock no es un problema: no se recomienda comprar.
-    ///   cantidad a reponer = (mínimo − disponibles) + clientes en lista de espera
-    ///   costo unitario     = precio de reposición promedio de la combinación (o del catálogo)
-    ///   inversión          = Σ cantidad × costo unitario
-    ///   ingreso protegido  = clientes en lista de espera × ticket promedio × HorizonteMeses
-    ///                        (la prenda se compra una vez y se alquila durante meses: se compara la
-    ///                        inversión con el ingreso del mismo horizonte que usan las demás reglas)
-    ///   impacto            = ingreso protegido − inversión
-    /// Si ninguna opción recupera la inversión en el horizonte, la recomendación baja a prioridad Baja
-    /// y lo dice: reponer igual puede tener sentido (servicio), pero ya no es una decisión de rentabilidad.
-    /// Alternativa: reponer solo lo que pide la lista de espera (menos inversión, menos cobertura).
-    /// </summary>
     public class ReglaEscasez : ReglaBase
     {
         public const string Codigo = "Escasez";
@@ -106,9 +89,6 @@ namespace BLL.Inteligencia.Reglas
                     T("rec.formula.escasez", "{0} clientes en espera × {1:C2} de ticket × {5:0} meses − {2} prendas × costo de reposición ({3:C2}) = {4:C2}",
                       espera, ctx.TicketPromedio, lineasEspera.Sum(l => l.Cantidad), inversionEspera, protegido - inversionEspera, horizonte),
                     BE.AccionRecomendacion.OrdenCompra, new BE.ParametrosAccion { Lineas = lineasEspera }));
-            // La orden completa es la propuesta mientras se recupere: cubre también la demanda por pedidos.
-            // Si no se recupera en el horizonte y la reposición acotada a la lista de espera sí, se propone
-            // esa (la completa queda como alternativa, con su número a la vista).
             if (opciones[0].ImpactoEstimado <= 0 && opciones.Skip(1).Any(o => o.ImpactoEstimado > 0))
                 ElegirMejorOpcion(rec, opciones.ToArray());
             else
@@ -116,7 +96,6 @@ namespace BLL.Inteligencia.Reglas
                 rec.Principal = opciones[0];
                 rec.Alternativas = opciones.Skip(1).ToList();
             }
-            // El título habla de la opción propuesta, no de la orden completa.
             var lineasPropuestas = rec.Principal.Parametros.Lineas;
             rec.Titulo = T("rec.escasez.titulo", "Reponer {0} prenda(s) en {1} combinación(es) de categoría y talle",
                 lineasPropuestas.Sum(l => l.Cantidad), lineasPropuestas.Count);

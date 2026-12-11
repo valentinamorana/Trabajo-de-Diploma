@@ -46,9 +46,6 @@ namespace GUI
             this.panelStatus.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPedidos)).BeginInit();
             this.SuspendLayout();
-            // 
-            // panelTop
-            // 
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelTop.Controls.Add(this.lblEstado);
             this.panelTop.Controls.Add(this.cmbFiltroEstado);
@@ -69,9 +66,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 6, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(1060, 90);
             this.panelTop.TabIndex = 0;
-            // 
-            // lblEstado
-            // 
             this.lblEstado.Location = new System.Drawing.Point(8, 10);
             this.lblEstado.Name = "lblEstado";
             this.lblEstado.Size = new System.Drawing.Size(50, 23);
@@ -79,9 +73,6 @@ namespace GUI
             this.lblEstado.Tag  = "lbl.estado";
             this.lblEstado.Text = "Estado:";
             this.lblEstado.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // cmbFiltroEstado
-            // 
             this.cmbFiltroEstado.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbFiltroEstado.Items.AddRange(new object[] {
             "Todos",
@@ -94,9 +85,6 @@ namespace GUI
             this.cmbFiltroEstado.Size = new System.Drawing.Size(140, 21);
             this.cmbFiltroEstado.TabIndex = 1;
             this.cmbFiltroEstado.SelectedIndexChanged += new System.EventHandler(this.CmbFiltroEstado_SelectedIndexChanged);
-            // 
-            // lblUltimos
-            // 
             this.lblUltimos.Location = new System.Drawing.Point(212, 10);
             this.lblUltimos.Name = "lblUltimos";
             this.lblUltimos.Size = new System.Drawing.Size(56, 23);
@@ -104,9 +92,6 @@ namespace GUI
             this.lblUltimos.Tag  = "lbl.ultimos";
             this.lblUltimos.Text = "Últimos:";
             this.lblUltimos.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // nudDiasFiltro
-            // 
             this.nudDiasFiltro.Location = new System.Drawing.Point(270, 8);
             this.nudDiasFiltro.Maximum = new decimal(new int[] {
             365,
@@ -117,9 +102,6 @@ namespace GUI
             this.nudDiasFiltro.Size = new System.Drawing.Size(60, 20);
             this.nudDiasFiltro.TabIndex = 3;
             this.nudDiasFiltro.ValueChanged += new System.EventHandler(this.NudDiasFiltro_ValueChanged);
-            // 
-            // lblDias
-            // 
             this.lblDias.Font = new System.Drawing.Font("Segoe UI", 8F);
             this.lblDias.ForeColor = System.Drawing.Color.DimGray;
             this.lblDias.Location = new System.Drawing.Point(334, 10);
@@ -128,9 +110,6 @@ namespace GUI
             this.lblDias.TabIndex = 4;
             this.lblDias.Tag  = "lbl.dias";
             this.lblDias.Text = "días (0 = todos)";
-            // 
-            // lblConteo
-            // 
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
             this.lblConteo.Location = new System.Drawing.Point(460, 10);
@@ -138,9 +117,6 @@ namespace GUI
             this.lblConteo.Size = new System.Drawing.Size(380, 23);
             this.lblConteo.TabIndex = 5;
             this.lblConteo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // btnDespachar
-            // 
             this.btnDespachar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnDespachar.Enabled = false;
             this.btnDespachar.FlatAppearance.BorderSize = 0;
@@ -154,9 +130,6 @@ namespace GUI
             this.btnDespachar.Text = "Despachar";
             this.btnDespachar.UseVisualStyleBackColor = false;
             this.btnDespachar.Click += new System.EventHandler(this.BtnDespachar_Click);
-            // 
-            // btnEntregado
-            // 
             this.btnEntregado.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(125)))), ((int)(((byte)(70)))));
             this.btnEntregado.Enabled = false;
             this.btnEntregado.FlatAppearance.BorderSize = 0;
@@ -170,9 +143,6 @@ namespace GUI
             this.btnEntregado.Text = "Marcar Entregado";
             this.btnEntregado.UseVisualStyleBackColor = false;
             this.btnEntregado.Click += new System.EventHandler(this.BtnEntregado_Click);
-            //
-            // btnVerNotificacion
-            //
             this.btnVerNotificacion.Enabled = false;
             this.btnVerNotificacion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnVerNotificacion.Location = new System.Drawing.Point(314, 50);
@@ -182,9 +152,6 @@ namespace GUI
             this.btnVerNotificacion.Tag  = "btn.vernotificacion";
             this.btnVerNotificacion.Text = "Ver Notificación";
             this.btnVerNotificacion.Click += new System.EventHandler(this.BtnVerNotificacion_Click);
-            //
-            // btnDevolucion
-            //
             this.btnDevolucion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(110)))), ((int)(((byte)(180)))));
             this.btnDevolucion.Enabled = false;
             this.btnDevolucion.FlatAppearance.BorderSize = 0;
@@ -198,9 +165,6 @@ namespace GUI
             this.btnDevolucion.Text = "Registrar Devolución";
             this.btnDevolucion.UseVisualStyleBackColor = false;
             this.btnDevolucion.Click += new System.EventHandler(this.BtnDevolucion_Click);
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(640, 50);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -208,9 +172,6 @@ namespace GUI
             this.btnRefrescar.TabIndex = 9;
             this.btnRefrescar.Text = "Actualizar";
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // btnHistorial
-            //
             this.btnHistorial.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(80)))), ((int)(((byte)(160)))));
             this.btnHistorial.Enabled = false;
             this.btnHistorial.FlatAppearance.BorderSize = 0;
@@ -225,9 +186,6 @@ namespace GUI
             this.btnHistorial.Text = "Historial";
             this.btnHistorial.UseVisualStyleBackColor = false;
             this.btnHistorial.Click += new System.EventHandler(this.BtnHistorial_Click);
-            //
-            // btnReportarPerdida: PN04, CU06-DEP Reportar Prenda Perdida
-            //
             this.btnReportarPerdida.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(100)))), ((int)(((byte)(135)))));
             this.btnReportarPerdida.Enabled = false;
             this.btnReportarPerdida.FlatAppearance.BorderSize = 0;
@@ -241,9 +199,6 @@ namespace GUI
             this.btnReportarPerdida.Text = "Reportar Perdida";
             this.btnReportarPerdida.UseVisualStyleBackColor = false;
             this.btnReportarPerdida.Click += new System.EventHandler(this.BtnReportarPerdida_Click);
-            //
-            // panelDetalle
-            // 
             this.panelDetalle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
             this.panelDetalle.Controls.Add(this.dgvDetalle);
             this.panelDetalle.Controls.Add(this.lblDetalleTitulo);
@@ -253,9 +208,6 @@ namespace GUI
             this.panelDetalle.Padding = new System.Windows.Forms.Padding(8);
             this.panelDetalle.Size = new System.Drawing.Size(1060, 190);
             this.panelDetalle.TabIndex = 3;
-            // 
-            // dgvDetalle
-            // 
             this.dgvDetalle.AllowUserToAddRows = false;
             this.dgvDetalle.AllowUserToDeleteRows = false;
             dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -280,9 +232,6 @@ namespace GUI
             this.dgvDetalle.Size = new System.Drawing.Size(1044, 152);
             this.dgvDetalle.TabIndex = 1;
             this.dgvDetalle.SelectionChanged += new System.EventHandler(this.DgvDetalle_SelectionChanged);
-            // 
-            // lblDetalleTitulo
-            // 
             this.lblDetalleTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.lblDetalleTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblDetalleTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -293,9 +242,6 @@ namespace GUI
             this.lblDetalleTitulo.TabIndex = 0;
             this.lblDetalleTitulo.Tag  = "lbl.detallepedido";
             this.lblDetalleTitulo.Text = "Detalle del pedido seleccionado";
-            // 
-            // panelStatus
-            // 
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -304,18 +250,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(1060, 26);
             this.panelStatus.TabIndex = 2;
-            // 
-            // lblMensaje
-            // 
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(1044, 18);
             this.lblMensaje.TabIndex = 0;
-            // 
-            // dgvPedidos
-            // 
             this.dgvPedidos.AllowUserToAddRows = false;
             this.dgvPedidos.AllowUserToDeleteRows = false;
             dataGridViewCellStyle11.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -337,16 +277,10 @@ namespace GUI
             this.dgvPedidos.ReadOnly = true;
             this.dgvPedidos.RowHeadersVisible = false;
             this.dgvPedidos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            // Pantalla de acción sobre UN pedido a la vez: sin esto, Ctrl/Shift-click permite
-            // seleccionar varias filas y las acciones (Despachar/Entregar/Devolución) solo actúan
-            // sobre la primera, sin avisar que el resto de la selección se ignoró.
             this.dgvPedidos.MultiSelect = false;
             this.dgvPedidos.Size = new System.Drawing.Size(1060, 354);
             this.dgvPedidos.TabIndex = 1;
             this.dgvPedidos.SelectionChanged += new System.EventHandler(this.DgvPedidos_SelectionChanged);
-            // 
-            // PedidosRealizados
-            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1060, 660);
@@ -355,7 +289,7 @@ namespace GUI
             this.Controls.Add(this.panelStatus);
             this.Controls.Add(this.panelTop);
             this.MinimumSize = new System.Drawing.Size(880, 520);
-            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);   // escala tipográfica de Tema (antes: Microsoft Sans Serif por defecto)
+            this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.Name = "PedidosRealizados";
             this.Tag  = "frm.pedidosreal2";
             this.Text = "Despacho de Pedidos";
@@ -367,7 +301,6 @@ namespace GUI
             this.panelStatus.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvPedidos)).EndInit();
             this.ResumeLayout(false);
-
         }
 
         #endregion

@@ -65,9 +65,6 @@ namespace GUI
             this.splitInferior.Panel2.SuspendLayout();
             this.splitInferior.SuspendLayout();
             this.SuspendLayout();
-            //
-            // panelTop
-            //
             this.panelTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelTop.Controls.Add(this.btnRefrescar);
             this.panelTop.Dock = System.Windows.Forms.DockStyle.Top;
@@ -76,9 +73,6 @@ namespace GUI
             this.panelTop.Padding = new System.Windows.Forms.Padding(8, 6, 8, 4);
             this.panelTop.Size = new System.Drawing.Size(1040, 40);
             this.panelTop.TabIndex = 0;
-            //
-            // btnRefrescar
-            //
             this.btnRefrescar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRefrescar.Location = new System.Drawing.Point(8, 6);
             this.btnRefrescar.Name = "btnRefrescar";
@@ -87,9 +81,6 @@ namespace GUI
             this.btnRefrescar.Text = "Actualizar";
             this.tip.SetToolTip(this.btnRefrescar, "Actualizar");
             this.btnRefrescar.Click += new System.EventHandler(this.BtnRefrescar_Click);
-            //
-            // flowSugerencias
-            //
             this.flowSugerencias.Controls.Add(this.btnUsarSugerencia);
             this.flowSugerencias.Controls.Add(this.btnDescartarSugerencia);
             this.flowSugerencias.Controls.Add(this.btnImprimirSugerencia);
@@ -99,9 +90,6 @@ namespace GUI
             this.flowSugerencias.Padding = new System.Windows.Forms.Padding(4, 2, 4, 2);
             this.flowSugerencias.Size = new System.Drawing.Size(1040, 36);
             this.flowSugerencias.TabIndex = 1;
-            //
-            // btnUsarSugerencia
-            //
             this.btnUsarSugerencia.Enabled = false;
             this.btnUsarSugerencia.FlatAppearance.BorderSize = 0;
             this.btnUsarSugerencia.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -113,9 +101,6 @@ namespace GUI
             this.btnUsarSugerencia.Text = "Alta desde Sugerencia";
             this.btnUsarSugerencia.UseVisualStyleBackColor = false;
             this.btnUsarSugerencia.Click += new System.EventHandler(this.BtnUsarSugerencia_Click);
-            //
-            // btnDescartarSugerencia
-            //
             this.btnDescartarSugerencia.Enabled = false;
             this.btnDescartarSugerencia.FlatAppearance.BorderSize = 0;
             this.btnDescartarSugerencia.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -127,9 +112,6 @@ namespace GUI
             this.btnDescartarSugerencia.Text = "Descartar sugerencia";
             this.btnDescartarSugerencia.UseVisualStyleBackColor = false;
             this.btnDescartarSugerencia.Click += new System.EventHandler(this.BtnDescartarSugerencia_Click);
-            //
-            // btnImprimirSugerencia
-            //
             this.btnImprimirSugerencia.Enabled = false;
             this.btnImprimirSugerencia.FlatAppearance.BorderSize = 0;
             this.btnImprimirSugerencia.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -141,9 +123,6 @@ namespace GUI
             this.btnImprimirSugerencia.Text = "Imprimir sugerencia";
             this.btnImprimirSugerencia.UseVisualStyleBackColor = false;
             this.btnImprimirSugerencia.Click += new System.EventHandler(this.BtnImprimirSugerencia_Click);
-            //
-            // flowSolicitudes
-            //
             this.flowSolicitudes.Controls.Add(this.btnAtenderSolicitud);
             this.flowSolicitudes.Dock = System.Windows.Forms.DockStyle.Top;
             this.flowSolicitudes.Location = new System.Drawing.Point(0, 22);
@@ -151,9 +130,6 @@ namespace GUI
             this.flowSolicitudes.Padding = new System.Windows.Forms.Padding(4, 2, 4, 2);
             this.flowSolicitudes.Size = new System.Drawing.Size(1040, 36);
             this.flowSolicitudes.TabIndex = 1;
-            //
-            // btnAtenderSolicitud
-            //
             this.btnAtenderSolicitud.Enabled = false;
             this.btnAtenderSolicitud.FlatAppearance.BorderSize = 0;
             this.btnAtenderSolicitud.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -165,9 +141,6 @@ namespace GUI
             this.btnAtenderSolicitud.Text = "Atender";
             this.btnAtenderSolicitud.UseVisualStyleBackColor = false;
             this.btnAtenderSolicitud.Click += new System.EventHandler(this.BtnAtenderSolicitud_Click);
-            //
-            // flowPromociones
-            //
             this.flowPromociones.Controls.Add(this.btnNuevaManual);
             this.flowPromociones.Controls.Add(this.btnReformular);
             this.flowPromociones.Controls.Add(this.btnDarDeBaja);
@@ -179,9 +152,6 @@ namespace GUI
             this.flowPromociones.Padding = new System.Windows.Forms.Padding(4, 2, 4, 2);
             this.flowPromociones.Size = new System.Drawing.Size(1040, 36);
             this.flowPromociones.TabIndex = 1;
-            //
-            // btnNuevaManual
-            //
             this.btnNuevaManual.FlatAppearance.BorderSize = 0;
             this.btnNuevaManual.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnNuevaManual.ForeColor = System.Drawing.Color.White;
@@ -192,9 +162,6 @@ namespace GUI
             this.btnNuevaManual.Text = "Alta Manual";
             this.btnNuevaManual.UseVisualStyleBackColor = false;
             this.btnNuevaManual.Click += new System.EventHandler(this.BtnNuevaManual_Click);
-            //
-            // btnReformular
-            //
             this.btnReformular.Enabled = false;
             this.btnReformular.FlatAppearance.BorderSize = 0;
             this.btnReformular.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -206,9 +173,6 @@ namespace GUI
             this.btnReformular.Text = "Reformular";
             this.btnReformular.UseVisualStyleBackColor = false;
             this.btnReformular.Click += new System.EventHandler(this.BtnReformular_Click);
-            //
-            // btnDarDeBaja
-            //
             this.btnDarDeBaja.Enabled = false;
             this.btnDarDeBaja.FlatAppearance.BorderSize = 0;
             this.btnDarDeBaja.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -220,9 +184,6 @@ namespace GUI
             this.btnDarDeBaja.Text = "Dar de baja";
             this.btnDarDeBaja.UseVisualStyleBackColor = false;
             this.btnDarDeBaja.Click += new System.EventHandler(this.BtnDarDeBaja_Click);
-            //
-            // btnHistorial
-            //
             this.btnHistorial.Enabled = false;
             this.btnHistorial.FlatAppearance.BorderSize = 0;
             this.btnHistorial.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -234,9 +195,6 @@ namespace GUI
             this.btnHistorial.Text = "Historial";
             this.btnHistorial.UseVisualStyleBackColor = false;
             this.btnHistorial.Click += new System.EventHandler(this.BtnHistorial_Click);
-            //
-            // btnImprimir
-            //
             this.btnImprimir.Enabled = false;
             this.btnImprimir.FlatAppearance.BorderSize = 0;
             this.btnImprimir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -248,9 +206,6 @@ namespace GUI
             this.btnImprimir.Text = "Imprimir ▾";
             this.btnImprimir.UseVisualStyleBackColor = false;
             this.btnImprimir.Click += new System.EventHandler(this.BtnImprimir_Click);
-            //
-            // splitPrincipal (arriba: sugerencias; abajo: splitInferior)
-            //
             this.splitPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitPrincipal.Location = new System.Drawing.Point(0, 40);
             this.splitPrincipal.Name = "splitPrincipal";
@@ -258,19 +213,10 @@ namespace GUI
             this.splitPrincipal.Size = new System.Drawing.Size(1040, 634);
             this.splitPrincipal.SplitterDistance = 180;
             this.splitPrincipal.TabIndex = 1;
-            //
-            // splitPrincipal.Panel1 (Fill primero; los Top se apilan en orden inverso)
-            //
             this.splitPrincipal.Panel1.Controls.Add(this.dgvSugerencias);
             this.splitPrincipal.Panel1.Controls.Add(this.flowSugerencias);
             this.splitPrincipal.Panel1.Controls.Add(this.lblSugerenciasTitulo);
-            //
-            // splitPrincipal.Panel2
-            //
             this.splitPrincipal.Panel2.Controls.Add(this.splitInferior);
-            //
-            // splitInferior (arriba: solicitudes de baja pendientes; abajo: promociones)
-            //
             this.splitInferior.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitInferior.Location = new System.Drawing.Point(0, 0);
             this.splitInferior.Name = "splitInferior";
@@ -278,22 +224,13 @@ namespace GUI
             this.splitInferior.Size = new System.Drawing.Size(1040, 450);
             this.splitInferior.SplitterDistance = 160;
             this.splitInferior.TabIndex = 0;
-            //
-            // splitInferior.Panel1
-            //
             this.splitInferior.Panel1.Controls.Add(this.dgvSolicitudes);
             this.splitInferior.Panel1.Controls.Add(this.flowSolicitudes);
             this.splitInferior.Panel1.Controls.Add(this.lblSolicitudesTitulo);
-            //
-            // splitInferior.Panel2
-            //
             this.splitInferior.Panel2.Controls.Add(this.dgvPromociones);
             this.splitInferior.Panel2.Controls.Add(this.lblConteo);
             this.splitInferior.Panel2.Controls.Add(this.flowPromociones);
             this.splitInferior.Panel2.Controls.Add(this.lblPromocionesTitulo);
-            //
-            // lblSugerenciasTitulo
-            //
             this.lblSugerenciasTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.lblSugerenciasTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblSugerenciasTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -304,9 +241,6 @@ namespace GUI
             this.lblSugerenciasTitulo.TabIndex = 0;
             this.lblSugerenciasTitulo.Tag = "promocion.titulosugerencias";
             this.lblSugerenciasTitulo.Text = "Sugerencias de Promoción pendientes (Gerencia)";
-            //
-            // dgvSugerencias
-            //
             this.dgvSugerencias.AllowUserToAddRows = false;
             this.dgvSugerencias.AllowUserToDeleteRows = false;
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -326,9 +260,6 @@ namespace GUI
             this.dgvSugerencias.Size = new System.Drawing.Size(1040, 122);
             this.dgvSugerencias.TabIndex = 2;
             this.dgvSugerencias.SelectionChanged += new System.EventHandler(this.DgvSugerencias_SelectionChanged);
-            //
-            // lblSolicitudesTitulo
-            //
             this.lblSolicitudesTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.lblSolicitudesTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblSolicitudesTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -339,9 +270,6 @@ namespace GUI
             this.lblSolicitudesTitulo.TabIndex = 0;
             this.lblSolicitudesTitulo.Tag = "promocion.titulosolicitudesbaja";
             this.lblSolicitudesTitulo.Text = "Solicitudes de baja pendientes (Ventas)";
-            //
-            // dgvSolicitudes
-            //
             this.dgvSolicitudes.AllowUserToAddRows = false;
             this.dgvSolicitudes.AllowUserToDeleteRows = false;
             dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -361,9 +289,6 @@ namespace GUI
             this.dgvSolicitudes.Size = new System.Drawing.Size(1040, 102);
             this.dgvSolicitudes.TabIndex = 2;
             this.dgvSolicitudes.SelectionChanged += new System.EventHandler(this.DgvSolicitudes_SelectionChanged);
-            //
-            // lblPromocionesTitulo
-            //
             this.lblPromocionesTitulo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.lblPromocionesTitulo.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblPromocionesTitulo.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -374,9 +299,6 @@ namespace GUI
             this.lblPromocionesTitulo.TabIndex = 0;
             this.lblPromocionesTitulo.Tag = "promocion.titulotodas";
             this.lblPromocionesTitulo.Text = "Todas las promociones";
-            //
-            // lblConteo
-            //
             this.lblConteo.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.lblConteo.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblConteo.ForeColor = System.Drawing.Color.DimGray;
@@ -385,9 +307,6 @@ namespace GUI
             this.lblConteo.Padding = new System.Windows.Forms.Padding(6, 0, 0, 0);
             this.lblConteo.Size = new System.Drawing.Size(1040, 20);
             this.lblConteo.TabIndex = 3;
-            //
-            // dgvPromociones
-            //
             this.dgvPromociones.AllowUserToAddRows = false;
             this.dgvPromociones.AllowUserToDeleteRows = false;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
@@ -407,9 +326,6 @@ namespace GUI
             this.dgvPromociones.Size = new System.Drawing.Size(1040, 208);
             this.dgvPromociones.TabIndex = 2;
             this.dgvPromociones.SelectionChanged += new System.EventHandler(this.DgvPromociones_SelectionChanged);
-            //
-            // panelStatus
-            //
             this.panelStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(235)))), ((int)(((byte)(245)))));
             this.panelStatus.Controls.Add(this.lblMensaje);
             this.panelStatus.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -418,18 +334,12 @@ namespace GUI
             this.panelStatus.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
             this.panelStatus.Size = new System.Drawing.Size(1040, 26);
             this.panelStatus.TabIndex = 2;
-            //
-            // lblMensaje
-            //
             this.lblMensaje.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblMensaje.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.lblMensaje.Location = new System.Drawing.Point(8, 4);
             this.lblMensaje.Name = "lblMensaje";
             this.lblMensaje.Size = new System.Drawing.Size(1024, 18);
             this.lblMensaje.TabIndex = 0;
-            //
-            // PromocionesAdministracionForm
-            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1040, 700);
@@ -458,7 +368,6 @@ namespace GUI
             ((System.ComponentModel.ISupportInitialize)(this.splitPrincipal)).EndInit();
             this.splitPrincipal.ResumeLayout(false);
             this.ResumeLayout(false);
-
         }
 
         #endregion

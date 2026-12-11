@@ -10,51 +10,22 @@ using Servicios.Multiidioma;
 
 namespace GUI
 {
-    /// <summary>
-    /// Panel de Control: se abre automáticamente al iniciar sesión como hijo MDI.
-    ///
-    /// Muestra solo las métricas a las que el usuario tiene permiso:
-    ///   · Prendas disponibles  (requiere mnuPrendas)
-    ///   · Clientes registrados (requiere mnuClientes)
-    ///   · Pedidos pendientes   (requiere mnuPedidosVenta o mnuPedidosRealizados)
-    ///   · Días sin backup      (requiere mnuUsuarios: solo Administrador)
-    ///
-    /// La tarjeta de Backup cambia de color según la antigüedad y muestra un aviso
-    /// cuando se supera el umbral configurado (recordatorio.cfg en carpeta Backups).
-    /// El botón permite configurar el intervalo de recordatorio.
-    ///
-    /// Implementa IIdiomaObserver: las etiquetas se traducen al cambiar el idioma.
-    /// </summary>
     public partial class DashboardForm : FormBase, IIdiomaObserver
     {
-
-        // ── Dependencias BLL ──────────────────────────────────────────────────
         private readonly BLL.Interfaces.IPrendaService  _bllPrenda   = new BLL.Prenda();
         private readonly BLL.Interfaces.IClienteService _bllCliente  = new BLL.Cliente();
         private readonly BLL.Interfaces.IPedidoService  _bllPedido   = new BLL.Pedido();
         private readonly BLL.Usuario  _bllUsuario  = new BLL.Usuario();
         private readonly BLL.Bitacora _bllBitacora = new BLL.Bitacora();
 
-        // ── Visibilidad por rol ───────────────────────────────────────────────
         private readonly bool _verPrendas, _verClientes, _verPedidos, _verBackup, _verStock;
-        // Granulares, para saber a CUÁL de las dos pantallas de pedidos navegar al hacer clic
-        // en una fila de "Pedido" en Tareas Pendientes: _verPedidos por sí solo no alcanza,
-        // porque se activa con cualquiera de las dos patentes, no necesariamente con ambas.
         private readonly bool _tienePedidosVenta, _tienePedidosRealizados;
-        // Actividad reciente = bitácora del sistema (dato sensible de auditoría): solo se muestra
-        // a quien tiene permiso de ver la auditoría (Administrador / Auditor), no a roles operativos.
         private readonly bool _verActividad;
-        // Tareas de los roles sin panel propio (Caja, Administración Comercial, Contabilidad): antes
-        // entraban a un panel vacío. El Administrador ya ve todo el resto del tablero.
         private readonly bool _verCaja, _verPromoAdmin, _verPromoContable;
         private Label _numContrCobrar, _txtContrCobrar, _numRenovCobrar, _txtRenovCobrar;
         private Label _numSugerencias, _txtSugerencias, _numBajasPromo, _txtBajasPromo;
         private Label _numRevContable, _txtRevContable;
 
-        // ── Controles condicionados por PERMISOS (null si el rol no tiene acceso) ──────────
-        // No son parte del Diseñador: su EXISTENCIA (no solo su visibilidad) depende de los
-        // permisos del usuario logueado, así que se construyen en runtime desde
-        // ConstruirElementosCondicionales(): ver ese método más abajo.
         private Label _numPrendas,  _txtPrendas;
         private Label _numClientes, _txtClientes;
         private Label _numPedidos,  _txtPedidos;
@@ -62,29 +33,19 @@ namespace GUI
         private Label _numOcupacion, _txtOcupacion;
         private Panel _cardBackupPanel;
 
-        // Único botón de solo símbolo ("...") de las 16 pantallas de Dashboards/Análisis/Reportes/Historiales
-        // sin tooltip: se crea en código (btnConfig no viene del Designer), así que el ToolTip
-        // también se instancia acá.
         private readonly ToolTip _tipConfig = new ToolTip();
 
         private Panel        _panelActividad;
         private Label        _lblActTitulo;
         private DataGridView _dgvActividad;
 
-        // ── Auto-refresh timer ────────────────────────────────────────────────
         private System.Windows.Forms.Timer _timer;
 
-        // Se reasignaban con `new Font(...)` en cada refresco (timer de 2 min) sin liberar el
-        // anterior: Font implementa IDisposable y envuelve un handle GDI; creadas una sola vez
-        // acá y reutilizadas evita esa fuga en sesiones largas.
         private readonly Font _fontBackupChico  = new Font("Segoe UI", 20f, FontStyle.Bold);
         private readonly Font _fontBackupGrande = new Font("Segoe UI", 36f, FontStyle.Bold);
 
         public DashboardForm(List<BE.Permiso> permisos)
         {
-            // Mismo criterio que BLL.MenuVisibilidad: NombreMenu sin distinguir mayúsculas y
-            // bypass total para el Administrador (antes un admin cuyas patentes no estuvieran
-            // todas asignadas veía un panel incompleto).
             var nombres = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (permisos != null)
                 foreach (var p in permisos)
@@ -110,13 +71,10 @@ namespace GUI
             ConstruirElementosCondicionales();
         }
 
-        // ── Ciclo de vida ─────────────────────────────────────────────────────
-
         protected override void OnLoad(EventArgs e)
         {
-            base.OnLoad(e);   // FormBase: ícono + tema/fuente del usuario + seguridad de controles
+            base.OnLoad(e);
             Traducir(GestorIdioma.IdiomaActual);
-            // Cargar datos en background: el form aparece inmediatamente
             ActualizarMetricas();
             CargarActividadReciente();
             CargarMiniStats();
@@ -132,8 +90,6 @@ namespace GUI
             _timer?.Dispose();
             base.OnFormClosing(e);
         }
-
-        // ── IIdiomaObserver ───────────────────────────────────────────────────
 
         public void UpdateLanguage(Idioma idioma)
         {
@@ -171,8 +127,6 @@ namespace GUI
                 _dgvActividad.Columns["colUser"].HeaderText  = Tr("dash.col.usuario", "Usuario");
             }
 
-            // Panel "Mis Tareas Pendientes": título y encabezados del grid (antes quedaban
-            // siempre en español porque se fijaban una sola vez al construir la UI).
             lblTareasTitulo.Text = string.Format(Tr("dash.tareas.titulo", "Mis Tareas Pendientes ({0})"), 0);
             if (dgvTareas.Columns.Count >= 3)
             {
@@ -182,16 +136,11 @@ namespace GUI
             }
         }
 
-        // ── Métricas ──────────────────────────────────────────────────────────
-
-        // Un widget que no pudo cargar deja su tarjeta en "-" (no rompe el dashboard), pero
-        // se deja constancia acá para poder distinguir "dato en cero" de "falló la consulta".
         private static void LogWidget(string widget, Exception ex)
             => System.Diagnostics.Trace.TraceWarning($"[DashboardForm] No se pudo cargar '{widget}': {ex.Message}");
 
         private void ActualizarMetricas()
         {
-            // Backup es I/O de archivo (rápido, sin BD): se actualiza al instante
             if (_verBackup && _numBackup != null)
                 ActualizarTarjetaBackup();
 
@@ -208,7 +157,6 @@ namespace GUI
                 if (_verPrendas)  try { ocup      = _bllPrenda.ObtenerOcupacion(); } catch (Exception ex) { LogWidget("ocupación de stock", ex); }
                 try { usuario = _bllUsuario.ObtenerUsuarioActivo(); hora = _bllUsuario.ObtenerFechaInicioSesion(); } catch (Exception ex) { LogWidget("usuario activo", ex); }
 
-                // Tareas de Caja, Administración Comercial y Contabilidad.
                 int? nContr = null, nRenov = null, nSug = null, nBajas = null, nRev = null;
                 if (_verCaja)
                 {
@@ -248,7 +196,6 @@ namespace GUI
         {
             try
             {
-                // Incluye los backups cifrados (.wfbak) y los .bak legacy (lo resuelve la BLL).
                 FileInfo ultimo = BLL.Backup.ObtenerUltimoBackup();
 
                 int umbral = BLL.Configuracion.ObtenerDiasRecordatorio();
@@ -267,7 +214,6 @@ namespace GUI
 
                 int dias = (int)(DateTime.Now - ultimo.LastWriteTime).TotalDays;
 
-                // Número grande: días transcurridos (o "Hoy")
                 if (dias == 0)
                 {
                     _numBackup.Text = Tr("dash.backup.hoy", "Hoy");
@@ -279,21 +225,20 @@ namespace GUI
                     _numBackup.Font = _fontBackupGrande;
                 }
 
-                // Código de color: verde → amarillo → rojo según antigüedad vs umbral
                 Color fondo, tinta;
                 if (dias <= umbral / 2)
                 {
-                    fondo = Tema.FondoExito;   // verde
+                    fondo = Tema.FondoExito;
                     tinta = Tema.Exito;
                 }
                 else if (dias <= umbral)
                 {
-                    fondo = Tema.FondoAlerta;   // amarillo
+                    fondo = Tema.FondoAlerta;
                     tinta = Tema.Alerta;
                 }
                 else
                 {
-                    fondo = Tema.FondoError;   // rojo
+                    fondo = Tema.FondoError;
                     tinta = Tema.Error;
                 }
 
@@ -326,8 +271,6 @@ namespace GUI
             lblAviso.Height  = 0;
         }
 
-        // ── Ocupación del stock ───────────────────────────────────────────────
-
         private void ActualizarTarjetaOcupacion(BE.OcupacionStock oc)
         {
             if (_numOcupacion == null) return;
@@ -354,8 +297,6 @@ namespace GUI
             if (card != null) card.BackColor = fondo;
         }
 
-        // ── Recordatorio: config en archivo ──────────────────────────────────
-
         private void ConfigurarRecordatorio()
         {
             int actual = BLL.Configuracion.ObtenerDiasRecordatorio();
@@ -372,8 +313,6 @@ namespace GUI
                 }
             }
         }
-
-        // ── Handlers de eventos estáticos (wireados desde el Diseñador) ─────────
 
         private void PanelHeader_Paint(object sender, PaintEventArgs pe)
         {
@@ -409,8 +348,6 @@ namespace GUI
 
         private void PanelCentro_Resize(object sender, EventArgs e) => AjustarAnchuras();
 
-        // Ajusta el ancho del panel de Actividad Reciente al redimensionar (solo si existe:
-        // depende del permiso de auditoría).
         private void AjustarAnchuras()
         {
             if (_panelActividad == null) return;
@@ -418,10 +355,6 @@ namespace GUI
             _panelActividad.Width = (int)(w * 0.55);
         }
 
-        // ── Construcción de elementos condicionados por PERMISOS ────────────────
-        // Se arman después de InitializeComponent porque su EXISTENCIA (no solo su
-        // visibilidad) depende de los permisos del usuario logueado: tarjetas KPI,
-        // panel de Actividad Reciente, y la visibilidad del panel de Tareas Pendientes.
         private void ConstruirElementosCondicionales()
         {
             if (_verCaja)
@@ -478,21 +411,17 @@ namespace GUI
                 flowCards.Controls.Add(tarjeta);
             }
 
-            // ── Tarjeta de ocupación del stock ────────────────────────────────
             if (_verPrendas)
                 flowCards.Controls.Add(CrearTarjeta(
                     Tema.FondoExito, Tema.Exito,
                     out _numOcupacion, out _txtOcupacion, out _));
 
-            // ── Panel Actividad Reciente ──────────────────────────────────────
-            // Solo para quien puede ver la auditoría (Administrador / Auditor). Los roles
-            // operativos (Operador, Vendedor, etc.) no ven la bitácora en su dashboard.
             if (_verActividad)
             {
                 _panelActividad = new Panel
                 {
                     Dock      = DockStyle.Left,
-                    Width     = 0,      // se calcula en Resize
+                    Width     = 0,
                     BackColor = Color.White,
                     Padding   = new Padding(0)
                 };
@@ -540,7 +469,6 @@ namespace GUI
                 panelCentro.Controls.Add(_panelActividad);
             }
 
-            // ── Panel Tareas Pendientes: visibilidad según permisos ────────────
             bool hayTareas = _verPedidos || _verStock;
             panelTareas.Height  = hayTareas ? 140 : 0;
             panelTareas.Visible = hayTareas;
@@ -601,10 +529,6 @@ namespace GUI
             });
         }
 
-        // Clic en una fila de "Mis Tareas Pendientes": navega según el TIPO real de la fila
-        // (guardado en Tag, no en el texto traducido de la celda) y solo si el usuario tiene
-        // el permiso de la pantalla destino: _verPedidos por sí solo no alcanza, porque se
-        // activa con Pedidos de Venta O Pedidos Realizados, no necesariamente con ambas.
         private void DgvTareas_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.RowIndex >= dgvTareas.Rows.Count) return;
@@ -619,8 +543,6 @@ namespace GUI
             }
         }
 
-        // Abre (o enfoca si ya está abierta) la pantalla del tipo T. Genérico porque el mismo
-        // patrón de dedup por MdiChildren se repite para cada pantalla destino posible.
         private void AbrirPantalla<T>(Func<T> crear) where T : Form
         {
             var menu = this.MdiParent;
@@ -632,14 +554,10 @@ namespace GUI
             nueva.Show();
         }
 
-        // El texto de cada actividad se guarda en español en la bitácora (BD). Esta tabla lo
-        // traduce al idioma activo para la grilla de "Actividad reciente". Las actividades con
-        // parte dinámica (nombre de archivo, usuario, cantidad) traducen solo la parte fija y
-        // conservan el dato; las desconocidas se muestran tal cual.
         private string TraducirActividad(string actividad)
         {
             if (string.IsNullOrWhiteSpace(actividad)) return actividad ?? "";
-            if (GestorIdioma.IdiomaActual?.Id == "ES") return actividad;   // ya está en español
+            if (GestorIdioma.IdiomaActual?.Id == "ES") return actividad;
 
             switch (actividad)
             {
@@ -655,11 +573,10 @@ namespace GUI
                 case BE.ActividadesBitacora.PurgaUsuariosArchivados:        return Tr("dash.act.userpurge",       actividad);
                 case BE.ActividadesBitacora.ResetContrasena:                return Tr("dash.act.pwreset",         actividad);
                 case BE.ActividadesBitacora.SolicitudRecuperacionClave:     return Tr("dash.act.pwrecoveryreq",   actividad);
+                case BE.ActividadesBitacora.CifradoEmailsClientes:          return Tr("dash.act.emailcifrado",    actividad);
+                case BE.ActividadesBitacora.ReactivacionVersionPrenda:      return Tr("dash.act.prendareactivada", actividad);
             }
 
-            // Prefijos con parte dinámica (orden: el más específico primero). Misma fuente
-            // (BE.ActividadesBitacora) que usa la BLL al escribir, así un cambio de texto no
-            // puede desincronizar la traducción sin que el compilador lo note.
             var prefijos = new[]
             {
                 new { Es = BE.ActividadesBitacora.BackupInstalacionLimpiaPrefijo, Key = "dash.act.backupinitial" },
@@ -679,11 +596,9 @@ namespace GUI
                 if (actividad.StartsWith(p.Es, StringComparison.Ordinal))
                     return string.Format(Tr(p.Key, "{0}"), TraducirOrigenBackup(actividad.Substring(p.Es.Length)));
 
-            return actividad;   // actividad desconocida → sin traducir
+            return actividad;
         }
 
-        // El origen de un backup automático ("(origen: Login)") viaja en español dentro de la parte
-        // variable de la actividad: se reemplaza por su traducción.
         private string TraducirOrigenBackup(string resto)
         {
             return resto
@@ -695,7 +610,7 @@ namespace GUI
 
         private void CargarActividadReciente()
         {
-            if (!_verActividad) return;   // sin permiso de auditoría no se construye el panel
+            if (!_verActividad) return;
             Task.Run(() =>
             {
                 System.Data.DataTable dt = null;
@@ -723,8 +638,6 @@ namespace GUI
             Task.Run(() =>
             {
                 System.Data.DataTable dtN = null, dtNeg = null;
-                // La bitácora del SISTEMA solo se pide si el usuario puede verla (la BLL igual lo
-                // exige); los roles operativos ven solo los conteos de la bitácora de negocio.
                 if (_verActividad)
                     try { dtN = _bllBitacora.ObtenerUltimosNDiasSistema(30); } catch (Exception ex) { LogWidget("bitácora del sistema (30d)", ex); }
                 try { dtNeg = _bllBitacora.ObtenerTodosNegocio(); } catch (Exception ex) { LogWidget("bitácora de negocio", ex); }

@@ -7,13 +7,6 @@ using Docs = GUI.Exportacion.DocumentosPromocion;
 
 namespace GUI
 {
-    /// <summary>
-    /// Capa de Presentación: PN03, carril Vendedor de la región de vigencia: consulta las
-    /// promociones Vigentes (con la marca de si ya tienen una solicitud de baja pendiente) y puede
-    /// solicitar la baja de una Vigente con motivo («Solicitud de baja»). La promoción sigue
-    /// Vigente hasta que Administración atiende la solicitud. Imprime la solicitud y la
-    /// «Respuesta a la solicitud».
-    /// </summary>
     public partial class PromocionesVigentesForm : FormBase, IIdiomaObserver
     {
         protected override Label MensajeLabel => lblMensaje;
@@ -28,16 +21,12 @@ namespace GUI
         public PromocionesVigentesForm()
         {
             InitializeComponent();
-            // Mismo estilo de grilla que el resto de las pantallas.
             GUI.Estilos.EstiloFormulario.Grilla(dgvPromociones);
-            // Paleta centralizada (GUI/Tema.cs).
             btnSugerirBaja.BackColor = Tema.RosaPrimario;
             btnImprimir.BackColor = Tema.RosaOscuro;
             menuDocumentos = new MenuDocumentosPromocion(promocionBLL, ObtenerSeleccionada, this,
                 ex => MostrarError(ex), (k, f) => Tr(k, f));
         }
-
-        // ── Observer de idioma ────────────────────────────────────────────────
 
         protected override void OnLoad(EventArgs e)
         {
@@ -136,7 +125,6 @@ namespace GUI
             btnImprimir.Enabled = p != null;
         }
 
-        // (a) Vendedor solicita la baja (motivo obligatorio) → «Solicitud de baja» pendiente.
         private void BtnSugerirBaja_Click(object sender, EventArgs e)
         {
             var promocion = ObtenerSeleccionada();
@@ -166,7 +154,6 @@ namespace GUI
                 CargarPromociones();
             }
             catch (Exception ex) { MostrarError(ex); }
-            // La solicitud de baja está en el menú "Imprimir".
         }
 
         private void BtnImprimir_Click(object sender, EventArgs e) => menuDocumentos.Mostrar(btnImprimir);

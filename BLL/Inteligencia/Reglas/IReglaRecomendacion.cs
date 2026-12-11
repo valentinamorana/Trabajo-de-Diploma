@@ -3,22 +3,13 @@ using System.Linq;
 
 namespace BLL.Inteligencia.Reglas
 {
-    /// <summary>
-    /// PN03 «Recomendar / decidir»: Patrón STRATEGY: cada regla de negocio del motor es una estrategia
-    /// intercambiable que mira el contexto comercial y devuelve cero o más recomendaciones. El motor
-    /// (BLL.Inteligencia.MotorRecomendaciones) las recorre todas, como una cadena de evaluadores
-    /// independientes: agregar una regla es agregar una clase, sin tocar las demás. Cada regla es pura
-    /// sobre BE.ContextoComercial y se prueba sola (Tests/MotorRecomendacionesTests).
-    /// </summary>
     public interface IReglaRecomendacion
     {
-        /// <summary>Identificador de la regla (se guarda en DecisionComercial.TipoRegla).</summary>
         string Tipo { get; }
 
         IEnumerable<BE.Recomendacion> Evaluar(BE.ContextoComercial ctx);
     }
 
-    /// <summary>Utilidades comunes de las reglas (umbrales, textos, armado de opciones).</summary>
     public abstract class ReglaBase : IReglaRecomendacion
     {
         public abstract string Tipo { get; }
@@ -31,10 +22,6 @@ namespace BLL.Inteligencia.Reglas
 
         protected static BE.TextoTraducible SinDato() => T("rec.sindato", "sin datos");
 
-        /// <summary>
-        /// Ordena las opciones por impacto estimado: la de mayor impacto pasa a ser la principal (la que
-        /// el motor recomienda) y las demás quedan como alternativas para que el usuario elija.
-        /// </summary>
         protected static void ElegirMejorOpcion(BE.Recomendacion rec, params BE.OpcionRecomendacion[] opciones)
         {
             var ordenadas = opciones.Where(o => o != null).OrderByDescending(o => o.ImpactoEstimado).ToList();
@@ -53,14 +40,12 @@ namespace BLL.Inteligencia.Reglas
                 Parametros = parametros ?? new BE.ParametrosAccion()
             };
 
-        /// <summary>Lleva un descuento al múltiplo de 5 más cercano dentro de [mínimo, máximo].</summary>
         protected static decimal RedondearA5(decimal valor, decimal minimo, decimal maximo)
         {
             decimal r = System.Math.Round(valor / 5m, System.MidpointRounding.AwayFromZero) * 5m;
             return System.Math.Min(maximo, System.Math.Max(minimo, r));
         }
 
-        /// <summary>Precio de reposición promedio del catálogo (para prendas sin precio cargado).</summary>
         protected static decimal PrecioReposicionPromedio(BE.ContextoComercial ctx)
         {
             var conPrecio = ctx.Prendas.Where(p => p.PrecioReposicion.HasValue && p.PrecioReposicion.Value > 0).ToList();

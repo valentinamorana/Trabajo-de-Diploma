@@ -78,7 +78,7 @@ WardrobeFlow.slnx                         Solución de Visual Studio
 
 ### Opción 1: instalador (recomendada)
 
-Descargá el instalador `Instalador_WardrobeFlow_1.6.1.exe` desde la [última versión publicada](https://github.com/valentinamorana/Trabajo-de-Diploma/releases/latest). Incluye la aplicación, la base de datos con datos de prueba y SQL Server LocalDB. Si la PC no tiene ningún motor SQL Server, el instalador lo resuelve solo.
+Descargá el instalador `Instalador_WardrobeFlow_1.6.2.exe` desde la [última versión publicada](https://github.com/valentinamorana/Trabajo-de-Diploma/releases/latest). Incluye la aplicación, la base de datos con datos de prueba y SQL Server LocalDB. Si la PC no tiene ningún motor SQL Server, el instalador lo resuelve solo.
 
 Para varios usuarios de Windows que comparten la base, se recomienda SQL Server Express. El paso a paso está en el [tutorial de instalación de SQL Server](Instalador/Tutorial_SQL_Server.html).
 

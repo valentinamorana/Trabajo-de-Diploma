@@ -8,7 +8,7 @@ Desarrollado en C# / .NET Framework 4.7.2 / Windows Forms / SQL Server.
 
 **Materia:** Trabajo de Diploma, UAI 2026
 **Autora:** Valentina Morana
-**Versión actual:** 1.6.1, instalador firmado en [GitHub Releases](https://github.com/valentinamorana/Trabajo-de-Diploma/releases/tag/v1.6.1) (tag `v1.6.1`)
+**Versión actual:** 1.6.2, instalador firmado en [GitHub Releases](https://github.com/valentinamorana/Trabajo-de-Diploma/releases/tag/v1.6.2) (tag `v1.6.2`)
 **Documento de la tesis:** [docs/tesis.pdf](tesis.pdf) · **Diagramas UML:** [docs/diagramas](diagramas) (ver [Documentación y diagramas](#documentación-y-diagramas))
 
 ---
@@ -488,4 +488,4 @@ Desde la línea de comandos hay que usar el MSBuild de Visual Studio (`MSBuild.e
 
 1. Compilar la solución en modo **Release** (y `Instalador/DbInstaller` en Release).
 2. Ejecutar `Instalador/compilar-y-firmar.ps1`: descarga `Instalador/Redist/SqlLocalDB.msi` si falta (instalador oficial de SQL Server 2022 Express LocalDB, no se versiona), compila `WardrobeFlow_Setup.iss` con Inno Setup y firma el `.exe` con SignTool, o con `Set-AuthenticodeSignature` si no está el Windows SDK. Antes de compilar corre todas las pruebas. Usa el certificado de WardrobeFlow instalado en el almacén de Windows (o `wardrobeflow.pfx` en `%USERPROFILE%`, que no se versiona); si no hay ninguno, el instalador queda sin firmar. El certificado es autofirmado: Windows puede mostrarlo como editor desconocido.
-3. Sale un único archivo: `Instalador/Salida/Instalador_WardrobeFlow_1.6.1.exe` (el número sale de `MyAppVersion` del `.iss`) (~64 MB), con la aplicación, la base de datos, los datos de prueba y SQL Server LocalDB adentro. En un equipo sin ningún SQL Server, la opción por defecto instala LocalDB y sigue la instalación normal. Sobre una base existente, el instalador hace un backup, corre el script (que migra sin perder datos) y verifica que haya al menos un Administrador activo. La última versión publicada es la **1.6.1** (GitHub Releases, tag `v1.6.1`).
+3. Sale un único archivo: `Instalador/Salida/Instalador_WardrobeFlow_1.6.2.exe` (el número sale de `MyAppVersion` del `.iss`) (~64 MB), con la aplicación, la base de datos, los datos de prueba y SQL Server LocalDB adentro. En un equipo sin ningún SQL Server, la opción por defecto instala LocalDB y sigue la instalación normal. Sobre una base existente, el instalador hace un backup, corre el script (que migra sin perder datos) y verifica que haya al menos un Administrador activo. La última versión publicada es la **1.6.1** (GitHub Releases, tag `v1.6.1`).

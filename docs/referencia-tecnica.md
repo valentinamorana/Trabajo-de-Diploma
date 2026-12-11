@@ -60,7 +60,7 @@ GUI (WinForms MDI)
 
 La GUI nunca accede a DAL ni a Seguridad directamente. Toda la lógica de negocio y las validaciones viven en BLL. Los formularios solo capturan eventos, invocan BLL y muestran resultados.
 
-![Arquitectura: capas de la solución y sus dependencias](diagramas/Global%20-%20Soluci%C3%B3n%20por%20capas/Arquitectura%20%E2%80%94%20capas%20de%20la%20soluci%C3%B3n%20y%20sus%20dependencias.png)
+![Arquitectura: capas de la solución y sus dependencias](diagramas/EA/Global%20-%20Soluci%C3%B3n%20por%20capas/Arquitectura%20%E2%80%94%20capas%20de%20la%20soluci%C3%B3n%20y%20sus%20dependencias.png)
 
 ---
 
@@ -88,22 +88,22 @@ El documento completo del Trabajo de Diploma está en **[docs/tesis.pdf](tesis.p
 
 | Carpeta | Qué contiene |
 |---------|--------------|
-| [PN01 Armar pedido de prendas](diagramas/PN01%20-%20Armar%20pedido%20de%20prendas) | Actividad, casos de uso, modelo conceptual, clases, DER, patrón Command y 11 DSS |
-| [PN02 Comercialización de la suscripción](diagramas/PN02%20-%20Comercializaci%C3%B3n%20de%20la%20suscripci%C3%B3n) | Actividad, casos de uso, modelo conceptual, clases (con Chain of Responsibility), DER, patrón Builder y 13 DSS |
-| [PN03 Evaluar promociones comerciales](diagramas/PN03%20-%20Evaluar%20promociones%20comerciales) | Actividad, casos de uso, modelo conceptual, clases, DER, patrón Strategy y 25 DSS |
-| [PN04 Inspeccionar prendas devueltas](diagramas/PN04%20-%20Inspeccionar%20prendas%20devueltas) | Actividad, casos de uso, modelo conceptual, clases, DER, patrón State y 2 DSS |
-| [Solución por capas](diagramas/Global%20-%20Soluci%C3%B3n%20por%20capas) | Arquitectura y diagramas de clases de GUI, BLL, DAL, BE, Seguridad y Servicios |
-| [Modelo de datos](diagramas/Global%20-%20Modelo%20de%20Datos) | Modelo de datos de negocio (clientes y cobros, pedidos e inventario, promociones) y de seguridad |
-| [Navegación MDI](diagramas/Navegaci%C3%B3n%20MDI) | Menú principal, qué abre cada formulario y qué ve cada uno de los 10 roles |
-| [Instalador](diagramas/Instalador) | Casos de uso y actividad de la instalación y la desinstalación |
-| [A02 Informe PDF](diagramas/A02%20-%20Informe%20PDF%20(Factory%20Method)) | Patrón Factory Method para la exportación de reportes |
-| [A03 Serialización](diagramas/A03%20-%20Serializaci%C3%B3n) | Casos de uso, clases y 3 DSS de la serialización XML y JSON |
-| [T02.1 Login](diagramas/T02.1%20-%20Login) · [T02.2 Logout](diagramas/T02.2%20-%20Logout) · [T04 Perfiles](diagramas/T04%20-%20Gesti%C3%B3n%20de%20Perfiles) · [T05 Idiomas](diagramas/T05%20-%20M%C3%BAltiples%20Idiomas) · [T06a Bitácora](diagramas/T06a%20-%20Bit%C3%A1cora) · [T06b Control de cambios](diagramas/T06b%20-%20Control%20de%20Cambios) · [T07 Dígitos verificadores](diagramas/T07%20-%20D%C3%ADgitos%20Verificadores) · [T08 Backup](diagramas/T08%20-%20Backup%20y%20Restauraci%C3%B3n) | Módulos técnicos: casos de uso, clases, DER y DSS de cada uno |
+| [PN01 Armar pedido de prendas](diagramas/EA/PN01%20-%20Armar%20pedido%20de%20prendas) | Actividad, casos de uso, modelo conceptual, clases, DER, patrón Command y 11 DSS |
+| [PN02 Comercialización de la suscripción](diagramas/EA/PN02%20-%20Comercializaci%C3%B3n%20de%20la%20suscripci%C3%B3n) | Actividad, casos de uso, modelo conceptual, clases (con Chain of Responsibility), DER, patrón Builder y 13 DSS |
+| [PN03 Evaluar promociones comerciales](diagramas/EA/PN03%20-%20Evaluar%20promociones%20comerciales) | Actividad, casos de uso, modelo conceptual, clases, DER, patrón Strategy y 25 DSS |
+| [PN04 Inspeccionar prendas devueltas](diagramas/EA/PN04%20-%20Inspeccionar%20prendas%20devueltas) | Actividad, casos de uso, modelo conceptual, clases, DER, patrón State y 2 DSS |
+| [Solución por capas](diagramas/EA/Global%20-%20Soluci%C3%B3n%20por%20capas) | Arquitectura y diagramas de clases de GUI, BLL, DAL, BE, Seguridad y Servicios |
+| [Modelo de datos](diagramas/EA/Global%20-%20Modelo%20de%20Datos) | Modelo de datos de negocio (clientes y cobros, pedidos e inventario, promociones) y de seguridad |
+| [Navegación MDI](diagramas/EA/Navegaci%C3%B3n%20MDI) | Menú principal, qué abre cada formulario y qué ve cada uno de los 10 roles |
+| [Instalador](diagramas/EA/Instalador) | Casos de uso y actividad de la instalación y la desinstalación |
+| [A02 Informe PDF](diagramas/EA/A02%20-%20Informe%20PDF%20(Factory%20Method)) | Patrón Factory Method para la exportación de reportes |
+| [A03 Serialización](diagramas/EA/A03%20-%20Serializaci%C3%B3n) | Casos de uso, clases y 3 DSS de la serialización XML y JSON |
+| [T02.1 Login](diagramas/EA/T02%20-%20Gesti%C3%B3n%20de%20Usuarios%2C%20Login%2C%20Logout%20y%20Cambio%20de%20Clave) · [T02.2 Logout](diagramas/EA/T02%20-%20Gesti%C3%B3n%20de%20Usuarios%2C%20Login%2C%20Logout%20y%20Cambio%20de%20Clave) · [T04 Perfiles](diagramas/EA/T04%20-%20Gesti%C3%B3n%20de%20Perfiles%20de%20Usuario) · [T05 Idiomas](diagramas/EA/T05%20-%20Gesti%C3%B3n%20de%20M%C3%BAltiples%20Idiomas) · [T06a Bitácora](diagramas/EA/T06%20-%20Bit%C3%A1cora%20de%20Eventos%20y%20Control%20de%20Cambios) · [T06b Control de cambios](diagramas/EA/T06%20-%20Bit%C3%A1cora%20de%20Eventos%20y%20Control%20de%20Cambios) · [T07 Dígitos verificadores](diagramas/EA/T08%20-%20Gesti%C3%B3n%20de%20D%C3%ADgitos%20Verificadores) · [T08 Backup](diagramas/EA/T07%20-%20Gesti%C3%B3n%20de%20Backup%20y%20Restauraci%C3%B3n) | Módulos técnicos: casos de uso, clases, DER y DSS de cada uno |
 
 | | |
 |---|---|
-| ![Modelo de datos: clientes, suscripción y cobros](diagramas/Global%20-%20Modelo%20de%20Datos/Modelo%20de%20datos%20%E2%80%94%20Negocio%20-%20clientes%2C%20suscripci%C3%B3n%20y%20cobros.png) | ![Actividad: PN01 Armar pedido de prendas](diagramas/PN01%20-%20Armar%20pedido%20de%20prendas/Actividad%20%E2%80%94%20PN01%20Armar%20pedido%20de%20prendas.png) |
-| ![Patrón State: ciclo de vida de una prenda](diagramas/PN04%20-%20Inspeccionar%20prendas%20devueltas/Patr%C3%B3n%20State%20%E2%80%94%20Ciclo%20de%20vida%20de%20una%20prenda.png) | ![Navegación MDI: qué ve cada rol](diagramas/Navegaci%C3%B3n%20MDI/MDI%20%E2%80%94%20Qu%C3%A9%20ve%20cada%20rol%20(matriz).png) |
+| ![Modelo de datos: clientes, suscripción y cobros](diagramas/EA/Global%20-%20Modelo%20de%20Datos/Modelo%20de%20datos%20%E2%80%94%20Negocio%20-%20clientes%2C%20suscripci%C3%B3n%20y%20cobros.png) | ![Actividad: PN01 Armar pedido de prendas](diagramas/EA/PN01%20-%20Armar%20pedido%20de%20prendas/Actividad%20%E2%80%94%20PN01%20Armar%20pedido%20de%20prendas.png) |
+| ![Patrón State: ciclo de vida de una prenda](diagramas/EA/PN04%20-%20Inspeccionar%20prendas%20devueltas/Patr%C3%B3n%20State%20%E2%80%94%20Ciclo%20de%20vida%20de%20una%20prenda.png) | ![Navegación MDI: qué ve cada rol](diagramas/EA/Navegaci%C3%B3n%20MDI/MDI%20%E2%80%94%20Qu%C3%A9%20ve%20cada%20rol%20(matriz).png) |
 
 ---
 

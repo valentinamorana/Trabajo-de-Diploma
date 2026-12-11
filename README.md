@@ -27,7 +27,7 @@ Desarrollada en **C# sobre .NET Framework 4.7.2** con **Windows Forms** (interfa
 
 Hay 10 roles de usuario con permisos acotados a su función (Administrador, Auditor, Vendedor, Gerente Comercial, Caja, Depósito, Operador logístico, Gerente de Inventario, Administración comercial y Contabilidad).
 
-![Arquitectura por capas de la solución](docs/diagramas/Global%20-%20Soluci%C3%B3n%20por%20capas/Arquitectura%20%E2%80%94%20capas%20de%20la%20soluci%C3%B3n%20y%20sus%20dependencias.png)
+![Arquitectura por capas de la solución](docs/diagramas/EA/Global%20-%20Soluci%C3%B3n%20por%20capas/Arquitectura%20%E2%80%94%20capas%20de%20la%20soluci%C3%B3n%20y%20sus%20dependencias.png)
 
 ---
 
@@ -102,7 +102,7 @@ Las pruebas son una suite MSTest sobre `Tests.dll`, ejecutable desde el Explorad
 ## Documentación
 
 - **[Tesis (PDF)](docs/tesis.pdf)**: documento completo del Trabajo de Diploma, versión 1.6.2.
-- **[Diagramas UML](docs/diagramas)**: casos de uso, actividades, clases, modelo de datos y diagramas de secuencia por proceso y módulo, exportados de Enterprise Architect. En [Generados desde el código](docs/diagramas/Generados%20desde%20el%20c%C3%B3digo) están los diagramas de clases, DER y roles armados a partir del código fuente.
+- **[Diagramas UML](docs/diagramas)**: casos de uso, actividades, clases, modelo de datos y diagramas de secuencia por proceso y módulo, exportados de Enterprise Architect. En [Generados desde el código](docs/diagramas/Desde%20el%20codigo) están los diagramas de clases, DER y roles armados a partir del código fuente.
 - **[Referencia técnica y funcional](docs/referencia-tecnica.md)**: detalle de cada módulo, reglas de negocio, fórmulas de los indicadores, serialización, backups, usabilidad y multiidioma.
 
 ---

@@ -48,6 +48,11 @@ namespace BLL
                     "{0} no tiene un plan de suscripción asignado. No corresponde procesar un cobro.",
                     cliente.NombreCompleto);
 
+            if (cliente.EstaPausada)
+                throw new BE.AppException("err.bll.cobro.suscripcion_pausada",
+                    "La suscripción de {0} está pausada: reanúdela desde Suscriptores → Renovación de Suscripción antes de cobrar.",
+                    cliente.NombreCompleto);
+
             if (dalCliente.TieneContratacionPendiente(cliente.IdCliente))
                 throw new BE.AppException("err.bll.cobro.contratacion_pendiente",
                     "{0} tiene una contratación pendiente de pago: la suscripción se define cuando Caja la cobre o la cancele.",
@@ -96,7 +101,7 @@ namespace BLL
         {
             var pendientes = dalCliente.ObtenerIdsConContratacionPendiente();
             return dalCliente.ObtenerTodos()
-                .Where(c => c.TienePlan() && c.RequiereGestionDeVencimiento() && !pendientes.Contains(c.IdCliente))
+                .Where(c => c.TienePlan() && !c.EstaPausada && c.RequiereGestionDeVencimiento() && !pendientes.Contains(c.IdCliente))
                 .ToList();
         }
 

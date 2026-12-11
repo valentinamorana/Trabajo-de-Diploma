@@ -40,6 +40,8 @@ namespace BLL
             if (string.IsNullOrWhiteSpace(motivo))
                 throw new BE.AppException("err.bll.sugerenciapromocion.motivo_requerido",
                     "Debe indicar el motivo de la sugerencia.");
+            ValidarLargoMotivo(motivo, "err.bll.sugerenciapromocion.motivo_largo",
+                "El motivo de la sugerencia no puede superar los {0} caracteres.");
 
             tasaRetencion = Math.Round(tasaRetencion, 2, MidpointRounding.AwayFromZero);
             if (tasaRetencion <= 0 || tasaRetencion > 100)
@@ -94,6 +96,8 @@ namespace BLL
             if (string.IsNullOrWhiteSpace(motivo))
                 throw new BE.AppException("err.bll.sugerenciapromocion.motivodescarte_requerido",
                     "Debe indicar el motivo por el que se descarta la sugerencia.");
+            ValidarLargoMotivo(motivo, "err.bll.sugerenciapromocion.motivodescarte_largo",
+                "El motivo del descarte no puede superar los {0} caracteres.");
 
             if (!dalSugerencia.Descartar(idSugerencia, motivo.Trim(), DateTime.Now))
                 throw new BE.AppException("err.bll.promocion.sugerencia_evaluada",
@@ -103,6 +107,14 @@ namespace BLL
                 BE.Criticidad.Baja);
             bitacoraNeg.Registrar(BE.TipoEventoNegocio.Cancelacion,
                 $"Administración descartó la sugerencia de promoción #{idSugerencia}: {motivo.Trim()}");
+        }
+
+        public const int LargoMaximoMotivo = 500;
+
+        private static void ValidarLargoMotivo(string motivo, string clave, string mensaje)
+        {
+            if (motivo != null && motivo.Trim().Length > LargoMaximoMotivo)
+                throw new BE.AppException(clave, mensaje, LargoMaximoMotivo);
         }
     }
 }

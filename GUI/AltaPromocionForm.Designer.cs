@@ -99,7 +99,7 @@ namespace GUI
             this.lblValor.Text = "Valor:";
             this.numValor.DecimalPlaces = 2;
             this.numValor.Location = new System.Drawing.Point(322, 131);
-            this.numValor.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            this.numValor.Maximum = new decimal(new int[] { 999999, 0, 0, 0 });
             this.numValor.Name = "numValor";
             this.numValor.Size = new System.Drawing.Size(106, 20);
             this.numValor.TabIndex = 12;

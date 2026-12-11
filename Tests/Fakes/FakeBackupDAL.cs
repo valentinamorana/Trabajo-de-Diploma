@@ -25,9 +25,11 @@ namespace Tests.Fakes
         // si no se llegó a restaurar.
         public byte[] ContenidoRestaurado { get; private set; }
         public int VecesRestaurado { get; private set; }
+        public Exception ErrorAlRestaurar { get; set; }
 
         public void RestaurarBackup(string rutaOrigen)
         {
+            if (ErrorAlRestaurar != null) throw ErrorAlRestaurar;
             VecesRestaurado++;
             ContenidoRestaurado = System.IO.File.ReadAllBytes(rutaOrigen);
         }

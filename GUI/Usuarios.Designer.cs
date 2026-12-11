@@ -491,7 +491,8 @@ namespace GUI
             this.lblNacimiento.Text      = "Fecha de nacimiento:";
 
             this.dtpNacimiento.Checked      = false;
-            this.dtpNacimiento.Format       = DateTimePickerFormat.Short;
+            this.dtpNacimiento.Format       = DateTimePickerFormat.Custom;
+            this.dtpNacimiento.CustomFormat = "dd/MM/yyyy";
             this.dtpNacimiento.Location     = new Point(16, 248);
             this.dtpNacimiento.Name         = "dtpNacimiento";
             this.dtpNacimiento.ShowCheckBox = true;

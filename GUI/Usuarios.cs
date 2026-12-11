@@ -512,7 +512,12 @@ namespace GUI
 
             var actual = _usuarios.Find(x => x.Id == _idSeleccionado);
             string rolSel = (cmbRol.SelectedItem as RolItem)?.Value;
-            bool huboCambio = false;
+            bool rolDistinto = RolDistinto(rolSel, actual?.Perfil);
+            bool rolConfirmado = rolDistinto && ConfirmarSiNo(Tr("conf.adminusr.cambiarrol",
+                    "¿Cambiar el rol de '{0}' a '{1}'?\n\nSus permisos cambian en el próximo ingreso.",
+                    new object[] { txtUsername.Text.Trim(), cmbRol.SelectedItem?.ToString() }),
+                    Tr("conf.adminusr.cambiarrol.titulo", "Cambiar rol"), porDefectoNo: true);
+            bool datosGuardados = false;
             try
             {
                 DateTime? fnac = dtpNacimiento.Checked ? (DateTime?)dtpNacimiento.Value.Date : null;
@@ -521,28 +526,30 @@ namespace GUI
                 {
                     usuarioBLL.Modificar(this.Text, _idSeleccionado,
                         txtNombre.Text, txtApellido.Text, txtUsername.Text, fnac, txtEmail.Text);
-                    huboCambio = true;
+                    datosGuardados = true;
                 }
                 catch (BE.AppException ex) when (ex.Clave == "err.bll.usuario.sin_cambios") { }
 
-                if (!string.IsNullOrWhiteSpace(rolSel) && actual != null
-                    && !string.Equals(rolSel, actual.Perfil, StringComparison.OrdinalIgnoreCase))
+                if (DebeCambiarRol(rolDistinto, rolConfirmado))
                 {
                     usuarioBLL.CambiarRol(this.Text, _idSeleccionado, rolSel);
                     GUI.Menu.RefrescarSeguridadAbierta();
-                    huboCambio = true;
                 }
 
-                if (!huboCambio)
-                { MostrarError(Tr("err.bll.usuario.sin_cambios", "No hay cambios para guardar.")); return; }
+                var resultado = ResolverGuardado(datosGuardados, rolDistinto, rolConfirmado);
+                string texto = Tr(resultado.Clave, resultado.TextoEs);
+                if (resultado.EsError) MostrarError(texto);
+                else MostrarOk(texto);
 
-                MostrarOk(Tr("msg.adminusr.guardado", "Datos del usuario actualizados correctamente."));
-                int editado = _idSeleccionado;
-                CargarDatos(txtBuscar.Text, u => u.Id == editado);
+                if (resultado.Recargar)
+                {
+                    int editado = _idSeleccionado;
+                    CargarDatos(txtBuscar.Text, u => u.Id == editado);
+                }
             }
             catch (Exception ex)
             {
-                if (huboCambio)
+                if (datosGuardados)
                 {
                     int editado = _idSeleccionado;
                     CargarDatos(txtBuscar.Text, u => u.Id == editado);
@@ -552,6 +559,31 @@ namespace GUI
                 }
                 else MostrarError(ex);
             }
+        }
+
+        internal static bool RolDistinto(string rolSeleccionado, string rolActual)
+            => !string.IsNullOrWhiteSpace(rolSeleccionado) && rolActual != null
+               && !string.Equals(rolSeleccionado, rolActual, StringComparison.OrdinalIgnoreCase);
+
+        internal static bool DebeCambiarRol(bool rolDistinto, bool rolConfirmado)
+            => rolDistinto && rolConfirmado;
+
+        internal static (string Clave, string TextoEs, bool EsError, bool Recargar) ResolverGuardado(
+            bool datosGuardados, bool rolDistinto, bool rolConfirmado)
+        {
+            if (rolDistinto && !rolConfirmado)
+                return datosGuardados
+                    ? ("msg.adminusr.guardado_rolnocambiado",
+                       "Datos del usuario actualizados. El rol no se cambió porque no se confirmó el cambio.",
+                       false, true)
+                    : ("msg.adminusr.rolnocambiado",
+                       "No se guardaron cambios: el rol no se cambió porque no se confirmó el cambio.",
+                       true, true);
+
+            if (datosGuardados || DebeCambiarRol(rolDistinto, rolConfirmado))
+                return ("msg.adminusr.guardado", "Datos del usuario actualizados correctamente.", false, true);
+
+            return ("err.bll.usuario.sin_cambios", "No hay cambios para guardar.", true, false);
         }
 
         private void Alta()

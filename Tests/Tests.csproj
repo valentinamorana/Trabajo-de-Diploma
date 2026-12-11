@@ -39,6 +39,7 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="Microsoft.VisualStudio.QualityTools.UnitTestFramework">
       <HintPath>C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\PublicAssemblies\Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll</HintPath>
       <Private>False</Private>
@@ -111,6 +112,10 @@
     <Compile Include="SerializacionVersionesTests.cs" />
     <Compile Include="ClienteSerializacionTests.cs" />
     <Compile Include="CorreccionesRecorridoTests.cs" />
+    <Compile Include="CorreccionesPromocionesTests.cs" />
+    <Compile Include="CorreccionesSuscripcionTests.cs" />
+    <Compile Include="CorreccionesUsuariosTests.cs" />
+    <Compile Include="CorreccionesBackupPdfTests.cs" />
     <Compile Include="SerializadorCsvTests.cs" />
     <Compile Include="PanelAlertasTests.cs" />
     <Compile Include="MenuVisibilidadTests.cs" />

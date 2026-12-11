@@ -90,7 +90,9 @@ namespace GUI.Exportacion
             {
                 var doc = new Document(tamanio, 30, 30, 30, 40);
                 var writer = PdfWriter.GetInstance(doc, fs);
-                writer.PageEvent = new PiePagina(string.Format(T("bit.pdf.pagina", "WardrobeFlow: Página {0}"), "{0}"));
+                writer.PageEvent = new PiePagina(string.Format(
+                    T("bit.pdf.pagina.total", "WardrobeFlow {0} · Página {1} de {2}"),
+                    VersionAplicacion(), PiePagina.MarcaPagina, PiePagina.MarcaTotal));
                 doc.AddTitle(reporte.Titulo ?? "");
                 doc.AddCreator("WardrobeFlow");
                 doc.AddSubject(origen ?? "");
@@ -252,13 +254,40 @@ namespace GUI.Exportacion
             }
         }
 
+        internal static string VersionAplicacion()
+        {
+            var v = typeof(ExportadorPdf).Assembly.GetName().Version;
+            return $"{v.Major}.{v.Minor}.{v.Build}";
+        }
+
         private sealed class PiePagina : PdfPageEventHelper
         {
+            public const string MarcaPagina = "{1}";
+            public const string MarcaTotal  = "{2}";
+            private const float Tamanio = 8f;
+            private const float Descenso = 4f;
+
             private readonly string _formato;
-            public PiePagina(string formato) { _formato = formato; }
+            private readonly string _sufijo;
+            private PdfTemplate _total;
+            private int _ultimaPagina;
+
+            public PiePagina(string formato)
+            {
+                _formato = formato;
+                int corte = formato.IndexOf(MarcaTotal, StringComparison.Ordinal);
+                _sufijo = corte < 0 ? string.Empty : formato.Substring(corte + MarcaTotal.Length);
+            }
+
+            public override void OnOpenDocument(PdfWriter writer, Document document)
+            {
+                float ancho = Base(Fuentes.Normal).GetWidthPoint("99999" + _sufijo, Tamanio) + Tamanio;
+                _total = writer.DirectContent.CreateTemplate(ancho, Tamanio + 2 * Descenso);
+            }
 
             public override void OnEndPage(PdfWriter writer, Document document)
             {
+                _ultimaPagina = writer.PageNumber;
                 var cb = writer.DirectContent;
                 float y = document.BottomMargin - 14;
                 cb.SetColorStroke(VinoOscuro);
@@ -266,9 +295,25 @@ namespace GUI.Exportacion
                 cb.MoveTo(document.LeftMargin, y + 10);
                 cb.LineTo(document.PageSize.Width - document.RightMargin, y + 10);
                 cb.Stroke();
-                ColumnText.ShowTextAligned(cb, Element.ALIGN_LEFT,
-                    new Phrase(_formato.Replace("{0}", writer.PageNumber.ToString()), Fuente(Fuentes.Normal, 8, VinoMedio)),
-                    document.LeftMargin, y, 0);
+
+                var fuente = Fuente(Fuentes.Normal, Tamanio, VinoMedio);
+                string texto = _formato.Replace(MarcaPagina, writer.PageNumber.ToString());
+                int corte = texto.IndexOf(MarcaTotal, StringComparison.Ordinal);
+                string antes = corte < 0 ? texto : texto.Substring(0, corte);
+                ColumnText.ShowTextAligned(cb, Element.ALIGN_LEFT, new Phrase(antes, fuente), document.LeftMargin, y, 0);
+                if (corte < 0 || _total == null) return;
+
+                float x = document.LeftMargin + fuente.BaseFont.GetWidthPoint(antes, Tamanio);
+                cb.AddTemplate(_total, x, y - Descenso);
+            }
+
+            public override void OnCloseDocument(PdfWriter writer, Document document)
+            {
+                if (_total == null) return;
+                string total = _ultimaPagina.ToString();
+                ColumnText.ShowTextAligned(_total, Element.ALIGN_LEFT,
+                    new Phrase(total + _sufijo.Replace(MarcaPagina, total), Fuente(Fuentes.Normal, Tamanio, VinoMedio)),
+                    0, Descenso, 0);
             }
         }
 

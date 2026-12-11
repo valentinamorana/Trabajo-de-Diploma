@@ -56,6 +56,10 @@ namespace Capturas
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            var culturaNegocio = new System.Globalization.CultureInfo("es-AR", false);
+            culturaNegocio.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culturaNegocio;
+            Thread.CurrentThread.CurrentCulture = culturaNegocio;
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += (s, e) => Anotar("  excepción en la pantalla: " + e.Exception.Message);
 
@@ -205,7 +209,10 @@ namespace Capturas
             foreach (var t in Todos(f).OfType<TextBoxBase>()) t.SelectionLength = 0;
             using (var bmp = new Bitmap(f.Width, f.Height))
             {
-                f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+                if (f.GetType().Name == "Login")
+                    using (var g = Graphics.FromImage(bmp)) { IntPtr hdc = g.GetHdc(); PrintWindow(f.Handle, hdc, 2); g.ReleaseHdc(hdc); }
+                else
+                    f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
                 bmp.Save(Path.Combine(_carpeta, nombre + ".png"), ImageFormat.Png);
             }
             Anotar("  ok: " + nombre + ".png (" + f.Width + "x" + f.Height + ")");
@@ -217,6 +224,7 @@ namespace Capturas
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int n);
         [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
         private delegate bool EnumWindowsProc(IntPtr h, IntPtr p);
 
         private static void Vigilar()
@@ -385,6 +393,43 @@ namespace Capturas
             Anotar("  botón «" + (b?.Text ?? texto) + "»: " + (b == null ? "no está" : b.Enabled ? "habilitado" : "deshabilitado"));
         };
 
+        private static Action<Form> PrimerItem(string nombre) => f =>
+        {
+            var l = Control<ListView>(f, nombre);
+            if (l == null || l.Items.Count == 0) { Anotar("  aviso: la lista " + nombre + " está vacía"); return; }
+            l.Focus();
+            l.Items[0].Selected = true;
+            l.Items[0].Focused = true;
+        };
+
+        private static Action<Form> OtroItem(string nombre) => f =>
+        {
+            var cb = Control<ComboBox>(f, nombre);
+            if (cb == null || cb.Items.Count < 2) { Anotar("  aviso: el combo " + nombre + " no tiene otra opción"); return; }
+            cb.SelectedIndex = cb.SelectedIndex == 0 ? 1 : 0;
+        };
+
+        private static BE.SugerenciaPromocion SugerenciaPrecioPromocional()
+        {
+            var bll = new BLL.SugerenciaPromocion();
+            var s = bll.ObtenerPendientes().FirstOrDefault(x => x.TipoDescuentoSugerido == BE.TipoDescuento.PrecioPromocional && x.AplicaAPlan());
+            if (s != null) return s;
+            Sesion("gcomercial");
+            int id = bll.RegistrarSugerencia("Capturas", BE.OrigenMetrica.Abandono, 2,
+                "Retener a los clientes del plan Estándar con un precio promocional durante la temporada baja.",
+                BE.TipoDescuento.PrecioPromocional, 120000m, 20m);
+            Sesion("admcomercial");
+            Anotar("  sugerencia de ejemplo con precio promocional: #" + id);
+            return bll.ObtenerPorId(id);
+        }
+
+        private static void BackupDeEjemplo()
+        {
+            if (BLL.Backup.ObtenerBackups().Count > 0) return;
+            var r = new BLL.Backup().HacerBackupAutomatico(BLL.OrigenBackup.Login);
+            Anotar("  backup de ejemplo: " + r.Estado + " " + (r.Ruta ?? r.Motivo));
+        }
+
         private static int IdUsuario(string username) => new DAL.Usuario().ObtenerPorUsername(username).Id;
 
         private static object Modo(string valor) => Enum.Parse(Tipo("ModoCambioClave"), valor);
@@ -428,6 +473,8 @@ namespace Capturas
                 () => (Form)Activator.CreateInstance(Tipo("ReporteNegocioForm"), BLL.MenuVisibilidad.ReporteDelItem("analisisAbandonoToolStripMenuItem").Value), Clic("Generar"));
             yield return new Captura { Nombre = "GUI — CU03-GER Analizar Métricas", Usuario = "gcomercial", Crear = F("SugerirPromocionForm"), AbreDialogo = Clic("btnAnalizar") };
             yield return C("GUI — CU01-ADM Gestionar Promociones", "admcomercial", F("PromocionesAdministracionForm"), FilaIndice(0, "dgvPromociones"));
+            yield return C("GUI — CU01-ADM Gestionar Promociones (alta con precio promocional)", "admcomercial",
+                () => F("AltaPromocionForm", SugerenciaPrecioPromocional(), null)());
             yield return C("GUI — CU01-CONT Analizar Promoción", "contable", F("PromocionesContabilidadForm"), FilaIndice(0, "dgvPromociones"));
             yield return C("GUI — CU07-VEN Solicitar Baja de Promoción", "vendedor", F("PromocionesVigentesForm"), FilaIndice(0, "dgvPromociones"));
             yield return C("GUI — CU02-ADM Atender Solicitud de Baja", "admcomercial", F("PromocionesAdministracionForm"), FilaIndice(0, "dgvSolicitudes"));
@@ -457,6 +504,12 @@ namespace Capturas
             };
             yield return C("GUI — CU12-SIS Crear usuario", "admin", F("Usuarios"), Pestana("Datos administrativos"));
             yield return C("GUI — CU13-SIS Modificar usuario", "admin", F("Usuarios"), Pestana("Datos administrativos"), Fila("vendedor"));
+            yield return new Captura
+            {
+                Nombre = "GUI — CU13-SIS Modificar usuario (confirmación del rol)", Usuario = "admin", Crear = F("Usuarios"),
+                Pasos = new[] { Pestana("Datos administrativos"), Fila("vendedor"), OtroItem("cmbRol") },
+                AbreDialogo = Clic("btnGuardar")
+            };
             yield return C("GUI — CU14-SIS Dar de baja usuario", "admin", F("Usuarios"), Pestana("Cuentas"), Fila("auditor"));
             yield return C("GUI — CU15-SIS Consultar usuarios", "admin", F("Usuarios"), Pestana("Cuentas"));
             yield return new Captura
@@ -472,7 +525,13 @@ namespace Capturas
             yield return C("GUI — CU04-SIS Gestión de múltiples idiomas", "admin", F("FormIdiomas"), FilaIndice(0, "dgvIdiomas"));
             yield return C("GUI — CU05-SIS Consulta de bitácora", "auditor", F("Bitacora", (object)null));
             yield return C("GUI — CU06-SIS Control de cambios de usuarios", "admin", () => F("VersionHistorialForm", IdUsuario("vendedor"))(), FilaIndice(0));
-            yield return C("GUI — CU08-SIS Backup y restauración", "admin", F("BackupForm"));
+            yield return C("GUI — CU08-SIS Generar backup", "admin", F("BackupForm"));
+            yield return new Captura
+            {
+                Nombre = "GUI — CU21-SIS Restaurar backup", Usuario = "admin", Crear = F("BackupForm"),
+                Antes = BackupDeEjemplo,
+                Pasos = new[] { PrimerItem("lstBackups"), VerificarHabilitado("Restaurar") }
+            };
             yield return C("GUI — CU07-SIS Diagnóstico de integridad", "admin", F("DiagnosticoIntegridadForm"));
             yield return new Captura
             {

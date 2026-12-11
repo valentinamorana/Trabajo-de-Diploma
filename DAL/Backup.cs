@@ -160,7 +160,7 @@ namespace DAL
 
         public DateTime? ObtenerFechaBackup(string rutaArchivo)
         {
-            if (string.IsNullOrEmpty(_cadenaConexionMaster) || !File.Exists(rutaArchivo))
+            if (string.IsNullOrEmpty(_cadenaConexionMaster) || !File.Exists(rutaArchivo) || EsArchivoCifrado(rutaArchivo))
                 return null;
             try
             {
@@ -187,6 +187,9 @@ namespace DAL
             }
             return null;
         }
+
+        private static bool EsArchivoCifrado(string rutaArchivo)
+            => string.Equals(Path.GetExtension(rutaArchivo), ".wfbak", StringComparison.OrdinalIgnoreCase);
 
         public List<BE.CambioPosterior> ContarCambiosPosterioresA(DateTime fecha)
         {

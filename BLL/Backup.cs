@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -304,7 +305,38 @@ namespace BLL
 
         public DateTime? ObtenerFechaBackup(string rutaArchivo)
         {
+            if (EsCifrado(rutaArchivo) && File.Exists(rutaArchivo))
+                return FechaBackupCifrado(rutaArchivo, DateTime.Now);
             return _dal.ObtenerFechaBackup(rutaArchivo);
+        }
+
+        private static readonly Regex MarcaFechaEnNombre = new Regex(@"(?:^|_)(\d{14})(?=_|$)");
+
+        public static DateTime FechaBackupCifrado(string rutaArchivo, DateTime ahora)
+        {
+            DateTime escritura = File.GetLastWriteTime(rutaArchivo);
+            string nombre = Path.GetFileNameWithoutExtension(rutaArchivo) ?? string.Empty;
+
+            Match marca = MarcaFechaEnNombre.Match(nombre);
+            if (marca.Success &&
+                DateTime.TryParseExact(marca.Groups[1].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture,
+                                       DateTimeStyles.None, out DateTime fechaNombre))
+                return fechaNombre;
+
+            if (EsAutomatico(nombre))
+            {
+                int dia = Array.IndexOf(DiasSemana, nombre.Substring(PrefijoAutomatico.Length).ToLowerInvariant());
+                if (dia >= 0)
+                {
+                    bool escrituraValida = escritura <= ahora;
+                    DateTime diaDelNombre = (escrituraValida ? escritura : ahora).Date;
+                    while ((int)diaDelNombre.DayOfWeek != dia) diaDelNombre = diaDelNombre.AddDays(-1);
+                    if (escrituraValida && escritura < diaDelNombre.AddDays(2)) return escritura;
+                    return diaDelNombre;
+                }
+            }
+
+            return escritura;
         }
 
         public List<BE.CambioPosterior> ObtenerCambiosDesde(DateTime? fechaBackup)
@@ -329,7 +361,47 @@ namespace BLL
                 RestaurarBackupSinBloqueo(modulo, rutaArchivo, claveCifrado);
         }
 
+        public const string RestauracionFallidaPrefijo = BE.ActividadesBitacora.RestauracionFallidaPrefijo;
+
         private void RestaurarBackupSinBloqueo(string modulo, string rutaArchivo, string claveCifrado)
+        {
+            bool sinVerificacion;
+            try
+            {
+                sinVerificacion = RestaurarArchivo(rutaArchivo, claveCifrado);
+            }
+            catch (Exception ex)
+            {
+                RegistrarFalloRestauracion(modulo, rutaArchivo, claveCifrado, ex);
+                throw;
+            }
+
+            _bitacora.Registrar(modulo,
+                $"{BE.ActividadesBitacora.BaseDeDatosRestauradaPrefijo}'{Path.GetFileName(rutaArchivo)}'",
+                BE.Criticidad.Alta);
+            if (sinVerificacion)
+                _bitacora.Registrar(modulo,
+                    $"{BE.ActividadesBitacora.BackupSinVerificacionPrefijo}'{Path.GetFileName(rutaArchivo)}'",
+                    BE.Criticidad.Alta);
+        }
+
+        private void RegistrarFalloRestauracion(string modulo, string rutaArchivo, string claveCifrado, Exception ex)
+        {
+            try
+            {
+                string motivo = ex.Message ?? string.Empty;
+                if (!string.IsNullOrEmpty(claveCifrado))
+                    motivo = motivo.Replace(claveCifrado, "***");
+                string actividad = $"{RestauracionFallidaPrefijo}'{Path.GetFileName(rutaArchivo ?? string.Empty)}': {motivo}";
+                _bitacora.Registrar(modulo, actividad, BE.Criticidad.Alta);
+            }
+            catch (Exception exBitacora)
+            {
+                System.Diagnostics.Trace.TraceError("[Backup.RegistrarFalloRestauracion] " + exBitacora.Message);
+            }
+        }
+
+        private bool RestaurarArchivo(string rutaArchivo, string claveCifrado)
         {
             bool sinVerificacion = false;
             if (EsCifrado(rutaArchivo))
@@ -367,14 +439,7 @@ namespace BLL
             {
                 _dal.RestaurarBackup(rutaArchivo);
             }
-
-            _bitacora.Registrar(modulo,
-                $"{BE.ActividadesBitacora.BaseDeDatosRestauradaPrefijo}'{Path.GetFileName(rutaArchivo)}'",
-                BE.Criticidad.Alta);
-            if (sinVerificacion)
-                _bitacora.Registrar(modulo,
-                    $"{BE.ActividadesBitacora.BackupSinVerificacionPrefijo}'{Path.GetFileName(rutaArchivo)}'",
-                    BE.Criticidad.Alta);
+            return sinVerificacion;
         }
 
         private static void DescifrarAutomatico(string rutaArchivo, string tempPlano)

@@ -585,6 +585,7 @@ namespace GUI
                 new { Es = BE.ActividadesBitacora.BackupAutomaticoGeneradoPrefijo, Key = "dash.act.backupauto"     },
                 new { Es = BE.ActividadesBitacora.BackupAutomaticoFallidoPrefijo,  Key = "dash.act.backupautofail" },
                 new { Es = BE.ActividadesBitacora.BaseDeDatosRestauradaPrefijo,   Key = "dash.act.dbrestore"     },
+                new { Es = BE.ActividadesBitacora.RestauracionFallidaPrefijo,     Key = "dash.act.restorefail"   },
                 new { Es = BE.ActividadesBitacora.BackupSinVerificacionPrefijo,   Key = "dash.act.backupnomac"   },
                 new { Es = BE.ActividadesBitacora.BackupPrevioDemoPrefijo,        Key = "dash.act.backupdemo"    },
                 new { Es = BE.ActividadesBitacora.DatosDemoRestablecidosPrefijo,  Key = "dash.act.demoreset"     },

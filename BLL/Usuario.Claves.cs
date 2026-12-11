@@ -50,6 +50,8 @@ namespace BLL
                 throw new BE.AppException("err.bll.usuario.clave_igual_actual",
                     "La nueva contraseña no puede ser igual a la actual.");
 
+            versionUsuario.GrabarVersion(u.Id, u.Username, DetalleCambioClavePropia);
+
             string hash = Encriptador.Hash(claveNueva);
             usuarioDAL.CambiarClave(u.Id, hash);
 

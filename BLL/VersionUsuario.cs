@@ -13,6 +13,7 @@ namespace BLL
         private readonly System.Func<int, BE.Memento.IMemento>   _obtenerVersion;
         private readonly System.Action<int, BE.Memento.IMemento> _guardarVersion;
         private readonly System.Func<int, List<BE.VersionUsuario>> _obtenerHistorial;
+        private readonly System.Action _asegurarIntegridad;
 
         public VersionUsuario()
         {
@@ -21,6 +22,7 @@ namespace BLL
             _obtenerVersion   = caretaker.Obtener;
             _guardarVersion   = caretaker.Guardar;
             _obtenerHistorial = _dalVersion.ObtenerPorUsuario;
+            _asegurarIntegridad = Configuracion.AsegurarIntegridadUsuarios;
         }
 
         internal VersionUsuario(DAL.Interfaces.IUsuarioDAL dalUsuario,
@@ -32,12 +34,20 @@ namespace BLL
                                 System.Func<int, BE.Memento.IMemento> obtenerVersion,
                                 System.Action<int, BE.Memento.IMemento> guardarVersion,
                                 System.Func<int, List<BE.VersionUsuario>> obtenerHistorial)
+            : this(dalUsuario, obtenerVersion, guardarVersion, obtenerHistorial, null) { }
+
+        internal VersionUsuario(DAL.Interfaces.IUsuarioDAL dalUsuario,
+                                System.Func<int, BE.Memento.IMemento> obtenerVersion,
+                                System.Action<int, BE.Memento.IMemento> guardarVersion,
+                                System.Func<int, List<BE.VersionUsuario>> obtenerHistorial,
+                                System.Action asegurarIntegridad)
         {
             _dalUsuario       = dalUsuario;
             _obtenerVersion   = obtenerVersion;
             _guardarVersion   = guardarVersion;
             _obtenerHistorial = obtenerHistorial
                 ?? new System.Func<int, List<BE.VersionUsuario>>(_dalVersion.ObtenerPorUsuario);
+            _asegurarIntegridad = asegurarIntegridad ?? (() => { });
         }
 
         internal void GrabarVersion(int idUsuario, string actor, string detalle)
@@ -58,6 +68,8 @@ namespace BLL
         {
             BLLHelper.ExigirAdministrador("err.bll.version.sin_permiso",
                 "Solo un Administrador puede restaurar una versión histórica de un usuario.");
+
+            _asegurarIntegridad();
 
             var memento = _obtenerVersion(idVersion) as BE.VersionUsuario;
             if (memento == null)
@@ -183,6 +195,8 @@ namespace BLL
         {
             BLLHelper.ExigirAdministrador("err.bll.version.sin_permiso",
                 "Solo un Administrador puede restaurar una versión histórica de un usuario.");
+
+            _asegurarIntegridad();
 
             ValidarArchivo(archivo);
             ValidarPertenencia(archivo);

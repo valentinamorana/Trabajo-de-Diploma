@@ -82,7 +82,8 @@ namespace GUI
             this.lblFechaNacimiento.Size = new System.Drawing.Size(340, 15);
             this.lblFechaNacimiento.TabIndex = 8;
             this.lblFechaNacimiento.Text = "Fecha de Nacimiento *";
-            this.dtpFechaNacimiento.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpFechaNacimiento.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpFechaNacimiento.CustomFormat = "dd/MM/yyyy";
             this.dtpFechaNacimiento.Location = new System.Drawing.Point(16, 246);
             this.dtpFechaNacimiento.Name = "dtpFechaNacimiento";
             this.dtpFechaNacimiento.Size = new System.Drawing.Size(340, 20);
@@ -124,7 +125,8 @@ namespace GUI
             this.chkVencimiento.TabIndex = 16;
             this.chkVencimiento.Text = "Fecha de Vencimiento";
             this.chkVencimiento.CheckedChanged += new System.EventHandler(this.ChkVencimiento_CheckedChanged);
-            this.dtpVencimiento.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpVencimiento.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpVencimiento.CustomFormat = "dd/MM/yyyy";
             this.dtpVencimiento.Location = new System.Drawing.Point(16, 408);
             this.dtpVencimiento.Name = "dtpVencimiento";
             this.dtpVencimiento.Size = new System.Drawing.Size(340, 20);

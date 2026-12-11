@@ -24,6 +24,7 @@ namespace BE
         public const string BackupAutomaticoFallidoPrefijo  = "Backup automático fallido: ";
         public static string SufijoOrigenBackup(string origen) => $"(origen: {origen})";
         public const string BaseDeDatosRestauradaPrefijo   = "Base de datos restaurada desde ";
+        public const string RestauracionFallidaPrefijo     = "Restauración de backup fallida: ";
         public const string BackupPrevioDemoPrefijo        = "Backup previo a restablecer los datos de demo generado: ";
         public const string DatosDemoRestablecidosPrefijo  = "Datos de demo restablecidos; backup previo: ";
         public const string BackupSinVerificacionPrefijo   = "Backup restaurado sin verificación de integridad (formato v1, sin HMAC): ";

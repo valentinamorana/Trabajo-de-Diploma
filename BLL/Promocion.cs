@@ -298,6 +298,8 @@ namespace BLL
         {
             ExigirTexto(motivo, "err.bll.promocion.motivobaja_admin_requerido",
                 "Debe indicar el motivo por el que se da de baja la promoción.");
+            ExigirLargoMaximo(motivo, LargoMaximoMotivo, "err.bll.promocion.motivobaja_admin_largo",
+                "El motivo de la baja no puede superar los {0} caracteres.");
             DarDeBaja(modulo, promocion, motivo.Trim(), motivo.Trim());
         }
 
@@ -337,6 +339,8 @@ namespace BLL
                 throw new BE.AppException("err.bll.promocion.solicitud_ya_pendiente",
                     "La promoción ya tiene una solicitud de baja pendiente: Administración todavía no la atendió.");
             ExigirTexto(motivo, "err.bll.promocion.motivobaja_requerido", "Debe indicar el motivo de la baja sugerida.");
+            ExigirLargoMaximo(motivo, LargoMaximoMotivo, "err.bll.promocion.motivobaja_largo",
+                "El motivo de la baja sugerida no puede superar los {0} caracteres.");
 
             var solicitud = new BE.SolicitudBajaPromocion
             {
@@ -369,12 +373,14 @@ namespace BLL
             ExigirTexto(respuesta, "err.bll.promocion.respuesta_requerida",
                 "Debe escribir la respuesta a la solicitud de baja.");
             string texto = respuesta.Trim();
+            ExigirLargoMaximo(texto, LargoMaximoRespuesta(solicitud.IdSolicitud, darDeBaja), "err.bll.promocion.respuesta_larga",
+                "La respuesta a la solicitud de baja no puede superar los {0} caracteres.");
 
             if (darDeBaja)
             {
                 var promocion = dalPromocion.ObtenerPorId(solicitud.IdPromocion)
                     ?? throw new BE.AppException("err.bll.promocion.inexistente", "La promoción ya no existe.");
-                DarDeBaja(modulo, promocion, $"Solicitud de baja #{solicitud.IdSolicitud} atendida: {texto}", texto);
+                DarDeBaja(modulo, promocion, PrefijoBajaPorSolicitud(solicitud.IdSolicitud) + texto, texto);
                 solicitud.Estado = BE.EstadoSolicitudBaja.Atendida;
                 solicitud.DioDeBaja = true;
                 solicitud.Respuesta = texto;
@@ -451,6 +457,19 @@ namespace BLL
         private static void ExigirTexto(string texto, string clave, string mensaje)
         {
             if (string.IsNullOrWhiteSpace(texto)) throw new BE.AppException(clave, mensaje);
+        }
+
+        public const int LargoMaximoMotivo = 500;
+
+        public static int LargoMaximoRespuesta(int idSolicitud, bool darDeBaja) =>
+            darDeBaja ? LargoMaximoMotivo - PrefijoBajaPorSolicitud(idSolicitud).Length : LargoMaximoMotivo;
+
+        private static string PrefijoBajaPorSolicitud(int idSolicitud) => $"Solicitud de baja #{idSolicitud} atendida: ";
+
+        private static void ExigirLargoMaximo(string texto, int largoMaximo, string clave, string mensaje)
+        {
+            if (texto != null && texto.Trim().Length > largoMaximo)
+                throw new BE.AppException(clave, mensaje, largoMaximo);
         }
     }
 }

@@ -82,7 +82,8 @@ namespace GUI
             this.lblDesde.Text     = "Desde:";
 
             this.dtpDesde.Enabled  = false;
-            this.dtpDesde.Format   = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpDesde.Format   = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpDesde.CustomFormat = "dd/MM/yyyy";
             this.dtpDesde.Location = new System.Drawing.Point(80, 28);
             this.dtpDesde.Name     = "dtpDesde";
             this.dtpDesde.Size     = new System.Drawing.Size(105, 22);
@@ -103,7 +104,8 @@ namespace GUI
             this.lblHasta.Text     = "Hasta:";
 
             this.dtpHasta.Enabled  = false;
-            this.dtpHasta.Format   = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpHasta.Format   = System.Windows.Forms.DateTimePickerFormat.Custom;
+            this.dtpHasta.CustomFormat = "dd/MM/yyyy";
             this.dtpHasta.Location = new System.Drawing.Point(272, 28);
             this.dtpHasta.Name     = "dtpHasta";
             this.dtpHasta.Size     = new System.Drawing.Size(105, 22);

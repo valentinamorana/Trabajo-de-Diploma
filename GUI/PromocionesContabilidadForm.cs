@@ -142,11 +142,7 @@ namespace GUI
             var sb = new StringBuilder();
             sb.AppendLine(Tr("promo.analisis.titulo", "Análisis de margen e impacto: Promoción #{0} '{1}'", new object[] { p.IdPromocion, p.Nombre }));
             sb.AppendLine(Tr("promo.analisis.margen", "Margen estimado: {0:C2}; Impacto: {1}", new object[] { p.MargenEstimado, p.ImpactoEconomico ?? "-" }));
-            sb.AppendLine(a.BeneficioEstimadoSugerencia.HasValue
-                ? Tr("promo.analisis.beneficio", "Beneficio estimado por Gerencia en la sugerencia #{0}: {1:C2} ({2}).",
-                     new object[] { p.IdSugerenciaOrigen, a.BeneficioEstimadoSugerencia.Value,
-                                    a.OrigenSugerencia.HasValue ? Docs.Origen(a.OrigenSugerencia.Value) : "-" })
-                : Tr("promo.analisis.sinsugerencia", "Alta manual: no hay beneficio estimado de Gerencia."));
+            sb.AppendLine(TextoBeneficioGerencia(a, Tr));
             AgregarMargenProyectado(sb, a);
             if (a.TieneSuperposicion())
             {
@@ -161,6 +157,33 @@ namespace GUI
             txtAnalisis.Text = sb.ToString();
         }
 
+        internal static string TextoBeneficioGerencia(BE.AnalisisImpactoPromocion a, Func<string, string, object[], string> tr)
+        {
+            var p = a.Promocion;
+            if (a.BeneficioEstimadoSugerencia.HasValue)
+                return tr("promo.analisis.beneficio", "Beneficio estimado por Gerencia en la sugerencia #{0}: {1:C2} ({2}).",
+                    new object[] { p.IdSugerenciaOrigen, a.BeneficioEstimadoSugerencia.Value,
+                                   a.OrigenSugerencia.HasValue ? Docs.Origen(a.OrigenSugerencia.Value) : "-" });
+            if (a.SugerenciaOrigenPerdida)
+                return tr("promo.analisis.sugerenciaperdida",
+                    "La sugerencia #{0} de la que salió esta promoción ya no existe: no hay beneficio estimado de Gerencia.",
+                    new object[] { p.IdSugerenciaOrigen });
+            return tr("promo.analisis.sinsugerencia", "Alta manual: no hay beneficio estimado de Gerencia.", null);
+        }
+
+        internal static List<string> MotivosMargenNoCalculable(BE.AnalisisImpactoPromocion a, Func<string, string, object[], string> tr)
+        {
+            var motivos = new List<string>();
+            if (a.MargenCalculable) return motivos;
+            if (!a.PrecioPlan.HasValue)
+                motivos.Add(tr("promo.analisis.calc.sinplan", "No se puede calcular el margen: el plan de la promoción ya no existe.", null));
+            if (a.SugerenciaOrigenPerdida)
+                motivos.Add(tr("promo.analisis.calc.sugerenciaperdida",
+                    "No se puede calcular el margen: la sugerencia #{0} de la que salió la promoción ya no existe, así que no hay beneficio estimado de Gerencia.",
+                    new object[] { a.Promocion.IdSugerenciaOrigen }));
+            return motivos;
+        }
+
         private const string Sangria = "   ";
 
         private void AgregarMargenProyectado(StringBuilder sb, BE.AnalisisImpactoPromocion a)
@@ -170,7 +193,8 @@ namespace GUI
             sb.AppendLine(Tr("promo.analisis.calc.titulo", "Margen proyectado (por mes):"));
             if (!a.MargenCalculable)
             {
-                sb.Append(Sangria).AppendLine(Tr("promo.analisis.calc.sinplan", "No se puede calcular el margen: el plan de la promoción ya no existe."));
+                foreach (var motivo in MotivosMargenNoCalculable(a, Tr))
+                    sb.Append(Sangria).AppendLine(motivo);
                 sb.AppendLine();
                 return;
             }

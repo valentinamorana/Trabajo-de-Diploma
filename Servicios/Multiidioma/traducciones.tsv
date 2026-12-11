@@ -11400,3 +11400,55 @@ ES	ayuda.PrendaControlCambiosForm	Versiones de los datos de una prenda (CU20-SIS
 EN	ayuda.PrendaControlCambiosForm	Versions of a garment's data (CU20-SIS, Warehouse).\n\n• Every addition or change leaves a version with the date, the user and the operation (Added, Change or Reactivation); the active one, in bold, matches the current data.\n• Reactivate version: the garment goes back to the name, description, size, colour, category and replacement price of the selected version, and that is recorded as a new version. The status does not change.\n• The active version and the versions of a retired garment cannot be reactivated.
 RU	ayuda.PrendaControlCambiosForm	Версии данных вещи (CU20-SIS, склад).\n\n• Каждое создание или изменение оставляет версию с датой, пользователем и операцией (Создание, Изменение или Восстановление); активная, выделенная жирным, совпадает с текущими данными.\n• Восстановить версию: вещь возвращается к названию, описанию, размеру, цвету, категории и стоимости замены выбранной версии, и это записывается как новая версия. Статус не меняется.\n• Нельзя восстановить активную версию и версии списанной вещи.
 PT	ayuda.PrendaControlCambiosForm	Versões dos dados de uma peça (CU20-SIS, Depósito).\n\n• Cada cadastro ou alteração deixa uma versão com a data, o usuário e a operação (Cadastro, Alteração ou Reativação); a ativa, em negrito, é a que coincide com os dados atuais.\n• Reativar versão: a peça volta ao nome, descrição, tamanho, cor, categoria e preço de reposição da versão escolhida, e isso fica registrado como uma nova versão. O estado não muda.\n• Não é possível reativar a versão ativa nem as versões de uma peça baixada.
+ES	bit.pdf.pagina.total	WardrobeFlow {0} · Página {1} de {2}
+EN	bit.pdf.pagina.total	WardrobeFlow {0} · Page {1} of {2}
+RU	bit.pdf.pagina.total	WardrobeFlow {0} · Страница {1} из {2}
+PT	bit.pdf.pagina.total	WardrobeFlow {0} · Página {1} de {2}
+ES	promo.analisis.sugerenciaperdida	La sugerencia #{0} de la que salió esta promoción ya no existe: no hay beneficio estimado de Gerencia.
+EN	promo.analisis.sugerenciaperdida	Suggestion #{0}, which this promotion came from, no longer exists: there is no benefit estimated by Management.
+RU	promo.analisis.sugerenciaperdida	Предложение №{0}, на основе которого создана эта акция, больше не существует: оценки выгоды от руководства нет.
+PT	promo.analisis.sugerenciaperdida	A sugestão #{0}, da qual esta promoção se originou, não existe mais: não há benefício estimado pela Gerência.
+ES	promo.analisis.calc.sugerenciaperdida	No se puede calcular el margen: la sugerencia #{0} de la que salió la promoción ya no existe, así que no hay beneficio estimado de Gerencia.
+EN	promo.analisis.calc.sugerenciaperdida	The margin cannot be calculated: suggestion #{0}, which the promotion came from, no longer exists, so there is no benefit estimated by Management.
+RU	promo.analisis.calc.sugerenciaperdida	Невозможно рассчитать маржу: предложение №{0}, на основе которого создана акция, больше не существует, поэтому оценки выгоды от руководства нет.
+PT	promo.analisis.calc.sugerenciaperdida	Não é possível calcular a margem: a sugestão #{0}, da qual a promoção se originou, não existe mais, portanto não há benefício estimado pela Gerência.
+ES	err.bll.sugerenciapromocion.motivo_largo	El motivo de la sugerencia no puede superar los {0} caracteres.
+EN	err.bll.sugerenciapromocion.motivo_largo	The reason for the suggestion cannot exceed {0} characters.
+RU	err.bll.sugerenciapromocion.motivo_largo	Причина предложения не может превышать {0} символов.
+PT	err.bll.sugerenciapromocion.motivo_largo	O motivo da sugestão não pode ultrapassar {0} caracteres.
+ES	err.bll.sugerenciapromocion.motivodescarte_largo	El motivo del descarte no puede superar los {0} caracteres.
+EN	err.bll.sugerenciapromocion.motivodescarte_largo	The reason for discarding cannot exceed {0} characters.
+RU	err.bll.sugerenciapromocion.motivodescarte_largo	Причина отклонения не может превышать {0} символов.
+PT	err.bll.sugerenciapromocion.motivodescarte_largo	O motivo do descarte não pode ultrapassar {0} caracteres.
+ES	err.bll.promocion.motivobaja_admin_largo	El motivo de la baja no puede superar los {0} caracteres.
+EN	err.bll.promocion.motivobaja_admin_largo	The reason for the withdrawal cannot exceed {0} characters.
+RU	err.bll.promocion.motivobaja_admin_largo	Причина отмены не может превышать {0} символов.
+PT	err.bll.promocion.motivobaja_admin_largo	O motivo da baixa não pode ultrapassar {0} caracteres.
+ES	err.bll.promocion.motivobaja_largo	El motivo de la baja sugerida no puede superar los {0} caracteres.
+EN	err.bll.promocion.motivobaja_largo	The reason for the suggested withdrawal cannot exceed {0} characters.
+RU	err.bll.promocion.motivobaja_largo	Причина предложенной отмены не может превышать {0} символов.
+PT	err.bll.promocion.motivobaja_largo	O motivo da baixa sugerida não pode ultrapassar {0} caracteres.
+ES	err.bll.promocion.respuesta_larga	La respuesta a la solicitud de baja no puede superar los {0} caracteres.
+EN	err.bll.promocion.respuesta_larga	The response to the withdrawal request cannot exceed {0} characters.
+RU	err.bll.promocion.respuesta_larga	Ответ на запрос на отмену не может превышать {0} символов.
+PT	err.bll.promocion.respuesta_larga	A resposta ao pedido de baixa não pode ultrapassar {0} caracteres.
+ES	err.bll.cobro.suscripcion_pausada	La suscripción de {0} está pausada: reanúdela desde Suscriptores → Renovación de Suscripción antes de cobrar.
+EN	err.bll.cobro.suscripcion_pausada	{0}'s subscription is paused: resume it from Subscribers → Subscription Renewal before charging.
+RU	err.bll.cobro.suscripcion_pausada	Подписка клиента {0} приостановлена: возобновите её в меню «Подписчики → Продление подписки» перед списанием оплаты.
+PT	err.bll.cobro.suscripcion_pausada	A assinatura de {0} está pausada: retome-a em Assinantes → Renovação de Assinatura antes de cobrar.
+ES	msg.adminusr.guardado_rolnocambiado	Datos del usuario actualizados. El rol no se cambió porque no se confirmó el cambio.
+EN	msg.adminusr.guardado_rolnocambiado	User data updated. The role was not changed because the change was not confirmed.
+RU	msg.adminusr.guardado_rolnocambiado	Данные пользователя обновлены. Роль не изменена, так как изменение не было подтверждено.
+PT	msg.adminusr.guardado_rolnocambiado	Dados do usuário atualizados. O papel não foi alterado porque a alteração não foi confirmada.
+ES	msg.adminusr.rolnocambiado	No se guardaron cambios: el rol no se cambió porque no se confirmó el cambio.
+EN	msg.adminusr.rolnocambiado	No changes were saved: the role was not changed because the change was not confirmed.
+RU	msg.adminusr.rolnocambiado	Изменения не сохранены: роль не изменена, так как изменение не было подтверждено.
+PT	msg.adminusr.rolnocambiado	Nenhuma alteração foi salva: o papel não foi alterado porque a alteração não foi confirmada.
+ES	err.bll.integridad.revisar	Operación cancelada: se detectó una posible manipulación de los datos de usuarios (dígito verificador inválido). Use Administrar → Sistema → Diagnóstico de Integridad para revisarla y repararla antes de continuar.
+EN	err.bll.integridad.revisar	Operation cancelled: possible tampering with user data was detected (invalid check digit). Use Administration → System → Integrity Diagnostics to review and repair it before continuing.
+RU	err.bll.integridad.revisar	Операция отменена: обнаружено возможное изменение данных пользователей (неверный контрольный разряд). Используйте Администрирование → Система → Диагностика целостности, чтобы проверить и восстановить целостность, прежде чем продолжить.
+PT	err.bll.integridad.revisar	Operação cancelada: foi detectada uma possível manipulação dos dados de usuários (dígito verificador inválido). Use Administrar → Sistema → Diagnóstico de Integridade para revisá-la e repará-la antes de continuar.
+ES	dash.act.restorefail	Restauración de backup fallida: {0}
+EN	dash.act.restorefail	Failed backup restore: {0}
+RU	dash.act.restorefail	Сбой восстановления резервной копии: {0}
+PT	dash.act.restorefail	Falha na restauração do backup: {0}

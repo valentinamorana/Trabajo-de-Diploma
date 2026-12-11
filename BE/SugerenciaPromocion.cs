@@ -43,12 +43,17 @@ namespace BE
 
         public const decimal DescuentoInicialPorcentaje = 10m;
 
-        public decimal ValorInicialPromocion(decimal? precioPlan) =>
-            TipoDescuentoSugerido == TipoDescuento.Porcentaje
-                ? DescuentoInicialPorcentaje
-                : precioPlan.HasValue && precioPlan.Value > 0
-                    ? Math.Round(precioPlan.Value * DescuentoInicialPorcentaje / 100m, 2, MidpointRounding.AwayFromZero)
-                    : 0m;
+        public decimal ValorInicialPromocion(decimal? precioPlan)
+        {
+            if (TipoDescuentoSugerido == TipoDescuento.Porcentaje)
+                return DescuentoInicialPorcentaje;
+            if (!precioPlan.HasValue || precioPlan.Value <= 0)
+                return 0m;
+            decimal descuento = Math.Round(precioPlan.Value * DescuentoInicialPorcentaje / 100m, 2, MidpointRounding.AwayFromZero);
+            return TipoDescuentoSugerido == TipoDescuento.PrecioPromocional
+                ? Math.Round(precioPlan.Value - descuento, 2, MidpointRounding.AwayFromZero)
+                : descuento;
+        }
 
         public bool TransicionValida(EstadoSugerencia destino)
         {

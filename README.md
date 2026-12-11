@@ -78,7 +78,7 @@ WardrobeFlow.slnx                         Solución de Visual Studio
 
 ### Opción 1: instalador (recomendada)
 
-Descargá el instalador `Instalador_WardrobeFlow_1.6.2.exe` desde la [última versión publicada](https://github.com/valentinamorana/Trabajo-de-Diploma/releases/latest). Incluye la aplicación, la base de datos con datos de prueba y SQL Server LocalDB. Si la PC no tiene ningún motor SQL Server, el instalador lo resuelve solo.
+Descargá el instalador `Instalador_WardrobeFlow_1.6.3.exe` desde la [última versión publicada](https://github.com/valentinamorana/Trabajo-de-Diploma/releases/latest). Incluye la aplicación, la base de datos con datos de prueba y SQL Server LocalDB. Si la PC no tiene ningún motor SQL Server, el instalador lo resuelve solo.
 
 Para varios usuarios de Windows que comparten la base, se recomienda SQL Server Express. El paso a paso está en el [tutorial de instalación de SQL Server](Instalador/Tutorial_SQL_Server.html).
 
@@ -101,8 +101,8 @@ Las pruebas son una suite MSTest sobre `Tests.dll`, ejecutable desde el Explorad
 
 ## Documentación
 
-- **[Tesis (PDF)](docs/tesis.pdf)**: documento completo del Trabajo de Diploma, versión 1.6.1.
-- **[Diagramas UML](docs/diagramas)**: casos de uso, actividades, clases, modelo de datos y diagramas de secuencia por proceso y módulo, exportados de Enterprise Architect.
+- **[Tesis (PDF)](docs/tesis.pdf)**: documento completo del Trabajo de Diploma, versión 1.6.2.
+- **[Diagramas UML](docs/diagramas)**: casos de uso, actividades, clases, modelo de datos y diagramas de secuencia por proceso y módulo, exportados de Enterprise Architect. En [Generados desde el código](docs/diagramas/Generados%20desde%20el%20c%C3%B3digo) están los diagramas de clases, DER y roles armados a partir del código fuente.
 - **[Referencia técnica y funcional](docs/referencia-tecnica.md)**: detalle de cada módulo, reglas de negocio, fórmulas de los indicadores, serialización, backups, usabilidad y multiidioma.
 
 ---

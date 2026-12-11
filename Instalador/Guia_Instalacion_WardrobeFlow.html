@@ -6,18 +6,21 @@
 <title>Cómo instalar WardrobeFlow</title>
 <style>
   :root {
-    --texto: #1f2328;
-    --suave: #57606a;
-    --fondo: #ffffff;
-    --panel: #f6f8fa;
-    --borde: #d0d7de;
-    --acento: #0b5cad;
-    --acento-fondo: #e8f1fb;
-    --ok: #1a7f37;
-    --ok-fondo: #e9f6ec;
-    --aviso: #9a6700;
-    --aviso-fondo: #fff8e1;
-    --error: #b42318;
+    --texto: #241a20;
+    --suave: #8a7480;
+    --fondo: #fbf7f8;
+    --panel: #faf4f6;
+    --borde: #e4d3d9;
+    --acento: #b03e60;
+    --acento-fondo: #fce4eb;
+    --rosa: #d26487;
+    --rosa-tinta: #781e37;
+    --rosa-clara: #f5dee6;
+    --ok: #2e7d46;
+    --ok-fondo: #e3f3e7;
+    --aviso: #a6650e;
+    --aviso-fondo: #fff8d2;
+    --error: #b23a3a;
   }
   * { box-sizing: border-box; }
   html { font-size: 16px; }
@@ -53,10 +56,10 @@
     font-weight: 600;
     line-height: 1.3;
     padding: 1px 10px;
-    border: 1px solid #8c959f;
+    border: 1px solid #c9a9b5;
     border-radius: 4px;
-    background: linear-gradient(#ffffff, #eaeef2);
-    box-shadow: 0 1px 0 rgba(27,31,36,.1);
+    background: linear-gradient(#ffffff, #f6e9ee);
+    box-shadow: 0 1px 0 rgba(120,30,55,.12);
     white-space: nowrap;
   }
   .tecla {
@@ -64,7 +67,7 @@
     font-family: Consolas, "Courier New", monospace;
     font-size: .85em;
     padding: 0 6px;
-    border: 1px solid #8c959f;
+    border: 1px solid #c9a9b5;
     border-bottom-width: 2px;
     border-radius: 4px;
     background: var(--panel);
@@ -146,6 +149,29 @@
   @media print {
     .mensaje, pre.comando { break-inside: avoid; page-break-inside: avoid; }
   }
+
+  /* Tema WardrobeFlow (rosa), igual que la aplicación */
+  body { background: var(--fondo); }
+  header.portada {
+    background: linear-gradient(135deg, #fce4eb 0%, #f5dee6 55%, #fbf7f8 100%);
+    border: 1px solid var(--borde); border-bottom: 4px solid var(--acento);
+    border-radius: 14px; padding: 22px 24px 18px; margin-bottom: 28px;
+  }
+  header.portada .marca { color: var(--acento); }
+  header.portada .marca::before { content: "\2766  "; color: var(--rosa); }
+  h1 { color: var(--rosa-tinta); }
+  h2 { color: var(--rosa-tinta); border-top: 1px solid var(--borde); }
+  h3 { color: var(--acento); }
+  th { background: var(--rosa-clara); color: var(--rosa-tinta); }
+  tbody tr:nth-child(even) td { background: #fdf9fa; }
+  .indice { background: var(--acento-fondo); border-color: var(--borde); }
+  .tarjeta { background: #fff; box-shadow: 0 1px 3px rgba(120,30,55,.08); }
+  ol.pasos > li::before { background: linear-gradient(135deg, var(--rosa), var(--acento)); box-shadow: 0 1px 3px rgba(120,30,55,.25); }
+  .boton { border-color: #c9a9b5; background: linear-gradient(#ffffff, #f6e9ee); color: var(--rosa-tinta); }
+  .tecla { border-color: #c9a9b5; }
+  a { color: var(--acento); }
+  a:hover { color: var(--rosa-tinta); }
+  footer { border-top: 2px solid var(--acento-fondo); }
 </style>
 </head>
 <body>

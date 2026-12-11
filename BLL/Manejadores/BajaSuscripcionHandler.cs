@@ -29,9 +29,11 @@ namespace BLL.Manejadores
             var cliente = contexto.Cliente;
             int? idPlanAnterior = cliente.IdPlan;
 
-            cliente.IdPlan           = null;
-            cliente.NombrePlan       = null;
-            cliente.FechaVencimiento = null;
+            cliente.IdPlan            = null;
+            cliente.NombrePlan        = null;
+            cliente.FechaVencimiento  = null;
+            cliente.FechaPausaHasta   = null;
+            cliente.FechaLimiteGracia = null;
 
             var ahora = DateTime.Now;
             int idRenovacion = 0;

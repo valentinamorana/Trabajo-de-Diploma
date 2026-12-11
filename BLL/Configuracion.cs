@@ -432,12 +432,16 @@ namespace BLL
 
         private static Servicios.IRegistroBitacora FabricaBitacora() => Servicios.FabricaBitacora.CrearSistema();
 
+        internal static Func<bool> VerificadorIntegridadUsuarios =
+            () => VerificarIntegridadDV(out ResultadoIntegridad _, OrigenVerificacion.Operacion);
+
         public static void AsegurarIntegridadUsuarios()
         {
-            if (!VerificarIntegridadDV(out ResultadoIntegridad _, OrigenVerificacion.Operacion))
-                throw new BE.AppException("err.bll.integridad",
+            if (!VerificadorIntegridadUsuarios())
+                throw new BE.AppException("err.bll.integridad.revisar",
                     "Operación cancelada: se detectó una posible manipulación de los datos de usuarios " +
-                    "(dígito verificador inválido). Reinicie el sistema para reparar la integridad antes de continuar.");
+                    "(dígito verificador inválido). Use Administrar → Sistema → Diagnóstico de Integridad " +
+                    "para revisarla y repararla antes de continuar.");
         }
 
         internal const string MarcaAdmin2   = "SeedAdmin2";

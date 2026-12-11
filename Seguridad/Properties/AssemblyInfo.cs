@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 
 [assembly: Guid("8d86288e-77ff-4076-b495-e881fc568379")]
 
-[assembly: AssemblyVersion("1.6.2.0")]
-[assembly: AssemblyFileVersion("1.6.2.0")]
+[assembly: AssemblyVersion("1.6.3.0")]
+[assembly: AssemblyFileVersion("1.6.3.0")]
 
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Tests")]

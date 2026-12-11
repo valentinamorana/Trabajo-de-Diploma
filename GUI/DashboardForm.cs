@@ -670,9 +670,9 @@ namespace GUI
             });
         }
 
-        private static Panel CrearMiniStatRow(string label, string valor, Color color)
+        internal static Panel CrearMiniStatRow(string label, string valor, Color color)
         {
-            var row = new Panel { Height = 26, Dock = DockStyle.Top, BackColor = Color.Transparent, Width = 200 };
+            var row = new Panel { Height = 26, BackColor = Color.Transparent, Width = 200 };
             var lv = new Label { Text = valor, Font = new Font("Segoe UI", 9f, FontStyle.Bold), ForeColor = color, AutoSize = true, Location = new Point(0, 4) };
             var ll = new Label { Text = label, Font = new Font("Segoe UI", 8f), ForeColor = Tema.TextoMuted, AutoSize = true, Location = new Point(34, 6) };
             row.Controls.Add(lv);

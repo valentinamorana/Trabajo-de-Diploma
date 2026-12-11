@@ -209,7 +209,7 @@ namespace Capturas
             foreach (var t in Todos(f).OfType<TextBoxBase>()) t.SelectionLength = 0;
             using (var bmp = new Bitmap(f.Width, f.Height))
             {
-                if (f.GetType().Name == "Login")
+                if (f.GetType().Name == "Login" || f.GetType().Name == "Menu")
                     using (var g = Graphics.FromImage(bmp)) { IntPtr hdc = g.GetHdc(); PrintWindow(f.Handle, hdc, 2); g.ReleaseHdc(hdc); }
                 else
                     f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
@@ -423,6 +423,29 @@ namespace Capturas
             return bll.ObtenerPorId(id);
         }
 
+        private static void EscribirEnDialogo(string tipo, string texto)
+        {
+            var t = new System.Windows.Forms.Timer { Interval = 700 };
+            t.Tick += (s, e) =>
+            {
+                var d = Application.OpenForms.Cast<Form>().LastOrDefault(x => x.Visible && x.GetType().Name == tipo);
+                if (d == null) return;
+                t.Stop(); t.Dispose();
+                var caja = Todos(d).OfType<TextBox>().FirstOrDefault(x => x.Visible && !x.ReadOnly);
+                if (caja != null) { caja.Text = texto; caja.SelectionStart = texto.Length; }
+            };
+            t.Start();
+        }
+
+        private static void EventosDeEjemplo()
+        {
+            var r = new BLL.Backup().HacerBackupAutomatico(BLL.OrigenBackup.Login);
+            Anotar("  backup de ejemplo: " + r.Estado);
+            try { new BLL.Usuario().Login("Capturas", "auditor", "clave-incorrecta"); } catch (BE.LoginException) { }
+            Seguridad.ContadorSesion.GetInstance().Resetear();
+            Sesion("admin");
+        }
+
         private static void BackupDeEjemplo()
         {
             if (BLL.Backup.ObtenerBackups().Count > 0) return;
@@ -461,7 +484,12 @@ namespace Capturas
             yield return C("GUI — CU03-CAJ Registrar Intento y Cancelar Contratación", "caja", F("ContratacionesPendientesForm"), Fila("TercerIntentoFallido", "dgvContrataciones"));
             yield return C("GUI — CU04-CAJ Financiar en Cuotas", "caja", F("ContratacionesPendientesForm"), Fila("PagoPendiente", "dgvContrataciones"),
                 Combo("Crédito", "cmbMedioPago"), ComboUltimo("cmbCuotas"));
-            yield return C("GUI — CU05-CAJ Anular Contratación", "caja", F("ContratacionesPendientesForm"), Combo("Resueltas", "cmbVista"), FilaIndice(0, "dgvContrataciones"));
+            yield return new Captura
+            {
+                Nombre = "GUI — CU05-CAJ Anular Contratación", Usuario = "caja", Crear = F("ContratacionesPendientesForm"),
+                Pasos = new[] { FilaIndice(1, "dgvContrataciones") },
+                AbreDialogo = f => { EscribirEnDialogo("InputDialog", "El cliente pidió cancelar antes de pagar: no se cobra."); Clic("btnAnular")(f); }
+            };
             yield return C("GUI — CU03-VTA Pausar Suscripción", "vendedor", F("RenovacionSuscripcionForm"), Combo("PorVencer"), Opcion("Pausar"));
             yield return C("GUI — CU04-VTA Reanudar Suscripción", "vendedor", F("RenovacionSuscripcionForm"), Combo("SuscripcionPausada"));
             yield return C("GUI — CU05-VTA Dar de Baja Suscripción", "vendedor", F("RenovacionSuscripcionForm"), Combo("PorVencer"), Opcion("baja"));
@@ -495,7 +523,12 @@ namespace Capturas
             yield return C("GUI — CU05-DEP Inspeccionar Devolución", "deposito", F("InspeccionDevolucionForm"), FilaIndice(0, "dgvPrendas"));
             yield return C("GUI — CU06-DEP Reportar Prenda Perdida", "logistico", F("PedidosRealizados"), Combo("Todos", "cmbFiltroEstado"), Fila("CompraTacita", "dgvPedidos"));
             yield return new Captura { Nombre = "T01.2 Solución abierta en Visual Studio", Manual = "la saca Valentina a mano (Visual Studio)." };
-            yield return C("T01.6 Menú principal (rol Administrador)", "admin", F("Menu"));
+            yield return new Captura
+            {
+                Nombre = "T01.6 Menú principal (rol Administrador)", Usuario = "admin", Crear = F("Menu"),
+                Antes = EventosDeEjemplo,
+                Pasos = new Action<Form>[] { f => Esperar(4000) }
+            };
             yield return C("GUI — CU01-SIS Login", null, F("Login"), f => Escribir("txtUsuario", "vendedor")(f));
             yield return new Captura
             {

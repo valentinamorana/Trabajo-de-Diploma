@@ -318,6 +318,19 @@ namespace Tests
         }
 
         [TestMethod]
+        public void ResumenDeEventos_LasFilasTienenAnchoPropio_YSeVenEnElPanel()
+        {
+            using (var panel = new System.Windows.Forms.FlowLayoutPanel { FlowDirection = System.Windows.Forms.FlowDirection.TopDown, Width = 400, Height = 200 })
+            {
+                var fila = GUI.DashboardForm.CrearMiniStatRow("Sistema (30d)", "12", System.Drawing.Color.Black);
+                panel.Controls.Add(fila);
+                panel.PerformLayout();
+                Assert.AreEqual(System.Windows.Forms.DockStyle.None, fila.Dock);
+                Assert.IsTrue(fila.Width >= 200, "La fila tiene que conservar su ancho para que se vea.");
+            }
+        }
+
+        [TestMethod]
         public void SelectoresDeFecha_UsanSiempreDiaMesAnio_SinDependerDeWindows()
         {
             string raiz = AppDomain.CurrentDomain.BaseDirectory;

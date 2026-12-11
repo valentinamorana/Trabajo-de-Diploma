@@ -74,7 +74,11 @@ namespace Servicios.Serializacion
                 foreach (var ruta in Directory.GetFiles(Carpeta, "errores_*.xml").Where(EsArchivoMensual))
                     todos.AddRange(LeerSinFallar(ruta).Errores);
             }
-            return todos.OrderByDescending(e => e.Fecha).ToList();
+            return todos.Select((e, i) => new { e, i })
+                        .OrderByDescending(x => x.e.Fecha)
+                        .ThenByDescending(x => x.i)
+                        .Select(x => x.e)
+                        .ToList();
         }
 
         public static BE.LibroErrores LeerArchivo(string ruta)
